@@ -1,0 +1,95 @@
+\section{Related work}
+\label{sec:related}
+\HMRSfigure{fig_library_analogy_vector}{The library analogy used in HMRS. The catalogue lists collections, the shelf lists documents, and opening a document gives access to its text. The corresponding stored objects and lookup operations are distinguished in Section~\ref{sec:architecture}.}{fig:levels}
+
+\paragraph{Maintained collections}
+Enterprise content management treats the description, placement and
+maintenance of documents as part of their operational lifecycle
+\citep{paivarinta-ecm-2005}. Descriptive metadata are useful only insofar as
+they help people or systems find the intended resource
+\citep{park-metadata-quality-2009}. Automated text categorisation addresses
+class assignment from document content \citep{sebastiani2002machine}; tools
+such as MinerU recover text and layout from source files \citep{mineru}.
+These are different decisions in HMRS. Parsing recovers a body to inspect;
+the ingestion workflow uses that body to choose among managed destinations
+and to write a description. The save path records the choice and validates
+the destination identifier, rather than certifying the semantics of the
+classification. Index maintenance is another operation. For example,
+SPFresh addresses incremental vector index updates \citep{xu2023spfresh}.
+The issue here is knowing whether the representation queried by the agent
+reflects the particular document placement an operator just changed, not
+designing an incremental indexing algorithm.
+
+\paragraph{Collection selection and structured access}
+Distributed retrieval distinguishes resource selection from ranking and
+merging the results returned by the selected resources
+\citep{callan1995searching,si2003redde}. HMRS exposes maintained descriptions
+and membership for this choice rather than computing a new resource
+selection score. A scope may also be supplied by the caller. Once a scope
+has been selected, lexical search, embedding similarity and rank fusion
+can be used to order candidates \citep{bm25,dpr,bge-m3,rrf-cormack}. Scope selection is distinct from candidate ranking.
+
+The structure used to navigate text also differs across systems. RAPTOR
+builds a tree of clustered text and summaries \citep{raptor}; GraphRAG and
+LightRAG use graph representations of the corpus \citep{graphrag,lightrag}.
+RMR-SST represents engineering documents through semantic trees
+\citep{li-kbs-rmrsst-2026}. DeepRead uses document structure to locate
+sections before reading them \citep{deepread}. These systems provide
+content-derived navigation structures or in-document coordinates.
+
+\HMRSColumnBreak
+In HMRS, a collection is an object that can be revised and inspected independently
+of a retrieval run. Its maintained membership, rather than a clustering of
+retrieval hits, defines what the agent sees on the corresponding shelf
+(Fig.~\ref{fig:levels}). Content still informs the arrangement. The
+distinction lies in what the hierarchy represents and who can maintain
+it, not in whether content was used to build it.
+
+\paragraph{Retrieval actions and source inspection}
+Tool-using agents can interleave reasoning with retrieval actions
+\citep{react-yao}, and adaptive RAG systems select retrieval strategies
+based on the query \citep{adaptive-rag}. EPRAG considers action selection
+across enterprise sources \citep{kinalioglu-kbs-eprag-2026}, whereas TEIE-RAG
+focuses on extraction from engineering information
+\citep{shen-kbs-teierag-2026}. HMRS provides catalogue, shelf and source-read
+tools through the Model Context Protocol (MCP) \citep{mcp}. The protocol
+carries calls; it does not determine which collection to select, which text
+to read, or when the observed search should be described as incomplete.
+
+Reranking methods use candidate scores to change the order in which results
+are presented \citep{sun-urara}. Self-RAG also considers the usefulness of
+retrieved evidence during generation \citep{selfrag}. HMRS treats passage
+admission and document ordering as separate decisions: a score that is
+useful at one stage is not assumed to be suitable for the other. Likewise,
+a citation can help a reader find a passage without establishing that it
+supports the answer \citep{liu-verifiability,gao-citations}. The evaluation
+therefore distinguishes evidence coverage from both ranking and judged
+answer quality.
+
+\paragraph{From maintained collections to evidence}
+The design starts from the managed record, not the ranked result. A flat
+index with equivalent facets, metadata and reading tools could expose many
+of the same operations. HMRS adopts an explicit hierarchy so that the
+membership used for browsing and search also has a record that can be
+maintained independently of either retrieval path. For example, a change to
+a collection description can change which shelf is consulted without a change
+to the ranker. Conversely, a new index can change candidate order without
+changing any document's membership.
+
+A \emph{collection} is a named scope with its own identifier, description
+and lists of child collections or documents. A \emph{document} is a managed
+text with a current path and descriptive metadata. Long texts may be stored
+in separately readable \emph{parts} that record their common origin and
+collection assignment. In contrast, an indexed \emph{segment} is a unit
+created for search. Its boundaries need not match a part boundary or the
+bounds of a passage returned to the agent. A \emph{passage} is the span
+actually selected from a hit or a direct source read. It can be checked
+against the named document or part when the system returns a usable locator.
+
+This distinction also explains the order of access in Fig.~\ref{fig:levels}.
+The first two views answer where a document is listed. The final two answer
+what text can be read. They use different representations, so an observation
+at one level does not establish that the next operation succeeded. For
+instance, a document may appear on the collection's shelf even when a
+query against the dense index does not return it. The next section shows
+where the shelf, document file and search index obtain their state.

@@ -1,0 +1,90 @@
+\subsection{Answer quality in native deployments (E2)}
+\label{sec:deployment}
+
+The eight deployments answered the same ten development questions
+(BQ01--BQ10), drawn from five arXiv collections with 100 papers, 328 parts
+and 9,504 passages. The questions were not held out.
+
+\begin{HMRStable}
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Unified blind pass on ten development questions. C/P/I are correct,
+partial and incorrect verdicts. The overall score averages four dimensions
+on a 1--5 scale; the verdict is assigned separately. Indexed input and
+source access differ.}
+\label{tab:native}
+\begin{tabular}{@{}llrc@{}}
+\toprule
+Deployment & Indexed input or scope & Mean & C/P/I \\
+\midrule
+HMRS & Unscoped call in 9/10 & 5.00 & 10/0/0 \\
+BM25 & 328 parts & 4.95 & 9/1/0 \\
+Dense & 328 parts & 4.90 & 8/2/0 \\
+RRF-order & 328 parts & 4.83 & 8/1/1 \\
+\midrule
+RAPTOR & 30 gold-paper parts & 4.80 & 7/2/1 \\
+LightRAG & Full export, 699 chunks & 4.75 & 7/3/0 \\
+DeepRead & 23/96 native documents & 4.70 & 10/0/0 \\
+GraphRAG & 30 gold-paper parts & 4.28 & 4/3/3 \\
+\bottomrule
+\end{tabular}
+\end{HMRStable}
+
+\paragraph{Search and reading}
+Several deployments shared a generator, but their evidence access and prompt
+budgets differed. BM25, dense BGE-M3 search and RRF-order used the intended 328-part corpus
+and supplied one prompt of up to twelve 800-character passages
+\citep{bm25,bge-m3,rrf-cormack}. HMRS could make follow-up document reads.
+Its agent invoked vector or lexical-to-dense search, with no catalogue or
+shelf calls and no successful gate calls (three attempts). Across nine
+questions, 19 search calls had no effective collection restriction:
+13 supplied an unsupported list and six omitted the argument. The scope
+audit reported 31 distinct collection identifiers in results. The audit of
+document reads was narrower: 20 of 21 used the configured collections.
+
+RAPTOR and GraphRAG indexed a 30-part gold-paper subset, and LightRAG
+indexed the full export as 699 chunks \citep{raptor,graphrag,lightrag}.
+DeepRead used its native locate-and-read workflow \citep{deepread}. Its
+answer-time index included the gold papers but only 23 of 96 native
+documents; parsing finished after the answer round. The external arms
+were run separately, then scored with the earlier four-arm answers in a
+single 80-answer blind pass.
+
+\paragraph{Judging and outcome}
+For each question, a judge model distinct from the generator received the
+question, an excerpt from the start of the gold text and eight anonymised
+answers. It rated factual
+accuracy, completeness, apparent groundedness and attribution on 1--5
+scales. It saw neither the retrieval context nor the text behind citation
+markers. Earlier judge passes changed some scores and individual
+comparisons (Supplementary Tables~S18--S21), a relevant limitation of
+model-based answer rating \citep{zheng-llmjudge,panickssery-selfpref}.
+HMRS had the highest observed mean (5.00 against 4.95 for BM25) and tied
+DeepRead on correct verdicts (Table~\ref{tab:native}). The exact paired
+sign tests used question-level mean scores. None of the seven contrasts
+with HMRS was significant after Holm adjustment (Supplementary Table~S22).
+That result does not establish equivalence. The corpora, source access and
+evidence budgets differed, so these comparisons cannot isolate the effect
+of the ranker or the hierarchy. Because the HMRS run used neither
+catalogue navigation nor successful gating, E2 did not test the full
+tiered workflow.
+
+\section{Discussion and conclusion}
+\label{sec:discussion}
+Two checks follow directly from the experiments: reconcile the managed
+record before diagnosing the search projection, and report effective scope
+and incomplete reads before interpreting an empty evidence pack. The
+fixed-pool replay also shows why an admission score should not replace
+established document order without a separate ranking test.
+
+\paragraph{Limits of the evidence}
+Questions and annotations were developed locally, reruns reused questions,
+and operational probes covered one installation. Some historical wrapper
+inputs are missing, and judge--human agreement was not measured. A controlled
+follow-up should match corpus, rankers, reading tools and budgets across
+agents, use independent questions and assess claim support against cited text.
+
+HMRS connects maintained document assignments to query execution. Its
+contribution is the ability to inspect these stages separately, not a
+demonstrated improvement in end-to-end answer quality.

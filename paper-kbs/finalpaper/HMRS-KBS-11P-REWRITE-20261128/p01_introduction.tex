@@ -1,0 +1,48 @@
+\section{Introduction}
+\label{sec:introduction}
+
+A maintenance team moves a procedure from a project folder into the
+collection used for routine operations. The file and its catalogue entry
+show the new location, but search may still return the old path or omit the
+procedure altogether. If a passage from another manual matches the same
+query, its high rank does not tell the reader what happened. Was the wrong
+collection searched, was the procedure absent from the active index, or did
+the agent find the document without reading the relevant section? These are
+separate questions about a collection that people maintain and an index that
+software queries.
+
+Retrieval-augmented generation uses retrieved text as input to the answer
+model \citep{rag-lewis}. It does not, by itself, say which collections were
+searched or how the retrieved text relates to the current placement of the
+source document. Collection selection already offers ways to choose where to
+search \citep{callan1995searching,si2003redde}, and content management offers
+ways to describe and maintain the documents themselves
+\citep{paivarinta-ecm-2005,park-metadata-quality-2009}. The problem addressed
+here is the connection between these two activities. Someone investigating
+a missed result should be able to examine the managed document record,
+the scope used for retrieval, and the source text actually returned without
+treating any one of them as a substitute for the others.
+
+The Hierarchical Management Retrieval System (HMRS) uses recovered text to
+help place documents and describe them as they enter a collection. Those
+same descriptions and assignments are available to the query agent in the
+catalogue and in each collection's document listing. The agent can use the
+listings to decide where to look, or start with a specified collection if
+the scope is known. Lexical and vector search remain available for finding
+candidates. A separate read step obtains source text, optionally using a
+passage scorer to decide what to pass on to the answer model.
+
+The first contribution is a shared management model: the records used to
+file, describe and maintain documents also drive catalogue and shelf access.
+Reconciliation and retrieval probes distinguish correct registration from
+visibility in a particular search projection. The second is a retrieval
+policy that resolves scope, gathers candidates, reads or gates source text,
+and reports the effective scope, supporting spans and incomplete steps.
+This is a contribution to retrieval orchestration, not a new ranker.
+
+The third contribution is a diagnostic evaluation of that design. Lifecycle
+probes test visibility after writes. Scripted runs distinguish collection
+selection from evidence-pack coverage, and fixed pools isolate document
+ordering. Status probes check what a response can establish about completion.
+The native-deployment comparison describes answer quality under different
+access conditions; it is not a test against a tool-matched retriever.

@@ -1,0 +1,74 @@
+\HMRSwide{fig_opt_verifier}{Verifier scores and paired document ordering in the same 16 pools (E6). (a) Empirical cumulative distributions for 17 gold and 174 non-gold scores (medians 0.8759 and 0.86265). All recorded scores exceeded 0.5; Q14 has one missing score. (b) Cell counts and pool IDs show paired top-five gold-document hits and misses under fusion and verifier-score order. The replay changes ordering, not passage admission.}{fig:verifier}
+
+\subsection{Candidate ordering and status diagnostics}
+\label{sec:diagnostics}
+
+E6 compared fusion order with verifier-score order in 16 fixed candidate
+pools from a historical hybrid wrapper (Fig.~\ref{fig:verifier}). The
+replay kept passage admission unchanged. Fusion order
+placed a gold document in the first five for 15/16 pools, whereas verifier-score
+order did so for 7/16. Eight pools lost a top-five hit and none gained one under
+the verifier order (exact two-sided McNemar $p=0.0078$). Both orders
+hit in seven pools and both missed in one. Holding the pools fixed rules
+out candidate selection as the cause of the losses in this replay. The result
+does not test whether the verifier should be removed from passage admission.
+It also cannot tell us whether an alternative candidate generator would
+have brought a missing gold document into a pool.
+
+A companion archive for the same 16 pools records 191 scores, all above
+0.5. It contains no observed below-threshold cases with which to assess
+filtering at that cutoff. The separate arXiv gate replay on 322 stored parts
+retained the same number of documents in nine of ten questions with and
+without filtering; the record does not establish that the sets were identical.
+The two diagnostics address different decisions. Neither establishes a gain
+in answer quality (Supplementary Table~S17).
+
+\subsection{What completion and answer traces reveal (E7)}
+\label{sec:e7-diagnostics}
+
+E7 combines lexical proxies with endpoint and status probes. In the original
+30-cell grid, the gold identifier appeared in the answer or recorded tool
+trace in all ten questions for each interface (platform, file and chunk
+replica). Citation-like markers appeared in 9/10, 7/10 and 2/10 answers,
+respectively. A common-substrate grid recorded 9/10 markers for each
+interface. A separate post-repair run recorded markers in 10/10 answers.
+These single-run checks used different wording and substrates. Neither an identifier nor a marker records whether the cited source was
+opened. The three marker counts matched in the common-substrate check,
+but matching counts do not show that the three interfaces read the same
+passages or provided the same support for their answers.
+
+\HMRSColumnBreak
+The absent-answer probes show a second boundary. In three industrial-domain
+questions for which no in-corpus answer was available, the instructed agent
+reported ``not found'' in all three completed runs. That is evidence about the
+instructed agent behaviour, not a server-side abstention guarantee. In a
+separate probe family, the retrieval layer still returned candidates above the
+0.35 threshold for absent topics. A threshold crossing therefore cannot be
+interpreted as answerability, and an answer containing a marker cannot by
+itself establish that the search found the intended source.
+
+Status reporting exposed failures that a successful HTTP response could hide.
+In one diagnostic, global search reported success after skipping eight
+unreadable collections. The reindex probe in Section~\ref{sec:e7-visibility}
+measures a different property: visibility under scoped and global queries.
+A public-API campaign reported a false refusal when a 131-document shelf
+listing exceeded the output budget (74.9~kB); a separate pagination check
+recovered the listing. That check showed that the shelf could be retrieved
+in pages; it did not measure whether the agent would then answer correctly.
+These observations illustrate failure modes rather than estimate their frequency. A completed response should state the effective scope,
+collections skipped, and whether pagination or an interruption limited the
+search. If a shelf listing ended at the output limit, the report should
+name that limit rather than imply that the agent reviewed every document
+on the shelf. ``Not found'' otherwise conflates lack of evidence with
+incomplete access.
+
+\subsection{Operational-lesson reuse (E5)}
+\label{sec:e5}
+
+The experience-store checks remain limited. The extraction smoke test produced
+13 candidate lessons, but the disposable lifecycle fixture yielded no global
+search hits and no drafts in the approval pool. A separate case report placed a
+stored lesson first in search, but neither the successful raw response nor the
+answer trace was located. The checks therefore do not establish that a lesson
+progressed from extraction through approval to reuse. In particular, a rank
+reported for a stored lesson does not show that the agent used it in an answer.

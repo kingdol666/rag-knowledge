@@ -1,0 +1,131 @@
+% Compile manuscript.tex for two columns or manuscript-review.tex for review.
+\ifdefined\HMRSReviewLayout
+  \documentclass[review,12pt,a4paper,times,nopreprintline]{elsarticle}
+  \usepackage[margin=1in]{geometry}
+  \usepackage{setspace}
+\else
+  \documentclass[final,5p,times,twocolumn]{elsarticle}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage{graphicx,caption}
+\ifdefined\HMRSReviewLayout\else
+  \usepackage{stfloats,flushend}
+\fi
+\usepackage{algorithm,algpseudocode}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}}
+\urlstyle{same}
+\DeclareUrlCommand\path{\urlstyle{same}}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figs/}}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setcounter{dbltopnumber}{1}
+\hyphenation{HMRS Laya Figure Figures Table Tables}
+
+\ifdefined\HMRSReviewLayout
+\newcommand{\HMRSPageBreak}{}
+\newcommand{\HMRSColumnBreak}{}
+\newenvironment{HMRStable}{\begin{table}[!htbp]}{\end{table}}
+\newcommand{\HMRSProtocolTableFont}{\small}
+\renewcommand{\floatpagefraction}{.72}
+\AddToHook{env/algorithmic/begin}{\singlespacing}
+\AddToHook{env/tabular/begin}{\singlespacing}
+% Use ordinary single-column floats rather than the fixed two-column plates.
+\newcommand{\HMRSreviewfigure}[4]{%
+  \begin{figure}[!htbp]\centering
+  \includegraphics[width=#1,height=.56\textheight,keepaspectratio]{#2}%
+  \caption{#3}\label{#4}\end{figure}}
+\newcommand{\HMRSfigure}[3]{\HMRSreviewfigure{.68\linewidth}{#1}{#2}{#3}}
+\newcommand{\HMRSwide}[3]{\HMRSreviewfigure{\linewidth}{#1}{#2}{#3}}
+\newcommand{\HMRSroutingplate}[5]{%
+  \subsection{#2}\label{sec:routing}
+  #3\par
+  \HMRSfigure{fig_opt_route}{#1}{fig:routing}%
+  \HMRSwide{fig_opt_content}{#4}{#5}}
+\else
+\let\HMRSPageBreak\clearpage
+\let\HMRSColumnBreak\newpage
+\newenvironment{HMRStable}{\begin{table}[!t]}{\end{table}}
+\newcommand{\HMRSProtocolTableFont}{\scriptsize}
+% Keep the full-width plates at the top of a double-column page.
+\newcommand{\HMRSfigure}[3]{%
+  \begin{figure}[!t]\centering
+  \includegraphics[width=\linewidth]{#1}%
+  \caption{#2}\label{#3}\end{figure}}
+\newcommand{\HMRSwide}[3]{%
+  \twocolumn[{\begin{minipage}{\textwidth}\centering
+  \includegraphics[width=\linewidth]{#1}%
+  \captionof{figure}{#2}\label{#3}\end{minipage}}]}
+% The original coverage figure needs both columns. On its page, keep the
+% single-column routing chart beside its analysis rather than shrinking it.
+\newcommand{\HMRSroutingplate}[5]{%
+  \twocolumn[{\noindent
+  \begin{minipage}[t]{\columnwidth}\vspace{0pt}\centering
+    \includegraphics[width=.96\linewidth]{fig_opt_route}%
+    \captionof{figure}{#1}\label{fig:routing}%
+  \end{minipage}\hfill
+  \begin{minipage}[t]{\columnwidth}\vspace{0pt}
+    \subsection{#2}\label{sec:routing}
+    #3\par
+  \end{minipage}\par\smallskip
+  \noindent\begin{minipage}{\textwidth}\centering
+    \includegraphics[width=\linewidth]{fig_opt_content}%
+    \captionof{figure}{#4}\label{#5}%
+  \end{minipage}}]}
+\fi
+
+\journal{Knowledge-Based Systems}
+\begin{document}
+\begin{frontmatter}
+\title{HMRS: Content-informed hierarchical document management for scoped, source-aware retrieval}
+\author[inst1]{Haozheng Zhang}
+\author[inst1]{Jungen Chen}
+\author[inst2]{Bo Fu}
+\author[inst2]{Liangbin Li\corref{cor1}}
+\ead{lbli@ustc.edu.cn}
+\cortext[cor1]{Corresponding author.}
+\affiliation[inst1]{organization={Institute of Advanced Technology, University of Science and Technology of China},city={Hefei, Anhui},postcode={230031},country={China}}
+\affiliation[inst2]{organization={National Synchrotron Radiation Laboratory, University of Science and Technology of China},city={Hefei, Anhui},postcode={230029},country={China}}
+\begin{abstract}
+\ifdefined\HMRSReviewLayout\doublespacing\fi
+A correctly filed document can still be absent from search. The Hierarchical Management Retrieval System (HMRS) uses maintained document assignments both to organise a corpus and to guide an agent's search. At ingestion, recovered text informs collection placement, descriptions and tags. At query time, the agent can consult the catalogue and a collection's document listing or begin with a specified scope. It can then read the original text and return passage locators. We evaluated these stages separately. After one rename-and-move probe recorded 18 vector entries, forced reindexing restored the expected nine. Routing by collection name and description selected the labelled collection on all 72 in-domain questions, but only 37 evidence packs contained the annotated target string. A configuration that combined passage scoring, a second vector search and prioritised text windows raised containment to 52 of 72. It also outperformed the original configuration on this measure in two reruns of the same questions, although the comparison does not isolate individual effects. In a separate replay, replacing fused document order with verifier-score order reduced top-five gold-document hits from 15 to 7 across 16 fixed candidate pools. In a blind comparison of eight native deployments, effective search scope and source access differed, and none of seven Holm-adjusted overall-score contrasts was significant. The results show why index visibility, collection selection, text coverage and answer support require separate checks. They do not demonstrate an advantage over a tool-matched flat retriever.
+\end{abstract}
+\begin{keyword}
+Document management \sep Collection selection \sep Agentic retrieval \sep Evidence tracing \sep Hierarchical organisation \sep Model Context Protocol
+\end{keyword}
+\end{frontmatter}
+\ifdefined\HMRSReviewLayout\doublespacing\fi
+
+\input{p01_introduction}
+\HMRSPageBreak
+\input{p02_related}
+\HMRSPageBreak
+\input{p03_architecture}
+\HMRSPageBreak
+\input{p04_management}
+\HMRSPageBreak
+\input{p05_retrieval}
+\HMRSPageBreak
+\input{p06_reporting}
+\HMRSPageBreak
+\input{p07_visibility}
+\HMRSPageBreak
+\input{p08_routing}
+\HMRSPageBreak
+\input{p09_diagnostics}
+\HMRSPageBreak
+\input{p10_deployment}
+\input{declarations}
+
+{\ifdefined\HMRSReviewLayout\else
+\footnotesize
+\setlength{\bibsep}{5pt plus 0.3pt minus 0.3pt}\fi
+\bibliographystyle{elsarticle-num}
+\bibliography{references}}
+\end{document}

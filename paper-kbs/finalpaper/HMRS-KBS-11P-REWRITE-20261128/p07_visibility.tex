@@ -1,0 +1,80 @@
+\section{Evaluation}\label{sec:evaluation}
+
+The evaluation separates managed-state checks from retrieval observations. It uses
+lifecycle probes to test whether changes reach the search projection, scripted
+questions to test collection choice and evidence-pack coverage, fixed candidate
+pools to diagnose ordering, and native deployments to describe answer quality.
+These are different evidence units rather than stages of one end-to-end score.
+A separately captured BQ07 run (Fig.~\ref{fig:tiered-case}) illustrates
+catalogue-first retrieval. Its trace was not used to score E2 or E3.
+Table~\ref{tab:eval-protocol} lists selected checks and their units.
+
+\HMRSfigure{fig5_tiered_case}{Separately captured BQ07 catalogue-first trace. The run follows catalogue and shelf descriptions to a stored-part selection, a bounded evidence check, and a source read. It illustrates the workflow and is not an E2 answer-quality observation or an E3 routing observation.}{fig:tiered-case}
+
+\begin{HMRStable}
+\centering
+\HMRSProtocolTableFont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\caption{Selected evaluation checks and measurement units. Repeated questions and diagnostic archives retain their own denominators.}
+\label{tab:eval-protocol}
+\begin{tabular}{@{}p{0.13\columnwidth}p{0.31\columnwidth}p{0.46\columnwidth}@{}}
+\toprule
+Check & Material & Measurement unit \\
+\midrule
+E1 & 100-paper corpus; lifecycle probe & 328 stored parts; 100 identifier probes; vector-entry count before/after forced reindex \\
+E3 & 72 in-domain questions; ten collections & labelled-collection selections out of 72 \\
+E4 & Same 72 questions; three recorded campaigns & returned packs containing the annotated target string out of 72 \\
+E6 & 191-score archive and 16 fixed pools & recorded score distribution; gold-document Hit@5 out of 16 \\
+E7 & ten-question grids and status probes & lexical markers/IDs, refusal or success trace, and scoped versus global visibility \\
+\bottomrule
+\end{tabular}
+\end{HMRStable}
+
+\subsection{Protocol and visibility}
+\label{sec:eval-protocol}
+
+The answer-quality comparison uses ten developer-authored questions over five
+arXiv collections, whereas the routing and evidence-pack checks use 72
+questions over ten collections. The main ordering diagnostic is a separate
+industrial corpus with 42 documents in five collections. A further ten-question
+gate replay on 100 papers and 322 parts is retained as a distinct historical
+record. No question supplies a gold document identifier to the selector. A
+routing hit therefore means selection of the labelled collection, while an
+E4 hit means only that the annotated target string occurs in returned text; it
+need not occur in the annotated source or support an answer. Repeated runs use
+the same questions and are consistency checks, not additional independent
+samples. The exact campaign scopes and denominators are retained in
+Supplementary Tables S9, S10, and S17.
+
+\subsection{Visibility after management operations (E1)}
+\label{sec:e1}
+
+A later recheck found content-derived descriptions for all 328 stored parts.
+Filename-stem identifier probes returned all 100 paper identifiers after
+explicit indexing, reindexing, and probe correction. This establishes that the
+identifiers were observable under those calls; it does not establish scoped
+ranking, freshness, or complete source support. The same probes exposed the
+need to keep those properties separate: 72 of 100 were issued without a
+collection restriction, and 45 returned a chunk-copy name first.
+
+One lifecycle fixture exercised creation, movement, deletion and forced
+reindexing. A separate, earlier disposable rename-and-move probe recorded
+18 vector entries instead of nine and returned both old and new paths.
+After forced reindexing, the count returned to nine and search returned only
+the new path. The probe did not identify the underlying cause. Version/update checks failed or timed out, task-status output had a
+response-shape inconsistency, and merge and split were not tested. Thus E1
+shows how stored records, derived index state, and returned search identifiers
+can diverge; it does not certify every maintenance path.
+
+\subsection{Scope-dependent visibility (E7)}
+\label{sec:e7-visibility}
+
+E7 gives an example of scope-dependent visibility. The scoped query found
+the document before reindexing; global search returned it only after forced
+reindexing. This probe does not establish routine synchronisation. The
+scoped hit confirmed that one search path could return the identifier;
+it did not show that the global search covered the same collection.
+Separate interface grids checked for identifiers and citation markers.
+Neither measure verifies source support. Section~\ref{sec:diagnostics}
+examines whether a successful response indicates a completed search.
