@@ -1,0 +1,1 @@
+Final HMRS experiment pipeline: fully restart the KB system, then run the paper's three core experiment families (RQ1 filing, RQ2 lifecycle, RQ3 matched retrieval with scope) plus self-ablation and baseline arms, on the frozen 24-document fixture with OMP ustc/qwen-flash; every stage resumable and reproducible from runs/<name>/.

@@ -1,0 +1,65 @@
+{
+ "source_sha256": "7866a60284b3862b9afbab215b9362e27938cffe63b07b58c2e319c3df958c95",
+ "parts": [
+  {
+   "part_index": 1,
+   "unit_ids": [
+    "u0001",
+    "u0002",
+    "u0003",
+    "u0004",
+    "u0005",
+    "u0006",
+    "u0007",
+    "u0008",
+    "u0009",
+    "u0010",
+    "u0011",
+    "u0012",
+    "u0013",
+    "u0014",
+    "u0015",
+    "u0016",
+    "u0017",
+    "u0018",
+    "u0019",
+    "u0020"
+   ],
+   "section_range": "Title/Abstract – Ethics Concerns",
+   "boundary_reason": "Main body ends at Acknowledgements; References unit starts next.",
+   "description": "SELF-RAG (Self-Reflection): reflection tokens (Retrieve/IsREL/IsSUP/IsUSE) let the LM decide retrieval, critique passages, self-rate; 6 tasks; main body incl. 6 Conclusion.",
+   "evidence": [
+    "SELF-RAG",
+    "reflection tokens",
+    "6 CONCLUSION"
+   ]
+  },
+  {
+   "part_index": 2,
+   "unit_ids": [
+    "u0021",
+    "u0022",
+    "u0023",
+    "u0024",
+    "u0025",
+    "u0026",
+    "u0027",
+    "u0028",
+    "u0029",
+    "u0030",
+    "u0031",
+    "u0032",
+    "u0033",
+    "u0034"
+   ],
+   "section_range": "References – Appendix D",
+   "boundary_reason": "Complete reference list followed by appendices A–D.",
+   "description": "References + Appendices A–D: reflection-token definitions (A.1), training (A.2), inference (A.3), evaluation details (B.2), human evaluation examples (C), GPT-4 instruction tables (D).",
+   "evidence": [
+    "REFERENCES",
+    "A.1 REFLECTION TOKENS",
+    "D FULL LIST OF INSTRUCTIONS"
+   ]
+  }
+ ]
+}

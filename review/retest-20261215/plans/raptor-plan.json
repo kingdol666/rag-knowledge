@@ -1,0 +1,60 @@
+{
+ "source_sha256": "d6e7766242a9289172643e2b67bf7d7b5458c1a65e67e067fea247d439c032d4",
+ "parts": [
+  {
+   "part_index": 1,
+   "unit_ids": [
+    "u0001",
+    "u0002",
+    "u0003",
+    "u0004",
+    "u0005",
+    "u0006",
+    "u0007",
+    "u0008",
+    "u0009"
+   ],
+   "section_range": "Title/Abstract – 6 Reproducibility Statement",
+   "boundary_reason": "Main body ends at Reproducibility Statement; References start next unit.",
+   "description": "RAPTOR: recursive tree of clustered+summarized chunks (GMM/UMAP collapsed tree vs tree traversal), multi-level retrieval; 4 Experiments, 5 Conclusion, 6 Reproducibility Statement.",
+   "evidence": [
+    "RAPTOR",
+    "clustering",
+    "6 REPRODUCIBILITY STATEMENT"
+   ]
+  },
+  {
+   "part_index": 2,
+   "unit_ids": [
+    "u0010",
+    "u0011",
+    "u0012",
+    "u0013",
+    "u0014",
+    "u0015",
+    "u0016",
+    "u0017",
+    "u0018",
+    "u0019",
+    "u0020",
+    "u0021",
+    "u0022",
+    "u0023",
+    "u0024",
+    "u0025",
+    "u0026",
+    "u0027",
+    "u0028",
+    "u0029"
+   ],
+   "section_range": "References – Appendix I",
+   "boundary_reason": "Complete reference list followed by appendices A–I.",
+   "description": "References + Appendices A–I: scalability (A), clustering ablation (B), dataset stats (C), prompt (D), hallucination (E), retrieval pseudocode (F), qualitative analysis (G), NarrativeQA script (H), layer analysis (I).",
+   "evidence": [
+    "REFERENCES",
+    "A SCALABILITY AND COMPUTATIONAL EFFICIENCY",
+    "I.2 WHICH LAYERS DO RETRIEVED NODES COME FROM"
+   ]
+  }
+ ]
+}

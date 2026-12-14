@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-12T16:15:44.807Z",
+  "updatedAt": "2026-12-13T03:47:29.483Z",
+  "briefPath": ".omc/ultragoal/brief.md",
+  "goalsPath": ".omc/ultragoal/goals.json",
+  "ledgerPath": ".omc/ultragoal/ledger.jsonl",
+  "claudeGoalMode": "aggregate",
+  "goals": [
+    {
+      "id": "G001-design",
+      "title": "Design",
+      "objective": "Pre-registered PIPELINE.md, orchestrator and stage scripts that load the recorded protocol modules in place",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-12T18:20:56.089Z",
+      "startedAt": "2026-12-12T18:20:42.627Z",
+      "completedAt": "2026-12-12T18:20:56.089Z",
+      "evidence": "PIPELINE.md (pre-registered) and the pipeline scripts; offline self-test against the recorded 10 December run: 0 mismatches across 8 arms x 9 metrics"
+    },
+    {
+      "id": "G002-restart",
+      "title": "Restart",
+      "objective": "Full stack restart (MCP, Laya, web, backend, Neo4j) with before/after process evidence, health checks and a canary",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-12T18:20:57.002Z",
+      "startedAt": "2026-12-12T18:20:56.536Z",
+      "completedAt": "2026-12-12T18:20:57.002Z",
+      "evidence": "runs/r1/preflight-before.json and preflight-after.json: five components restarted, preflight pass=true, canary 21/21 steps; a child-to-parent move regression was found and fixed"
+    },
+    {
+      "id": "G003-rq1",
+      "title": "RQ1",
+      "objective": "Filing experiment, content-based vs title-only, k=3 passes, 24 documents",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-13T03:43:13.207Z",
+      "startedAt": "2026-12-13T03:43:00.099Z",
+      "completedAt": "2026-12-13T03:43:13.207Z",
+      "evidence": "runs/r2 filing: content 24/24 x3 blind passes vs title-only 11/24 x3, McNemar 13-0 p=0.000244; 24 bodies hash-verified; 24 auto-index receipts 48 chunks; 2 rejected responses retried; US/usr/bin/bash.19"
+    },
+    {
+      "id": "G004-rq2",
+      "title": "RQ2",
+      "objective": "Lifecycle experiment, 3 trials x 10 checkpoints, record agreement vs query visibility",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-13T03:43:15.033Z",
+      "startedAt": "2026-12-13T03:43:14.160Z",
+      "completedAt": "2026-12-13T03:43:15.033Z",
+      "evidence": "runs/r2/lifecycle/run-f46e6781d7: 30 checkpoints 145 checks, record 90/90 pagination 90/90 statistics 90/90 UUID 27/27 receipts 18/18, visibility scoped 90/90 + global 30/30; pre-registered expectation 2 falsified and reported in the paper"
+    },
+    {
+      "id": "G005-rq3",
+      "title": "RQ3",
+      "objective": "Matched retrieval, recorded 7 arms plus scope verification, 2 independent replicates",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-13T03:43:16.791Z",
+      "startedAt": "2026-12-13T03:43:15.918Z",
+      "completedAt": "2026-12-13T03:43:16.791Z",
+      "evidence": "runs/r2/retrieval rep1+rep2 13 arms: funnel 15/15/18 vs 17/16/18, losses q08/q11/q22 and q06/q07, silent loss q11/q06 exposed only by the recorded scope; verification 15->17; verify_report.py VERIFY OK"
+    },
+    {
+      "id": "G006-ablation",
+      "title": "Ablation",
+      "objective": "parent_top1, fallback_global, verifier-order pools and gate-threshold sweep",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-13T03:43:18.592Z",
+      "startedAt": "2026-12-13T03:43:17.678Z",
+      "completedAt": "2026-12-13T03:43:18.592Z",
+      "evidence": "rep1: gate 0.5 rejects 20/58 spans, pack gold 27->20, exact 15->12; threshold sweep 0.0-0.7 replay matches recorded survivors; packing sweep 4 budgets; verifier order dense 18/18 top3 vs verifier 12/18 p=0.031, all-gold p=0.008"
+    },
+    {
+      "id": "G007-baselines",
+      "title": "Baselines",
+      "objective": "BM25 and RRF flat arms under the matched protocol; external systems only if the feasibility gate passes",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-13T03:43:20.649Z",
+      "startedAt": "2026-12-13T03:43:19.592Z",
+      "completedAt": "2026-12-13T03:43:20.649Z",
+      "evidence": "bm25_flat 18/18 rep1 17/18 rep2 at 1,834 chars; rrf_flat 18/18 rep2, rep1 five selection-parse failures reported; parent_top1 8/18 and 9/18; full_context upper bound 18/18 at 15,941 chars, restricted 4/6 and 5/6"
+    },
+    {
+      "id": "G008-report",
+      "title": "Report",
+      "objective": "Summary with paired tests and intervals, hashes, reproduction notes, fixture cleanup",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-12T16:15:44.807Z",
+      "updatedAt": "2026-12-13T03:47:29.483Z",
+      "startedAt": "2026-12-13T03:43:21.527Z",
+      "evidence": "report/summary.json + SHA256SUMS + REPORT.md; paper rewritten to final numbers and compiled (13pp two-column, 25pp review, 4pp supplement, 1pp cover letter); automated number-check pass; user-catalog sha256 byte-identical pre/post; fixture KBs listed for user cleanup",
+      "completedAt": "2026-12-13T03:47:29.483Z"
+    }
+  ],
+  "claudeObjective": "Complete all ultragoal stories in .omc/ultragoal/goals.json: G001-design Design; G002-restart Restart; G003-rq1 RQ1; G004-rq2 RQ2; G005-rq3 RQ3; G006-ablation Ablation; G007-baselines Baselines; G008-report Report"
+}

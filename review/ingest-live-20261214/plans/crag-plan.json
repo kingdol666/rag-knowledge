@@ -1,0 +1,60 @@
+{
+ "source_sha256": "ddbe7e446399ead557e81245da033de832403d3e829661595536a1364d059891",
+ "parts": [
+  {
+   "part_index": 1,
+   "unit_ids": [
+    "u0001",
+    "u0002",
+    "u0003",
+    "u0004",
+    "u0005",
+    "u0006",
+    "u0007",
+    "u0008",
+    "u0009",
+    "u0010",
+    "u0011",
+    "u0012",
+    "u0013",
+    "u0014",
+    "u0015",
+    "u0016",
+    "u0017",
+    "u0018",
+    "u0019",
+    "u0020",
+    "u0021"
+   ],
+   "section_range": "Title/Abstract – 6 Conclusion & Limitation",
+   "boundary_reason": "Main body up to the end of Conclusion & Limitation.",
+   "description": "CRAG (Corrective Retrieval Augmented Generation): retrieval evaluator grades docs CORRECT/INCORRECT/AMBIGUOUS, triggering Knowledge Refinement, Web Search or decomposition; 5.3 Results, 5.4 Ablation, 6 Conclusion.",
+   "evidence": [
+    "Corrective Retrieval Augmented Generation",
+    "Knowledge Refine",
+    "6 Conclusion & Limitation"
+   ]
+  },
+  {
+   "part_index": 2,
+   "unit_ids": [
+    "u0022",
+    "u0023",
+    "u0024",
+    "u0025",
+    "u0026",
+    "u0027",
+    "u0028",
+    "u0029"
+   ],
+   "section_range": "References – Appendix B.5",
+   "boundary_reason": "Full reference list plus appendices A and B.",
+   "description": "References + Appendices A–B: task prompts (Table 7 few-shot web-search query prompt), B.1 tasks/datasets, B.3 implementation details, B.4/B.5 detailed results (PubHealth, ARC-Challenge).",
+   "evidence": [
+    "References",
+    "A Task Prompts",
+    "B.5 Results on PubHealth and Arc-Challenge"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,851 @@
+{
+  "success": true,
+  "backend_reachable": true,
+  "default": "omp",
+  "count": 15,
+  "harnesses": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "description": "`claude -p --output-format json` 无头单回合；prompt 走 stdin。",
+      "homepage": "https://code.claude.com/docs/en/claude-code",
+      "installed": true,
+      "available": true,
+      "version": "2.1.337 (Claude Code)",
+      "resolved_command": "C:\\nvm4w\\nodejs\\claude.CMD",
+      "models": [
+        "",
+        "sonnet",
+        "opus",
+        "haiku"
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [
+        "ANTHROPIC_API_KEY"
+      ],
+      "credentials": {
+        "env_ready": false,
+        "store_ready": true,
+        "ready": true,
+        "env": [
+          {
+            "name": "ANTHROPIC_API_KEY",
+            "present": false
+          }
+        ]
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "Claude Agent SDK in-process；canUseTool 回调 = 真实 HITL。",
+      "transport": "sdk",
+      "hitl": true,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Default (HITL)",
+          "desc": "每次使用工具前询问用户（canUseTool → 审批弹窗）",
+          "mapping": "permissionMode=default"
+        },
+        {
+          "id": "acceptEdits",
+          "label": "Accept Edits",
+          "desc": "自动允许文件编辑，其余工具仍需审批",
+          "mapping": "permissionMode=acceptEdits"
+        },
+        {
+          "id": "plan",
+          "label": "Plan Mode",
+          "desc": "只读规划模式",
+          "mapping": "permissionMode=plan"
+        },
+        {
+          "id": "dontAsk",
+          "label": "Dont Ask",
+          "desc": "不弹审批，不允许的工具直接拒绝",
+          "mapping": "permissionMode=dontAsk"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "Bypass All",
+          "desc": "跳过所有权限检查",
+          "mapping": "--dangerously-skip-permissions"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "native-resume",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "omp",
+      "label": "oh-my-pi (OMP)",
+      "description": "默认推荐引擎。`omp -p --mode=json @file` 单回合无头调用。",
+      "homepage": "https://github.com/can1357/oh-my-pi",
+      "installed": true,
+      "available": true,
+      "version": "omp/19.4.11",
+      "resolved_command": "C:\\Users\\87287\\.bun\\bin\\omp.EXE",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": true,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "omp RPC JSONL 协议常驻进程；无程序化审批面（extension_ui 请求按协议自动取消）。",
+      "transport": "rpc",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Agent (auto tools)",
+          "desc": "omp RPC 常驻会话，工具自动执行（--mode rpc 语义）",
+          "mapping": "omp --mode rpc"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "native-resume",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "dsh",
+      "label": "DeepSeek Harness",
+      "description": "`dsh --profile acp` 标准 ACP v1 单回合会话（session/new + session/prompt）。",
+      "homepage": "https://github.com/deepseek-ai/DeepSeek-Harness",
+      "installed": true,
+      "available": true,
+      "version": "0.2.2-rc.5",
+      "resolved_command": "C:\\nvm4w\\nodejs\\dsh.CMD",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": false,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "标准 ACP v1（dsh --profile acp）。审批策略由 DSH_PERMISSION_MODE 环境变量驱动（适配器按会话注入）；kb 工具经 HTTP MCP sidecar（kb-mcp --http）注入，因为 dsh 只支持 HTTP 传输的 MCP；request_permission 原生转发给用户 = 真实 HITL。",
+      "transport": "acp",
+      "hitl": true,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "HITL (read-only + ask)",
+          "desc": "只读沙箱，每步工具调用经 session/request_permission 问用户（原生 HITL）",
+          "mapping": "DSH_PERMISSION_MODE=read-only (approval=ask)"
+        },
+        {
+          "id": "acceptEdits",
+          "label": "Workspace write (ask)",
+          "desc": "允许工作区写，工作区外/危险操作仍询问",
+          "mapping": "DSH_PERMISSION_MODE=workspace-write"
+        },
+        {
+          "id": "plan",
+          "label": "Read-only (ask)",
+          "desc": "只读沙箱，工具仍需确认",
+          "mapping": "DSH_PERMISSION_MODE=read-only"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "Auto-approve all",
+          "desc": "全自动，不再询问",
+          "mapping": "DSH_PERMISSION_MODE=danger-full-access (approval=never)"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "hermes",
+      "label": "Hermes Agent",
+      "description": "`hermes acp` 标准 ACP v1 单回合会话（与 dsh 同型驱动器）。",
+      "homepage": "https://github.com/NousResearch/hermes-agent",
+      "installed": false,
+      "available": false,
+      "version": "",
+      "resolved_command": "C:\\Users\\87287\\AppData\\Local\\hermes\\bin\\hermes.EXE",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": true,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "CLI 'hermes' not found. Install it (https://github.com/NousResearch/hermes-agent), or point config.yml harness.commands.hermes at the real binary path.",
+      "notes": "标准 ACP v1（hermes acp）；审批请求原生转发给用户 = 真实 HITL。需 uv pip install -e \".[acp]\"。",
+      "transport": "acp",
+      "hitl": true,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "HITL (ask per action)",
+          "desc": "每个工具调用都经 session/request_permission 问用户（原生 HITL）",
+          "mapping": "ACP request_permission → 审批弹窗"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "Auto-approve all",
+          "desc": "自动选择 allow_always，不再询问",
+          "mapping": "request_permission 自动回 allow_always"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "codex",
+      "label": "OpenAI Codex CLI",
+      "description": "`codex exec --json` 无头单回合；NDJSON 事件流；prompt 走 stdin。",
+      "homepage": "https://github.com/openai/codex",
+      "installed": true,
+      "available": true,
+      "version": "codex-cli 0.175.0",
+      "resolved_command": "C:\\nvm4w\\nodejs\\codex.CMD",
+      "models": [
+        "",
+        "gpt-5-codex",
+        "gpt-5",
+        "o3"
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": true,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "codex exec --json NDJSON；prompt 走 stdin。kb-mcp 经 ~/.codex/config.toml 注册。无头 exec 无交互审批面（hitl=false）——权限边界=沙箱档位；MCP 调用在 read-only 下被审批策略拒绝，default 档用 --approve-for-me 自动审批放行。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Auto-review (workspace write)",
+          "desc": "工作区写沙箱 + --approve-for-me 自动审批（exec 无头无人可批，MCP/kb 工具在此档可用）",
+          "mapping": "--sandbox workspace-write --approve-for-me"
+        },
+        {
+          "id": "plan",
+          "label": "Read-only",
+          "desc": "只读沙箱；MCP 工具调用会被无头审批策略拒绝",
+          "mapping": "--sandbox read-only"
+        },
+        {
+          "id": "acceptEdits",
+          "label": "Workspace write",
+          "desc": "允许工作区写（MCP 调用同样受无头审批限制）",
+          "mapping": "--sandbox workspace-write"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "Full access",
+          "desc": "无沙箱无审批（检索/MCP 全可用）",
+          "mapping": "--dangerously-bypass-approvals-and-sandbox"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini CLI",
+      "description": "`gemini -p <prompt> --output-format json` 无头单回合。",
+      "homepage": "https://github.com/google-gemini/gemini-cli",
+      "installed": true,
+      "available": false,
+      "version": "0.73.0",
+      "resolved_command": "C:\\nvm4w\\nodejs\\gemini.CMD",
+      "models": [
+        "",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash"
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [
+        "GEMINI_API_KEY"
+      ],
+      "credentials": {
+        "env_ready": false,
+        "store_ready": false,
+        "ready": false,
+        "env": [
+          {
+            "name": "GEMINI_API_KEY",
+            "present": false
+          }
+        ]
+      },
+      "issues": [
+        "GEMINI_API_KEY not set"
+      ],
+      "hint": "Installed but not configured: GEMINI_API_KEY not set. Set the env vars or complete the engine's own login (its stored credentials are also accepted).",
+      "notes": "-p 必带 prompt 值（实测 stdin 不被接受）；npm shim 7.5K 护栏。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Default",
+          "desc": "gemini 默认审批模式（非交互下写操作被拒）",
+          "mapping": "--approval-mode default"
+        },
+        {
+          "id": "acceptEdits",
+          "label": "Auto edits",
+          "desc": "自动接受编辑",
+          "mapping": "--approval-mode auto_edit"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "YOLO",
+          "desc": "全自动",
+          "mapping": "--approval-mode yolo"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 7500
+    },
+    {
+      "id": "copilot",
+      "label": "GitHub Copilot CLI",
+      "description": "`copilot -p <prompt> --output-format json` 单回合（-p 必带 prompt 值）。",
+      "homepage": "https://docs.github.com/en/copilot/how-tos/copilot-cli",
+      "installed": true,
+      "available": false,
+      "version": "GitHub Copilot CLI 1.0.124.",
+      "resolved_command": "C:\\nvm4w\\nodejs\\copilot.CMD",
+      "models": [
+        "",
+        "auto"
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [
+        "COPILOT_GITHUB_TOKEN",
+        "GH_TOKEN",
+        "GITHUB_TOKEN"
+      ],
+      "credentials": {
+        "env_ready": false,
+        "store_ready": false,
+        "ready": false,
+        "env": [
+          {
+            "name": "COPILOT_GITHUB_TOKEN",
+            "present": false
+          },
+          {
+            "name": "GH_TOKEN",
+            "present": false
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "present": false
+          }
+        ]
+      },
+      "issues": [
+        "COPILOT_GITHUB_TOKEN not set",
+        "GH_TOKEN not set",
+        "GITHUB_TOKEN not set"
+      ],
+      "hint": "Installed but not configured: COPILOT_GITHUB_TOKEN not set; GH_TOKEN not set; GITHUB_TOKEN not set. Set the env vars or complete the engine's own login (its stored credentials are also accepted).",
+      "notes": "--output-format json 为 JSONL；无头下工具调用需显式授权旗标（无交互审批面）。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "No tools",
+          "desc": "不授权工具面（保守档）",
+          "mapping": "（默认，无 --allow-all-tools）"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "Allow all tools",
+          "desc": "授权全部工具",
+          "mapping": "--allow-all-tools"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 7500
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor CLI",
+      "description": "`cursor-agent -p --output-format json` 单回合；帧与 Claude Code 同构。",
+      "homepage": "https://cursor.com/docs/cli/headless",
+      "installed": true,
+      "available": true,
+      "version": "2026.09.08-6caf4ff",
+      "resolved_command": "C:\\Users\\87287\\AppData\\Local\\cursor-agent\\cursor-agent.CMD",
+      "models": [
+        "",
+        "composer-1",
+        "claude-sonnet-4",
+        "gpt-5"
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [
+        "CURSOR_API_KEY"
+      ],
+      "credentials": {
+        "env_ready": false,
+        "store_ready": true,
+        "ready": true,
+        "env": [
+          {
+            "name": "CURSOR_API_KEY",
+            "present": false
+          }
+        ]
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "CLI 名是 cursor-agent（cursor 的 legacy 别名）；帧与 Claude Code 同构。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Proposal-only",
+          "desc": "文件变更只提案不落地",
+          "mapping": "（默认，无 --force）"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "Force apply",
+          "desc": "变更直接落地",
+          "mapping": "--force"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 30000
+    },
+    {
+      "id": "opencode",
+      "label": "OpenCode",
+      "description": "`opencode run` 非交互单回合；纯文本 stdout。",
+      "homepage": "https://opencode.ai",
+      "installed": true,
+      "available": true,
+      "version": "1.19.6",
+      "resolved_command": "C:\\nvm4w\\nodejs\\opencode.CMD",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": true,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "opencode run 纯文本 stdout；npm shim 8K 护栏。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Read-only (safe)",
+          "desc": "无头单回合的保守档：只读/不落地，权限请求按引擎语义自动拒绝",
+          "mapping": "引擎各自的 headless 默认旗标"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 7500
+    },
+    {
+      "id": "crush",
+      "label": "Charm Crush",
+      "description": "`crush run` 单回合；v0.92+ 无 JSON 格式 → 纯文本 stdout。",
+      "homepage": "https://github.com/charmbracelet/crush",
+      "installed": true,
+      "available": true,
+      "version": "crush version v0.105.0",
+      "resolved_command": "C:\\nvm4w\\nodejs\\crush.CMD",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": false,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "crush run 纯文本 stdout（v0.92+ 无 JSON 输出）；无程序化审批。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Read-only (safe)",
+          "desc": "无头单回合的保守档：只读/不落地，权限请求按引擎语义自动拒绝",
+          "mapping": "引擎各自的 headless 默认旗标"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 30000
+    },
+    {
+      "id": "goose",
+      "label": "Block Goose",
+      "description": "`goose run --output-format stream-json -t <prompt>` 单回合。",
+      "homepage": "https://github.com/aaif-goose/goose",
+      "installed": true,
+      "available": false,
+      "version": "1.62.0",
+      "resolved_command": "C:\\Users\\87287\\.local\\bin\\goose.EXE",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [
+        "OPENAI_API_KEY"
+      ],
+      "credentials": {
+        "env_ready": false,
+        "store_ready": false,
+        "ready": false,
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "present": false
+          }
+        ]
+      },
+      "issues": [
+        "OPENAI_API_KEY not set"
+      ],
+      "hint": "Installed but not configured: OPENAI_API_KEY not set. Set the env vars or complete the engine's own login (its stored credentials are also accepted).",
+      "notes": "goose run --output-format stream-json；-t 投递 prompt。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Auto (headless)",
+          "desc": "GOOSE_MODE=auto（无头唯一可行档）",
+          "mapping": "GOOSE_MODE=auto"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 30000
+    },
+    {
+      "id": "qwen",
+      "label": "Qwen Code",
+      "description": "`qwen` 管道 stdin 非交互单回合（gemini 同源老 fork，无 --output-format）。",
+      "homepage": "https://github.com/QwenLM/qwen-code",
+      "installed": true,
+      "available": true,
+      "version": "0.29.1",
+      "resolved_command": "C:\\nvm4w\\nodejs\\qwen.CMD",
+      "models": [
+        "",
+        "qwen3-coder-plus",
+        "qwen3-max"
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [
+        "OPENAI_API_KEY",
+        "OPENAI_BASE_URL"
+      ],
+      "credentials": {
+        "env_ready": false,
+        "store_ready": true,
+        "ready": true,
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "present": false
+          },
+          {
+            "name": "OPENAI_BASE_URL",
+            "present": false
+          }
+        ]
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "stdin 一级输入通道；纯文本输出（容忍 json 数组/stream-json 形状）。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Read-only (safe)",
+          "desc": "无头单回合的保守档：只读/不落地，权限请求按引擎语义自动拒绝",
+          "mapping": "引擎各自的 headless 默认旗标"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "pi",
+      "label": "pi coding agent",
+      "description": "`pi -p --mode json @file` 单回合；prompt 经 @临时文件 投递。",
+      "homepage": "https://github.com/badlogic/pi-mono",
+      "installed": false,
+      "available": false,
+      "version": "",
+      "resolved_command": "C:\\nvm4w\\nodejs\\pi.CMD",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": true,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": true,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "CLI 'pi' not found. Install it (https://github.com/badlogic/pi-mono), or point config.yml harness.commands.pi at the real binary path.",
+      "notes": "-p --mode json JSONL 事件流；prompt 写临时文件 @投递。",
+      "transport": "oneshot",
+      "hitl": false,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "Read-only (safe)",
+          "desc": "无头单回合的保守档：只读/不落地，权限请求按引擎语义自动拒绝",
+          "mapping": "引擎各自的 headless 默认旗标"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "mock",
+      "label": "Mock",
+      "description": "进程内剧本引擎（无 LLM、恒可用）。联调/CI/无凭据机器全链路验证。",
+      "homepage": "",
+      "installed": true,
+      "available": true,
+      "version": "",
+      "resolved_command": "inprocess:mock",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": true,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": false,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "进程内剧本引擎：零依赖验证聊天/HITL 全链路（含一次脚本化审批请求）。",
+      "transport": "inprocess",
+      "hitl": true,
+      "chat": true,
+      "permissionModes": [
+        {
+          "id": "default",
+          "label": "HITL demo",
+          "desc": "含一次脚本化审批请求，验证 HITL 全链路",
+          "mapping": "inprocess"
+        },
+        {
+          "id": "bypassPermissions",
+          "label": "No prompts",
+          "desc": "不发起审批请求",
+          "mapping": "inprocess"
+        }
+      ],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    },
+    {
+      "id": "heuristic",
+      "label": "Heuristic",
+      "description": "内置启发式回退（无 LLM）。结构化抽取，质量门控。",
+      "homepage": "",
+      "installed": true,
+      "available": true,
+      "version": "",
+      "resolved_command": "inprocess:heuristic",
+      "models": [
+        ""
+      ],
+      "capabilities": {
+        "steer": false,
+        "supervise": true,
+        "hitl": false,
+        "terminal": false,
+        "context_stats": false,
+        "compact": false
+      },
+      "requires_env": [],
+      "credentials": {
+        "env_ready": true,
+        "store_ready": true,
+        "ready": true,
+        "env": []
+      },
+      "issues": [],
+      "hint": "",
+      "notes": "调度任务引擎不可用时的静默回退路径（手动触发不回退）。",
+      "transport": "none",
+      "hitl": false,
+      "chat": false,
+      "permissionModes": [],
+      "defaultMode": "default",
+      "historyMode": "server-replay",
+      "promptLimitChars": 0
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+ "catalog": [
+  {
+   "kb_id": "8c43af52-ebe4-46cb-ab13-5d4d71beacd7",
+   "name": "计算机与人工智能-RAG",
+   "docs": [
+    {
+     "doc_path": "计算机与人工智能\\计算机与人工智能-RAG\\hyde-2212.10496.md",
+     "name": "hyde-2212.10496.md",
+     "description": "【RAG·HyDE 全文】Gao, Ma, Lin & Callan (arXiv 2212.10496) Precise Zero-Shot Dense Retrieval without Relevance Labels：HyDE 用 LLM 为查询生成假想文档（hypothetical document），再以假想文档嵌入做无监督稠密检索；含 Abstract、Experiments、A.1 prompts。"
+    },
+    {
+     "doc_path": "计算机与人工智能\\计算机与人工智能-RAG\\raptor-2401.18059 (part 2 of 2).md",
+     "name": "raptor-2401.18059 (part 2 of 2).md",
+     "description": "【RAG·RAPTOR 参考文献与附录】第 2/2 部分，References–Appendix I：A 树构建可扩展性、B 聚类消融、C 数据集统计、D 摘要提示、E 幻觉分析、F 检索伪代码、G 定性分析、H NarrativeQA 脚本、I 层分析。"
+    },
+    {
+     "doc_path": "计算机与人工智能\\计算机与人工智能-RAG\\raptor-2401.18059 (part 1 of 2).md",
+     "name": "raptor-2401.18059 (part 1 of 2).md",
+     "description": "【RAG·RAPTOR 正文】第 1/2 部分，Abstract–6 Reproducibility Statement：RAPTOR 用聚类+摘要递归构建树（GMM/UMAP，collapsed tree 与 tree traversal 两种检索），支持多层抽象检索；含 3 Methods、4 Experiments、4.1 树结构贡献、5 Conclusion。"
+    },
+    {
+     "doc_path": "计算机与人工智能/计算机与人工智能-RAG/adaptive-rag-2403.14403 (part 1 of 2).md",
+     "name": "adaptive-rag-2403.14403 (part 1 of 2).md",
+     "description": "【RAG·Adaptive-RAG 正文】第 1/2 部分，Abstract–Acknowledgements：提出 Adaptive-RAG，用较小 LM 分类器预测查询复杂度（三个级别）并把查询路由到相应 RAG 策略；含 4 Experimental Setups、5 Experimental Results and Analyses、6 Conclusion、Limitations。"
+    },
+    {
+     "doc_path": "计算机与人工智能/计算机与人工智能-RAG/adaptive-rag-2403.14403 (part 2 of 2).md",
+     "name": "adaptive-rag-2403.14403 (part 2 of 2).md",
+     "description": "【RAG·Adaptive-RAG 参考文献与附录】第 2/2 部分，References–Appendix B：完整参考文献、A.1 数据集（Natural Questions、TriviaQA、MuSiQue、HotpotQA）、A.2 模型、A.3 实现细节、Appendix B 附加实验结果（FLAN-T5-XL/XXL、GPT-3.5）。"
+    },
+    {
+     "doc_path": "计算机与人工智能/计算机与人工智能-RAG/crag-2401.15884 (part 1 of 2).md",
+     "name": "crag-2401.15884 (part 1 of 2).md",
+     "description": "【RAG·CRAG 正文】第 1/2 部分，Abstract–6 Conclusion：提出 Corrective RAG，轻量级检索评估器判定检索结果 CORRECT/INCORRECT/AMBIGUOUS 并触发 Knowledge Refinement、Web Search 或分解动作；含 5.3 Results、5.4 Ablation、5.8 计算开销、6 Conclusion & Limitation。"
+    },
+    {
+     "doc_path": "计算机与人工智能/计算机与人工智能-RAG/crag-2401.15884 (part 2 of 2).md",
+     "name": "crag-2401.15884 (part 2 of 2).md",
+     "description": "【RAG·CRAG 参考文献与附录】第 2/2 部分，References–B.5：完整参考文献、Appendix A 任务提示（Table 7 few-shot web 搜索查询提示）、B.1 数据集与指标、B.3 实现细节、B.4/B.5 PubHealth 与 ARC-Challenge 详细结果。"
+    },
+    {
+     "doc_path": "计算机与人工智能/计算机与人工智能-RAG/self-rag-2310.11511 (part 1 of 2).md",
+     "name": "self-rag-2310.11511 (part 1 of 2).md",
+     "description": "【RAG·Self-RAG 正文】第 1/2 部分，Abstract–Acknowledgments：提出 Self-RAG 框架，用 reflection tokens（Retrieve、IsREL、IsSUP、IsUSE）控制检索、评判段落并自评输出；在 6 个任务上优于 ChatGPT 与 retrieval-augmented Llama2-chat。含 3 Self-RAG、4 Experiments、5 Results and Analysis、6 Conclusion。"
+    },
+    {
+     "doc_path": "计算机与人工智能/计算机与人工智能-RAG/self-rag-2310.11511 (part 2 of 2).md",
+     "name": "self-rag-2310.11511 (part 2 of 2).md",
+     "description": "【RAG·Self-RAG 参考文献与附录】第 2/2 部分，References–Appendix D：A.1 reflection tokens 定义、A.2 Self-RAG 训练细节、A.3 推理、B.2 评估细节、附录 C 人工评估示例、附录 D GPT-4 指令与示例表。"
+    }
+   ]
+  }
+ ]
+}

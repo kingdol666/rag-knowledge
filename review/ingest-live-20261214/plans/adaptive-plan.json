@@ -1,0 +1,54 @@
+{
+ "source_sha256": "601ae7fe22afe8f7878ad5c9a0fdb777c6482fe90305f3ecd12e8d2a37854987",
+ "parts": [
+  {
+   "part_index": 1,
+   "unit_ids": [
+    "u0001",
+    "u0002",
+    "u0003",
+    "u0004",
+    "u0005",
+    "u0006",
+    "u0007",
+    "u0008",
+    "u0009",
+    "u0010",
+    "u0011",
+    "u0012",
+    "u0013",
+    "u0014",
+    "u0015",
+    "u0016",
+    "u0017"
+   ],
+   "section_range": "Title/Abstract – Acknowledgements",
+   "boundary_reason": "Main body ends at Acknowledgements; References start next unit.",
+   "description": "Adaptive-RAG: smaller LM classifier predicts query complexity (three levels) and routes queries to the appropriate RAG strategy; 4 Experimental Setups, 5 Results and Analyses, 6 Conclusion, Limitations.",
+   "evidence": [
+    "Adaptive-RAG",
+    "Question Complexity",
+    "6 Conclusion"
+   ]
+  },
+  {
+   "part_index": 2,
+   "unit_ids": [
+    "u0018",
+    "u0019",
+    "u0020",
+    "u0021",
+    "u0022",
+    "u0023"
+   ],
+   "section_range": "References – Appendix B",
+   "boundary_reason": "Full reference list plus appendices A and B.",
+   "description": "References + Appendices A–B: A.1 datasets (Natural Questions, TriviaQA, MuSiQue, HotpotQA), A.2 models, A.3 implementation details, B additional results (FLAN-T5-XL/XXL, GPT-3.5).",
+   "evidence": [
+    "References",
+    "A.1 Datasets",
+    "B Additional Experimental Results"
+   ]
+  }
+ ]
+}
