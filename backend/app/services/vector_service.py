@@ -27,6 +27,27 @@ from app.utils.paths import PROJECT_ROOT
 logger = logging.getLogger(__name__)
 
 
+class VectorUnavailableError(RuntimeError):
+    """向量通道不可用（embedding 模型未就绪 / 未加载）。
+
+    与「查询成功但无命中」区分：调用方必须把它当作失败处理，
+    而不是把它当成一个空结果集。
+    """
+
+
+class UnreadableAfterReopen(RuntimeError):
+    """A collection that still reports a missing segment on a freshly reopened client.
+
+    A reopen recovers a reader that outlived its segment files. When the files
+    are gone for good (a collection left behind by a deleted knowledge base),
+    every later cross-collection search paid another reopen and failed again
+    on the same collection (measured 2026-12-13: one such collection reopened
+    the client on each cross-collection search, about 2 s each time, and each
+    reopen invalidated the handles of concurrent requests). The search loops
+    remember the collection until something is written to it again.
+    """
+
+
 def _now_iso() -> str:
     # UTC-aware, matching graph_service._now_iso() and experience_service.
     # The previous naive-local datetime produced indexed_at timestamps in a
@@ -39,6 +60,10 @@ class VectorService:
     def __init__(self) -> None:
         self._client: chromadb.ClientAPI | None = None
         self._ready = False
+        # collection name -> ISO time of the failed reopen (see UnreadableAfterReopen)
+        self._unreadable: dict[str, str] = {}
+        # True while a recovery reopen swaps the client (see is_ready)
+        self._reopening = False
         # Test ChromaDB at import time — if it fails, all methods return empty
         try:
             _ = self.client  # trigger lazy init
@@ -48,7 +73,35 @@ class VectorService:
 
 
     def is_ready(self) -> bool:
-        return self._ready and embedding_service.is_available()
+        # A recovery reopen keeps the service ready. Callers that pass this
+        # check wait on _chroma_lock and then use the reopened client; reporting
+        # not ready for the few milliseconds of the swap made a concurrent
+        # request fail with "vector_unavailable" although the service recovered
+        # at once (measured 2026-12-13: 503 issued between "client closed" and
+        # "client reopened", 16 ms apart).
+        return (self._ready or self._reopening) and embedding_service.is_available()
+
+    def close(self) -> None:
+        """Stop the persistent client so small HNSW segments are flushed.
+
+        chroma 1.5.9 flushes segments lazily; a hard process kill can leave
+        freshly built small collections unreadable ("Error creating hnsw
+        segment reader: Nothing found on disk"). The FastAPI shutdown hook
+        calls this on a graceful stop so the next start sees the segments.
+        """
+        client = self._client
+        if client is None:
+            return
+        try:
+            # chromadb.api.client.Client.close() stops the underlying system
+            # (including the Rust segment manager).
+            client.close()
+            logger.info("ChromaDB client closed (segments flushed)")
+        except Exception as exc:  # noqa: BLE001 — never block shutdown
+            logger.warning("ChromaDB client close failed: %s", exc)
+        finally:
+            self._client = None
+            self._ready = False
 
     @property
     def client(self) -> chromadb.ClientAPI:
@@ -114,6 +167,83 @@ class VectorService:
     def _chroma_locked(self, fn, *args, **kwargs):
         with self._chroma_lock:
             return fn(*args, **kwargs)
+
+    # chroma 1.5.9 can leave in-process segment readers pointing at segment
+    # directories that a chunk delete/compaction has since removed. The error
+    # is "Error creating hnsw segment reader: Nothing found on disk"; the
+    # on-disk data is intact (a fresh client reads it) and refetching the
+    # collection handle does NOT help, but close()+reopen in a quiesced state
+    # recovers every collection (lab5, 2026-12-12). One reopen per search call.
+    _SEGMENT_ERROR_MARKER = "Nothing found on disk"
+
+    def _recover_client_after_segment_error(self) -> bool:
+        """Reopen the persistent client; caller must hold ``_chroma_lock``."""
+        self._reopening = True
+        try:
+            self.close()
+            _ = self.client
+            self._ready = True
+            logger.warning("ChromaDB client reopened after stale segment reader error")
+            return True
+        except Exception as exc:  # noqa: BLE001 — report, do not crash the query
+            logger.warning("ChromaDB client reopen failed: %s", exc)
+            return False
+        finally:
+            # A failed reopen leaves _ready False, as close() set it.
+            self._reopening = False
+
+    def _handle_is_current(self, col) -> bool:
+        """True when ``col`` was fetched from the client that is open now.
+
+        A reopen replaces the client, and a handle fetched before it raises
+        ``AttributeError: 'RustBindingsAPI' object has no attribute 'bindings'``
+        on first use. A reopen triggered by one request therefore broke every
+        other request that was holding handles at that moment (measured
+        2026-12-13: one cross-collection search reopened the client and the
+        remaining collections of a concurrent search all failed). The binding
+        behind a handle is the ``_server`` object of the client that created
+        it, so identity settles the question without reading error text.
+        """
+        server = getattr(self.client, "_server", None)
+        return server is not None and getattr(col, "_client", None) is server
+
+    def _current(self, col):
+        """``col`` itself when it belongs to the open client, else a fresh handle.
+
+        Callers hold ``_chroma_lock``. ``None`` passes through.
+        """
+        if col is None or self._handle_is_current(col):
+            return col
+        return self.client.get_collection(col.name)
+
+    def _query_collection(self, col, query_kwargs: dict[str, Any],
+                          recovered: bool) -> tuple[Any, bool]:
+        """Run ``col.query`` with one client-reopen retry on a stale segment.
+
+        Returns ``(result, recovered)``. Caller holds no lock; this method
+        takes ``_chroma_lock`` for the whole attempt (chroma client is not
+        thread-safe) and re-fetches a handle that does not belong to the open
+        client, whether the reopen happened in this call or in another thread.
+        A missing segment that persists on the reopened client is raised as
+        ``UnreadableAfterReopen`` so that the caller can stop reopening for it.
+        """
+        with self._chroma_lock:
+            try:
+                if recovered or not self._handle_is_current(col):
+                    col = self.client.get_collection(col.name)
+                return col.query(**query_kwargs), recovered
+            except Exception as exc:
+                if recovered or self._SEGMENT_ERROR_MARKER not in str(exc):
+                    raise
+                if not self._recover_client_after_segment_error():
+                    raise
+                fresh = self.client.get_collection(col.name)
+                try:
+                    return fresh.query(**query_kwargs), True
+                except Exception as exc:
+                    if self._SEGMENT_ERROR_MARKER not in str(exc):
+                        raise
+                    raise UnreadableAfterReopen(str(exc)) from exc
 
     def _collection_lock(self, kb_id: str):
         canonical = self._canonical_kb_id(kb_id)
@@ -190,9 +320,11 @@ class VectorService:
             all_kb_ids = [kb_id]
         cols = []
         seen = set()
+        resolved_kids: set[str] = set()
         for kid in all_kb_ids:
             col = self._safe_get_collection(kid)
             if col is not None:
+                resolved_kids.add(self._canonical_kb_id(kid))
                 cname = col.name
                 if cname not in seen:
                     cols.append(col)
@@ -206,12 +338,19 @@ class VectorService:
         # collection whose doc_paths naturally cover the entire subtree.
         # This guarantees retrieval correctness after KB moves, merges, and
         # splits without requiring reindexing.
+        #
+        # The "already resolved" guard MUST compare canonical UUIDs: a child
+        # KB that owns its own collection must not also add its parent's
+        # collection (an earlier guard compared a full UUID against
+        # ``canonical.split('-')[0]`` — the first 8 hex chars — so it never
+        # matched and every scoped sub-KB search also queried the parent
+        # collection; measured 2026-12-15: a sub-KB query returned parent-KB
+        # documents).
         try:
             tree = storage_reader.read_tree_fs()
             for kid in all_kb_ids:
-                if any(kid == self._canonical_kb_id(c.name[3:]).split('-')[0]
-                       for c in cols if c.name.startswith('kb_')):
-                    continue  # already resolved
+                if self._canonical_kb_id(kid) in resolved_kids:
+                    continue  # already resolved (has its own collection)
                 current = kid
                 for _ in range(10):  # max depth — walk up to ancestor
                     # Match folder by id OR path (handles partial/truncated UUIDs)
@@ -254,6 +393,13 @@ class VectorService:
             return {}
 
         embeddings = embedding_service.embed(chunks)
+        if not embeddings or len(embeddings) != len(chunks):
+            # embedding 未就绪时 embed() 返回空列表；继续 upsert 会把空向量写进
+            # chroma，留下一个读不出来的半完成 collection。必须显式失败。
+            raise VectorUnavailableError(
+                f"embedding model not ready: got {len(embeddings or [])} embeddings "
+                f"for {len(chunks)} chunks (available={embedding_service.is_available()})"
+            )
         # 全局 chroma 锁(可重入): 串行化写入, 防并发损坏(替代 per-collection 锁)
         with self._chroma_lock:
             collection = self._get_or_create_collection(kb_id)
@@ -275,6 +421,8 @@ class VectorService:
                 documents=chunks,
                 metadatas=chunk_metadatas,
             )
+            # A written collection has a segment again; stop skipping it.
+            self._unreadable.pop(collection.name, None)
 
         vector_index = {
             "collection": self._collection_name(kb_id),
@@ -321,6 +469,13 @@ class VectorService:
                 self._search_cache.pop(cache_key, None)
 
         query_embedding = embedding_service.embed_one(query)
+        if not query_embedding:
+            # embedding 未就绪时 embed_one 返回空列表；继续查询会把一个空向量
+            # 交给 chroma，触发一条与真实原因无关的 HNSW 读取错误。
+            raise VectorUnavailableError(
+                "embedding model not ready: query embedding is empty "
+                f"(available={embedding_service.is_available()})"
+            )
 
         if kb_id:
             collections = self._resolve_hierarchical_collections(kb_id)
@@ -347,8 +502,18 @@ class VectorService:
             return [dict(r) for r in balanced]
 
         results: list[dict[str, Any]] = []
+        collection_errors: list[str] = []
+        collections_tried = 0
+        recovered = False
         for col in collections:
             if col is None:
+                continue
+            collections_tried += 1
+            unreadable_since = self._unreadable.get(col.name)
+            if unreadable_since is not None:
+                # A reopen did not help this collection; count it as failed
+                # without paying another reopen (see UnreadableAfterReopen).
+                collection_errors.append(f"{col.name}: segment missing since {unreadable_since}")
                 continue
             try:
                 query_kwargs = {
@@ -358,10 +523,18 @@ class VectorService:
                 }
                 if where_filter:
                     query_kwargs["where"] = where_filter
-                # 全局 chroma 锁: 客户端非线程安全, 并发查询会损坏 segment 状态
-                with self._chroma_lock:
-                    res = col.query(**query_kwargs)
+                # 全局 chroma 锁 + 段失效自动重连（见 _query_collection）
+                res, recovered = self._query_collection(col, query_kwargs, recovered)
+            except UnreadableAfterReopen as e:
+                collection_errors.append(f"{col.name}: {e}")
+                logger.warning("Vector query failed in %s on a reopened client; "
+                               "skipped until it is written again: %s", col.name, e)
+                self._unreadable[col.name] = _now_iso()
+                continue
             except Exception as e:
+                # 单库失败不终止其他库，但必须计数：全部失败时不能返回
+                # success=True + 空结果（调用方会误判为「库里没有」）。
+                collection_errors.append(f"{col.name}: {e}")
                 logger.warning("Vector query failed in %s: %s", col.name, e)
                 continue
 
@@ -380,6 +553,13 @@ class VectorService:
                     "chunk_index": meta.get("chunk_index", 0),
                     "collection": col.name,
                 })
+
+        if collections_tried and len(collection_errors) == collections_tried and not results:
+            # 例如 HNSW segment 在硬重启后不可读：必须显式失败，不能返回空结果。
+            raise VectorUnavailableError(
+                "all queried collections failed: " + "; ".join(collection_errors[:3])
+                + (f" (+{len(collection_errors) - 3} more)" if len(collection_errors) > 3 else "")
+            )
 
         results.sort(key=lambda x: x["score"], reverse=True)
         results = [r for r in results[:top_k] if r["score"] >= threshold]
@@ -438,8 +618,11 @@ class VectorService:
 
         # 每个KB独立搜索
         results_by_kb: dict[str, list[dict[str, Any]]] = {}
+        recovered = False
         for col in collections:
             if col is None:
+                continue
+            if col.name in self._unreadable:
                 continue
             try:
                 query_kwargs = {
@@ -449,8 +632,12 @@ class VectorService:
                 }
                 if where_filter:
                     query_kwargs["where"] = where_filter
-                with self._chroma_lock:
-                    res = col.query(**query_kwargs)
+                res, recovered = self._query_collection(col, query_kwargs, recovered)
+            except UnreadableAfterReopen as e:
+                logger.warning("Balanced query failed in %s on a reopened client; "
+                               "skipped until it is written again: %s", col.name, e)
+                self._unreadable[col.name] = _now_iso()
+                continue
             except Exception as e:
                 logger.warning("Balanced query failed in %s: %s", col.name, e)
                 continue
@@ -568,11 +755,11 @@ class VectorService:
                     continue
                 try:
                     with self._chroma_lock:
-                        res = col.query(
+                        res = self._current(col).query(
                             query_embeddings=[query_embedding],
                             n_results=top_k * 2,  # 多取一些，去重后截断
                             include=["documents", "distances", "metadatas"],
-                    )
+                        )
                 except Exception as e:
                     logger.warning("find_similar failed for %s in %s: %s",
                                    dp, col.name, e)
@@ -649,9 +836,13 @@ class VectorService:
         else:
             cols = self._all_kb_collections()
 
+        collection_errors: list[str] = []
+        collections_tried = 0
+        recovered = False
         for col in cols:
             if col is None:
                 continue
+            collections_tried += 1
             try:
                 # Match both normalized ('/') and raw Windows ('\\') forms so
                 # a chunk stored with either separator is returned. 存量数据
@@ -663,15 +854,15 @@ class VectorService:
                         if v and v not in path_variants:
                             path_variants.append(v)
                 where_filter = {"doc_path": {"$in": path_variants}}
-                # 全局 chroma 锁: 客户端非线程安全(RL 并发检索/索引会损坏 segment)
-                with self._chroma_lock:
-                    res = col.query(
-                        query_embeddings=[query_embedding],
-                        n_results=top_k_per_doc * len(doc_paths),
-                        where=where_filter,
-                        include=["documents", "distances", "metadatas"],
-                    )
+                # 全局 chroma 锁 + 段失效自动重连（见 _query_collection）
+                res, recovered = self._query_collection(col, {
+                    "query_embeddings": [query_embedding],
+                    "n_results": top_k_per_doc * len(doc_paths),
+                    "where": where_filter,
+                    "include": ["documents", "distances", "metadatas"],
+                }, recovered)
             except Exception as e:
+                collection_errors.append(f"{col.name}: {e}")
                 logger.warning("search_in_documents failed in %s: %s", col.name, e)
                 continue
 
@@ -690,6 +881,11 @@ class VectorService:
                         "chunk_index": meta.get("chunk_index", 0),
                         "kb_id": meta.get("kb_id", ""),
                     })
+
+        if collections_tried and len(collection_errors) == collections_tried and not any(result_map.values()):
+            raise VectorUnavailableError(
+                "all queried collections failed: " + "; ".join(collection_errors[:3])
+            )
 
         for dp in result_map:
             result_map[dp].sort(key=lambda x: x["score"], reverse=True)
@@ -746,6 +942,40 @@ class VectorService:
         except Exception:
             return []
 
+    def clear_kb(self, kb_id: str) -> int:
+        """Delete all chunks in a KB collection WITHOUT dropping the collection.
+
+        force-reindex used ``delete_kb`` + ``get_or_create_collection``; on
+        chroma 1.5.9 the recreated collection can point at a segment whose
+        HNSW files are gone, so it is readable in-process but fails after a
+        restart ("Error creating hnsw segment reader: Nothing found on disk").
+        Clearing in place keeps the same collection/segment and is durable.
+        Returns the number of deleted chunk ids.
+        """
+        col = self._safe_get_collection(kb_id)
+        if col is None:
+            return 0
+        deleted = 0
+        with self._chroma_lock:
+            try:
+                col = self._current(col)
+                ids = list(col.get().get("ids") or [])
+            except Exception as exc:  # noqa: BLE001 — unreadable collection
+                logger.warning("clear_kb: cannot list %s: %s", col.name, exc)
+                return 0
+            for start in range(0, len(ids), 500):
+                batch = ids[start:start + 500]
+                if not batch:
+                    continue
+                try:
+                    col.delete(ids=batch)
+                    deleted += len(batch)
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("clear_kb: delete batch failed in %s: %s", col.name, exc)
+        logger.info("Cleared %d chunks from %s", deleted, col.name)
+        self._unreadable.pop(col.name, None)
+        return deleted
+
     def delete_kb(self, kb_id: str, kb_path: str = "") -> None:
         """Delete a KB's vector collection(s), silently handling misses.
 
@@ -774,7 +1004,8 @@ class VectorService:
             try:
                 self.client.delete_collection(name)
             except Exception:
-                pass
+                continue
+            self._unreadable.pop(name, None)
         # Split-brain sweep: purge this KB's chunks from other collections
         # (e.g. sub-KB chunks living in the parent collection).
         if kb_path:
@@ -797,7 +1028,8 @@ class VectorService:
         try:
             self.client.delete_collection(f"{config.vector_collection_prefix}{kb_id}")
         except Exception:
-            pass
+            return
+        self._unreadable.pop(f"{config.vector_collection_prefix}{kb_id}", None)
 
     # ── 内部工具 ──────────────────────────────────────────────────
 
@@ -811,6 +1043,7 @@ class VectorService:
         for path_variant in [doc_path, norm_path, doc_path.replace("/", "\\")]:
             try:
                 with self._chroma_lock:
+                    collection = self._current(collection)
                     existing = collection.get(where={"doc_path": path_variant})
                     if existing and existing.get("ids"):
                         collection.delete(ids=existing["ids"])
@@ -827,6 +1060,7 @@ class VectorService:
             # Last resort: scan all chunks and match by substring
             try:
                 with self._chroma_lock:
+                    collection = self._current(collection)
                     all_data = collection.get()
                 if all_data and all_data.get("ids"):
                     to_delete = []
@@ -852,6 +1086,7 @@ class VectorService:
         prefix = path_prefix.replace("\\", "/").lower().rstrip("/") + "/"
         try:
             with self._chroma_lock:
+                collection = self._current(collection)
                 all_data = collection.get()
         except Exception as e:
             logger.warning("prefix sweep get failed for %s: %s", collection.name, e)
@@ -907,10 +1142,12 @@ class VectorService:
             col = self._safe_get_collection(kb_id)
             if col is None:
                 return {"kb_id": kb_id, "chunk_count": 0}
-            return {"kb_id": kb_id, "collection": col.name, "chunk_count": col.count()}
+            with self._chroma_lock:
+                return {"kb_id": kb_id, "collection": col.name, "chunk_count": self._current(col).count()}
         stats = []
         for col in self._all_kb_collections():
-            stats.append({"collection": col.name, "chunk_count": col.count()})
+            with self._chroma_lock:
+                stats.append({"collection": col.name, "chunk_count": self._current(col).count()})
         return {"collections": stats}
 
 

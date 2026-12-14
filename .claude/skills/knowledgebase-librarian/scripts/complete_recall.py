@@ -296,6 +296,10 @@ def run_manifest(manifest: Mapping[str, Any], *, score_fn: Any = None, env: Mapp
         "criterion": manifest.get("criterion", "auto"),
         "threshold": manifest.get("threshold", 0.5),
         "max_evidence_chars": manifest.get("max_evidence_chars", 20_000),
+        # BUG-04 opt-in gate options (0/False = legacy absolute threshold).
+        "doc_relative_margin": manifest.get("doc_relative_margin", 0),
+        "doc_top_k_floor": manifest.get("doc_top_k_floor", 0),
+        "require_lexical_anchor": manifest.get("require_lexical_anchor", False),
         "candidates": prepared["candidates"],
     }, score_fn=score_fn, env=env)
     return {**prepared, "engine": verdict.get("engine", manifest.get("engine", "laya")),

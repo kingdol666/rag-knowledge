@@ -273,15 +273,23 @@ def test_keyword_build_single_flight_and_incremental_update(monkeypatch, tmp_pat
 
 
 def test_budgeted_vector_route_reports_capacity_degradation(monkeypatch):
+    """Fail-closed contract: a wait budget that ends without work completed is
+    reported as HTTP 503 (structured detail), never as success-with-empty
+    results (the caller would misread it as "no matching document")."""
+    from fastapi import HTTPException
     from app.api.routes import search as route
     from app.models.search_models import VectorSearchRequest
     monkeypatch.setitem(config._config, "vector", {"enabled": True})
     monkeypatch.setattr(route, "_get_vs", lambda: SimpleNamespace(search=lambda **kwargs: []))
     monkeypatch.setattr(route, "_vector_runner", SimpleNamespace(
         run=lambda func, budget: ("capacity_exhausted", None)))
-    result = asyncio.run(route.vector_search(VectorSearchRequest(query="q", wait_budget_ms=5)))
-    assert result["retrieval"]["degraded"] is True
-    assert result["retrieval"]["degraded_reasons"] == ["vector_capacity_exhausted"]
+    with pytest.raises(HTTPException) as raised:
+        asyncio.run(route.vector_search(VectorSearchRequest(query="q", wait_budget_ms=5)))
+    assert raised.value.status_code == 503
+    detail = raised.value.detail
+    assert detail["error"] == "vector_capacity_exhausted"
+    assert detail["retrieval"]["degraded"] is True
+    assert detail["retrieval"]["degraded_reasons"] == ["vector_capacity_exhausted"]
 
 
 def test_request_budget_validation_and_route_forwarding(monkeypatch):

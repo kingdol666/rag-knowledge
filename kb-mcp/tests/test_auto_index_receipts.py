@@ -95,7 +95,7 @@ async def test_partial_save_schedules_only_successful_new_files_once(monkeypatch
     assert (await finish(tid))["result"] == index_result
     assert task_registry.get(tid)["status"] == "done"
     client.index_document.assert_awaited_once_with("kb", "kb/good.md")
-    server._auto_index_saved("kb", receipt)
+    await server._auto_index_saved("kb", receipt)
     assert len(receipt["_auto_index"]["documents"]) == 1
     assert len(task_registry._records) == 1
 
@@ -107,7 +107,7 @@ async def test_legacy_shape_and_failed_or_malformed_receipts(monkeypatch):
     monkeypatch.setattr(server, "_client", lambda: client)
     legacy = {"success": True, "files": [{"path": "kb/a.md"}, {"path": "kb/a.md"},
                                             {"path": "kb/old.md", "deduped": True}, {}, None]}
-    server._auto_index_saved("kb", legacy)
+    await server._auto_index_saved("kb", legacy)
     docs = legacy["_auto_index"]["documents"]
     assert [doc["path"] for doc in docs] == ["kb/a.md"]
     await finish(docs[0]["task_id"])
@@ -116,7 +116,7 @@ async def test_legacy_shape_and_failed_or_malformed_receipts(monkeypatch):
         {"success": True, "files": [{"path": "kb/uncertain.md"}], "items": None},
         {"success": True, "files": [{"path": "kb/uncertain.md"}], "items": [{"files": [{"path": "kb/uncertain.md"}]}]},
     ]:
-        server._auto_index_saved("kb", receipt)
+        await server._auto_index_saved("kb", receipt)
         assert "_auto_index" not in receipt
     client.index_document.assert_awaited_once_with("kb", "kb/a.md")
 
@@ -157,7 +157,7 @@ async def test_conflicting_failed_item_excludes_path(monkeypatch):
         {"success": True, "files": [{"path": "kb/same.md"}]},
         {"success": False, "files": [{"path": "kb\\same.md"}]},
     ]}
-    server._auto_index_saved("kb", result)
+    await server._auto_index_saved("kb", result)
     await asyncio.sleep(0)
     assert "_auto_index" not in result
     client.index_document.assert_not_awaited()
@@ -178,7 +178,7 @@ async def test_web_batch_dedup_does_not_veto_successful_original(monkeypatch):
     index_result = {"success": True, "vector_index": {"collection": "kb_x", "total_chunks": 1}}
     client = SimpleNamespace(index_document=AsyncMock(return_value=index_result))
     monkeypatch.setattr(server, "_client", lambda: client)
-    server._auto_index_saved("kb", result)
+    await server._auto_index_saved("kb", result)
     docs = result["_auto_index"]["documents"]
     assert [doc["path"] for doc in docs] == ["kb/paper.md"]
     assert (await finish(docs[0]["task_id"]))["status"] == "done"
@@ -197,7 +197,7 @@ async def test_failed_or_unknown_write_vetoes_matching_success(monkeypatch, fail
     result = {"success": False, "items": [
         {"success": True, "files": [{"path": "kb/same.md"}]}, failed,
     ]}
-    server._auto_index_saved("kb", result)
+    await server._auto_index_saved("kb", result)
     await asyncio.sleep(0)
     assert "_auto_index" not in result
     client.index_document.assert_not_awaited()

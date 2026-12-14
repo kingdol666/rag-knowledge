@@ -551,3 +551,106 @@ class TestNeedsSyncClearedOnFresh:
         import yaml
         data = yaml.safe_load(index_path.read_text(encoding="utf-8"))
         assert data["experiences"][0].get("needs_sync") is True
+
+
+# ──────────────────────────────────────────────────────────────────────────
+# F7 — sub-KB scoped vector search must not include the parent collection
+# (SCOPE-1: fixed 2026-12-15; guard compared full UUID vs 8-hex prefix)
+# ──────────────────────────────────────────────────────────────────────────
+
+class TestSubKbScopeDoesNotLeakParentCollection:
+    """A sub-KB that owns its own collection must resolve to exactly that
+    collection — never its parent's. A sub-KB without its own collection
+    still falls back to the nearest ancestor collection (flat-index)."""
+
+    def _make_service(self, monkeypatch, cols_by_name):
+        from app.services import vector_service as vs_mod
+
+        class FakeCol:
+            def __init__(self, name):
+                self.name = name
+
+        class FakeVS(vs_mod.VectorService):
+            def __init__(self):
+                self._client = None
+                self._ready = True
+                self._unreadable = {}
+                self._reopening = False
+                self._kb_id_cache = {}
+
+            def _safe_get_collection(self, kb_id):
+                return cols_by_name.get(kb_id)
+
+        return FakeVS()
+
+    def _patch_storage(self, monkeypatch, folders, kb_ids_with_children):
+        from app.services import storage_reader_service as sr_mod
+
+        class FakeSR:
+            def resolve_kb_ids_with_children(self, kb_id):
+                return kb_ids_with_children.get(kb_id, [kb_id])
+
+            def read_tree_fs(self):
+                return {"folders": folders, "files": []}
+
+            def list_knowledge_bases(self):
+                return []
+
+        monkeypatch.setattr(sr_mod, "storage_reader", FakeSR())
+
+    def test_sub_kb_with_own_collection_excludes_parent_collection(self, monkeypatch):
+        parent = "11111111-1111-4111-8111-111111111111"
+        child = "22222222-2222-4222-8222-222222222222"
+        folders = [
+            {"id": parent, "name": "Parent", "path": "Parent", "parentId": None,
+             "isKnowledgeBase": True},
+            {"id": child, "name": "Parent-Child", "path": "Parent\\Parent-Child",
+             "parentId": parent, "isKnowledgeBase": True},
+        ]
+        self._patch_storage(monkeypatch, folders, {child: [child], parent: [parent, child]})
+        cols = {
+            child: type("C", (), {"name": f"kb_{child}"})(),
+            parent: type("C", (), {"name": f"kb_{parent}"})(),
+        }
+        svc = self._make_service(monkeypatch, cols)
+
+        resolved = svc._resolve_hierarchical_collections(child)
+        names = [c.name for c in resolved]
+        assert names == [f"kb_{child}"], names
+
+    def test_parent_scope_includes_parent_and_child_collections(self, monkeypatch):
+        parent = "11111111-1111-4111-8111-111111111111"
+        child = "22222222-2222-4222-8222-222222222222"
+        folders = [
+            {"id": parent, "name": "Parent", "path": "Parent", "parentId": None,
+             "isKnowledgeBase": True},
+            {"id": child, "name": "Parent-Child", "path": "Parent\\Parent-Child",
+             "parentId": parent, "isKnowledgeBase": True},
+        ]
+        self._patch_storage(monkeypatch, folders, {parent: [parent, child], child: [child]})
+        cols = {
+            child: type("C", (), {"name": f"kb_{child}"})(),
+            parent: type("C", (), {"name": f"kb_{parent}"})(),
+        }
+        svc = self._make_service(monkeypatch, cols)
+
+        resolved = svc._resolve_hierarchical_collections(parent)
+        names = {c.name for c in resolved}
+        assert f"kb_{parent}" in names and f"kb_{child}" in names, names
+
+    def test_sub_kb_without_collection_falls_back_to_ancestor(self, monkeypatch):
+        parent = "11111111-1111-4111-8111-111111111111"
+        child = "22222222-2222-4222-8222-222222222222"
+        folders = [
+            {"id": parent, "name": "Parent", "path": "Parent", "parentId": None,
+             "isKnowledgeBase": True},
+            {"id": child, "name": "Parent-Child", "path": "Parent\\Parent-Child",
+             "parentId": parent, "isKnowledgeBase": True},
+        ]
+        self._patch_storage(monkeypatch, folders, {child: [child]})
+        cols = {parent: type("C", (), {"name": f"kb_{parent}"})()}
+        svc = self._make_service(monkeypatch, cols)
+
+        resolved = svc._resolve_hierarchical_collections(child)
+        names = [c.name for c in resolved]
+        assert names == [f"kb_{parent}"], names

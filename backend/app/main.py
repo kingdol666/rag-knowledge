@@ -221,6 +221,13 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    # ── Shutdown: flush ChromaDB segments (graceful stop) ──────────────
+    try:
+        from app.services.vector_service import vector_service
+        vector_service.close()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Vector client shutdown failed: %s", exc)
+
     # ── Shutdown: stop MinerU API ──────────────────────────────────────
     if mineru_manager is not None:
         mineru_manager.stop()

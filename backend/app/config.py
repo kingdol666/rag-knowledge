@@ -401,9 +401,9 @@ class Config:
         """BM25 每文档索引字符上限（两阶段检索 stage1 关键词窗口）。"""
         try:
             return int((self._config.get("search", {}).get("two_stage", {})
-                        .get("bm25_max_content_chars", 32000)) or 32000)
+                        .get("bm25_max_content_chars", 65536)) or 65536)
         except (TypeError, ValueError):
-            return 32000
+            return 65536
 
     @property
     def stage1_pool_multiplier(self) -> int:
@@ -413,6 +413,21 @@ class Config:
                                .get("stage1_pool_multiplier", 8)) or 8))
         except (TypeError, ValueError):
             return 8
+
+    @property
+    def keyword_build_wait_seconds(self) -> float:
+        """冷启动 BM25 构建的响应等待上限（秒）。
+
+        任何 KB 变更都会失效全局关键词索引，下一次两阶段检索要在请求内
+        重建（实测 2926 文档 ≈100s）。常规 15s 响应等待会把合法查询变成
+        503，因此冷索引请求改用本上限；暖索引仍用常规等待。
+        """
+        try:
+            value = float((self._config.get("search", {}).get("two_stage", {})
+                           .get("keyword_build_wait_seconds", 300)) or 300)
+        except (TypeError, ValueError):
+            return 300.0
+        return max(15.0, value)
 
     @property
     def kb_aware_candidates(self) -> bool:

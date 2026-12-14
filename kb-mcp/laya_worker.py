@@ -48,6 +48,10 @@ def _cache_key(manifest: dict) -> str:
     h.update(str(manifest.get("query", "")).encode("utf-8"))
     h.update(str(manifest.get("criterion", "")).encode("utf-8"))
     h.update(str(manifest.get("threshold", "")).encode("utf-8"))
+    # Gate options change the verdict — they must key the cache.
+    h.update(str(manifest.get("doc_relative_margin", "")).encode("utf-8"))
+    h.update(str(manifest.get("doc_top_k_floor", "")).encode("utf-8"))
+    h.update(str(manifest.get("require_lexical_anchor", "")).encode("utf-8"))
     for d in sorted(manifest.get("documents") or [],
                     key=lambda x: str(x.get("doc_path") or "")):
         h.update(str(d.get("kb_id", "")).encode("utf-8"))

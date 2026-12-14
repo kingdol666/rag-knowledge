@@ -37,7 +37,26 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-BACKEND = os.environ.get("RAG_E2E_BACKEND", "http://127.0.0.1:8771").rstrip("/")
+
+
+def _default_backend() -> str:
+    """config.yml server.dev.backend_port (env BACKEND_PORT wins) — no 8771 literal."""
+    env_port = os.environ.get("BACKEND_PORT", "").strip()
+    if env_port.isdigit():
+        return f"http://127.0.0.1:{env_port}"
+    try:
+        import re
+        text = (ROOT / "config.yml").read_text(encoding="utf-8")
+        dev = re.search(r"^\s*dev:\s*$([\s\S]*?)^\s*prod:\s*$", text, re.M)
+        m = re.search(r"^\s*backend_port:\s*(\d+)", dev.group(1), re.M) if dev else None
+        if m:
+            return f"http://127.0.0.1:{m.group(1)}"
+    except Exception:
+        pass
+    return "http://127.0.0.1:8770"
+
+
+BACKEND = os.environ.get("RAG_E2E_BACKEND", _default_backend()).rstrip("/")
 WEB = os.environ.get("RAG_E2E_WEB", "http://127.0.0.1:6789").rstrip("/")
 
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}

@@ -438,6 +438,52 @@ def filter_candidates(payload: Mapping[str, Any], *,
     # 注：2026-10-07 曾在此实验"批内中位数相对阈值"压制跨域地板段，
     # 金标准评测显示同质克隆批次被误伤（kept 12→2），已回滚。跨域膨胀
     # 由编排层（kb_hybrid_search 锚点校正 + pre_filtered 上报）治理。
+    #
+    # 2026-12-11（BUG-04）：doc-level 相对裁剪改为**显式 opt-in**，只由
+    # kb_laya_judge 打开；默认关闭，保持既有 complete_recall CLI 行为不变。
+    # 规则：以「与 query 有词面重叠的文档」为锚点，best-margin 以下整篇裁掉；
+    # 若 query 是拉丁文且所有文档零重叠，则视为库内无相关文档，全部不放行。
+    # 中文 query 无法用词面重叠判断（跨语言），跳过锚点规则，仅做相对裁剪。
+    margin = 0.0
+    floor = 0
+    gate_reason = ""
+    cut = None
+    try:
+        margin = max(0.0, float(payload.get("doc_relative_margin") or 0.0))
+        floor = max(0, int(payload.get("doc_top_k_floor") or 0))
+    except (TypeError, ValueError):
+        margin, floor = 0.0, 0
+    if (margin > 0 or payload.get("require_lexical_anchor")) and real_scores:
+        q_tokens = set(re.findall(r"[a-z0-9]{3,}", query.lower()))
+        doc_key = lambda it: (str(it.get("kb_id") or ""), str(it.get("doc_path") or ""))
+        doc_items: dict[Any, list[dict[str, Any]]] = {}
+        for item in real_scores:
+            doc_items.setdefault(doc_key(item), []).append(item)
+        doc_best = {k: max(float(i["score"]) for i in items) for k, items in doc_items.items()}
+        overlap_docs: set[Any] = set()
+        if q_tokens:
+            for k, items in doc_items.items():
+                text = " ".join(str(i.get("text") or "") for i in items[:2]).lower()
+                if q_tokens & set(re.findall(r"[a-z0-9]{3,}", text)):
+                    overlap_docs.add(k)
+        if q_tokens and payload.get("require_lexical_anchor") and not overlap_docs:
+            gate_reason = "no_lexical_anchor"
+            for item in real_scores:
+                item["kept"] = False
+        else:
+            anchor_scores = ([doc_best[k] for k in overlap_docs] if overlap_docs
+                             else list(doc_best.values()))
+            anchor_best = max(anchor_scores) if anchor_scores else None
+            cut = None
+            if anchor_best is not None:
+                cut = max(threshold, anchor_best - margin)
+                kept_docs = {k for k, s in doc_best.items() if s >= cut}
+                if floor and anchor_best >= threshold:
+                    ranked = sorted(doc_best, key=lambda k: -doc_best[k])[:floor]
+                    kept_docs |= set(ranked)
+                for item in real_scores:
+                    item["kept"] = bool(item.get("kept")) and doc_key(item) in kept_docs
+                gate_reason = "relative_doc_cut"
     survivors = [item for item in scored if item.get("kept") is True and item.get("score") is not None]
     packed = aggregate_survivors(survivors, int(payload.get("max_evidence_chars", DEFAULT_EVIDENCE_CHARS)))
     return {
@@ -449,7 +495,9 @@ def filter_candidates(payload: Mapping[str, Any], *,
         "candidate_count": len(candidates), "scored_count": len(real_scores),
         "scores": _result_records(scored),
         "result_list": [item for item in survivors],
-        "survivors": survivors, **packed, "errors": errors,
+        "survivors": survivors, "gate": gate_reason or "absolute_threshold",
+        "doc_relative_cut": round(cut, 4) if cut is not None else None,
+        **packed, "errors": errors,
     }
 
 

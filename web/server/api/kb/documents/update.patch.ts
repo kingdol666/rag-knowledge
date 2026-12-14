@@ -132,8 +132,12 @@ export default defineEventHandler(async (event) => {
           kb_id: sourceKbUuid || body.kbId,
           doc_path: newPath,
           doc_name: (updated as any)?.name || '',
+          // BUG-08: rename deletes the old graph node; without this the doc
+          // disappears from the graph entirely. Rebuild vector + graph at the
+          // new path in one call.
+          skip_graph: false,
         },
-        timeout: 60000,
+        timeout: 180000,
       })
     } catch (e: any) {
       hygiene.reindexError = String(e?.message || e).slice(0, 200)

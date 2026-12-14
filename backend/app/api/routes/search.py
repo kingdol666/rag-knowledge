@@ -22,6 +22,7 @@ from app.services.two_stage_search_service import (
     PrimarySearchUnavailable, _vector_runner, two_stage_search_service,
 )
 from app.services.vector_service import vector_service as _vs
+from app.services.vector_service import VectorUnavailableError
 from app.api.deps.auth import verify_token
 
 # vector_service with graceful fallback
@@ -108,25 +109,39 @@ async def vector_search(req: VectorSearchRequest) -> dict[str, Any]:
         raise HTTPException(503, "Vector search is disabled")
     vs = _get_vs()
     if not vs:
-        return {"success": True, "results": [], "count": 0, "note": "vector service not ready",
-                "retrieval": {"degraded": True, "status": "unavailable",
-                              "degraded_reasons": ["vector_unavailable"]}}
+        # 向量通道不可用必须表现为失败：返回 success=True + 空结果会让调用方
+        # 把「服务没准备好」误判成「库里没有相关内容」。
+        raise HTTPException(503, detail={
+            "error": "vector_unavailable",
+            "detail": "vector service not ready (embedding model unavailable)",
+            "retrieval": {"degraded": True, "status": "unavailable",
+                          "degraded_reasons": ["vector_unavailable"]},
+        })
     kwargs = dict(
         query=req.query, kb_id=req.kb_id, top_k=req.top_k, doc_paths=req.doc_paths,
         score_threshold=req.score_threshold, balance_kbs=req.balance_kbs)
-    if req.wait_budget_ms is None:
-        results = await asyncio.to_thread(vs.search, **kwargs)
-    else:
-        status, results = await asyncio.to_thread(
-            _vector_runner.run, lambda: vs.search(**kwargs), req.wait_budget_ms)
-        if status != "completed":
-            return {"success": True, "results": [], "count": 0,
-                    "retrieval": {"degraded": True,
-                                  "degraded_reasons": [f"vector_{status}"],
-                                  "status": status,
-                                  "note": "wait ended; synchronous vector work may continue"}}
-        return {"success": True, "results": results, "count": len(results),
-                "retrieval": {"degraded": False, "status": "completed"}}
+    try:
+        if req.wait_budget_ms is None:
+            results = await asyncio.to_thread(vs.search, **kwargs)
+        else:
+            status, results = await asyncio.to_thread(
+                _vector_runner.run, lambda: vs.search(**kwargs), req.wait_budget_ms)
+            if status != "completed":
+                raise HTTPException(503, detail={
+                    "error": f"vector_{status}",
+                    "detail": "wait ended; synchronous vector work may continue",
+                    "retrieval": {"degraded": True, "degraded_reasons": [f"vector_{status}"],
+                                  "status": status},
+                })
+            return {"success": True, "results": results, "count": len(results),
+                    "retrieval": {"degraded": False, "status": "completed"}}
+    except VectorUnavailableError as e:
+        raise HTTPException(503, detail={
+            "error": "vector_unavailable",
+            "detail": str(e),
+            "retrieval": {"degraded": True, "status": "unavailable",
+                          "degraded_reasons": ["embedding_not_ready"]},
+        }) from e
     return {"success": True, "results": results, "count": len(results)}
 
 
@@ -302,11 +317,29 @@ async def index_document(req: IndexDocumentRequest) -> dict[str, Any]:
     vs = _get_vs()
     if vs:
         try:
-            vector_index = await asyncio.to_thread(
-                vs.index_document,
-                kb_id=owner_kb_id, doc_path=resolved_doc_path, content=content,
-                metadata={"description": req.description, "name": req.doc_name},
+            # 单文档索引受全局 chroma/embedding 锁串行化；并发保存时若无上界，
+            # 请求会无限排队并把 backend 拖入长尾。超过 180s 显式失败，调用方
+            # 可重试；kb-mcp 侧还有 auto-index 信号量限制并发。
+            vector_index = await asyncio.wait_for(
+                asyncio.to_thread(
+                    vs.index_document,
+                    kb_id=owner_kb_id, doc_path=resolved_doc_path, content=content,
+                    metadata={"description": req.description, "name": req.doc_name},
+                ),
+                timeout=180.0,
             )
+        except asyncio.TimeoutError as e:
+            logger.error("Vector indexing timed out after 180s: %s", resolved_doc_path)
+            raise HTTPException(503, detail={
+                "error": "index_timeout",
+                "detail": "vector indexing exceeded 180s; the request may be retried",
+            }) from e
+        except VectorUnavailableError as e:
+            # embedding 未就绪：显式失败，避免调用方把「没索引上」当成「索引成功」。
+            raise HTTPException(503, detail={
+                "error": "vector_unavailable",
+                "detail": str(e),
+            }) from e
         except Exception as e:
             logger.error("Vector indexing failed: %s", e)
 
@@ -495,15 +528,21 @@ async def reindex(req: ReindexRequest) -> dict[str, Any]:
     for kb in kbs:
         kb_id, kb_path = kb["kb_id"], kb["path"]
 
-        # force=True: delete and recreate the collection to clear stale chunks
-        # (documents moved out of this KB would leave orphaned vectors otherwise)
+        # force=True: clear stale chunks before re-adding current documents.
+        # Prefer in-place clearing: delete_collection + recreate can leave the
+        # new HNSW segment unreadable after a restart (measured on 8-chunk
+        # shelves: in-process OK, next process "Nothing found on disk").
+        # Fall back to delete+recreate only when the collection cannot be read
+        # (already broken) — that is the repair path.
         if req.force:
             try:
                 vs = _get_vs()
                 if vs:
-                    vs.delete_kb(kb_id)
+                    cleared = vs.clear_kb(kb_id)
+                    if cleared == 0:
+                        vs.delete_kb(kb_id)
             except Exception as e:
-                logger.debug("Collection delete for reindex: %s", e)
+                logger.debug("Collection clear for reindex: %s", e)
             # Phase 6.6: 同步清理该 KB 的图谱数据（与 vector 对称）
             if config.graph_enabled:
                 gs = _get_graph_service()
@@ -614,6 +653,16 @@ async def delete_kb_vectors(kb_id: str, kb_path: str = "", path_only: bool = Fal
             logger.info("Deleted vector collection for %s (path_only=%s)", cand, path_only)
         except Exception as e:
             logger.warning("delete_kb failed for %s: %s", cand, e)
+    if not path_only:
+        # KB 删除必须同时失效全局 BM25 关键词索引，否则 two-stage stage1 会继续
+        # 返回已删库的陈旧条目（实测 2026-12-12：删除 matrix 库后 feat-a.md 仍可搜到）。
+        # 与文档删除的增量更新不同：整库条目没有逐条 remove 接口，直接整体失效，
+        # 下次搜索惰性重建。
+        try:
+            two_stage_search_service.invalidate_keyword_index()
+            logger.info("Invalidated BM25 keyword index after KB delete %s", kb_id)
+        except Exception as e:
+            logger.warning("keyword index invalidation failed after KB delete: %s", e)
     return {"success": True, "kb_id": kb_id, "kb_path": kb_path,
             "path_only": path_only, "cleaned": cleaned}
 

@@ -4,6 +4,7 @@ import { getKnowledgeBaseYamlService } from '~/server/services/knowledge-base-ya
 import { getTreeStorageAbsolutePath } from '~/server/utils/runtime-paths'
 import { getTagManagementService, TagManagementService } from '~/server/services/tag-management-service'
 import { getDynamicBackendUrl } from '~/server/utils/dynamic-config'
+import { fetchBackendWithAuth } from '~/server/utils/backend-service-auth'
 import { coerceKbPayload } from '~/server/utils/kb-payload'
 
 /** PATCH /api/kb/documents/tags — update a document's tags. */
@@ -60,7 +61,7 @@ export default defineEventHandler(async (event) => {
   // FIX: Trigger graph reindex so the Document node's tags field stays in sync.
   // Without this, kb_graph_document shows stale tags after kb_doc_update_tags.
   const backendUrl = getDynamicBackendUrl()
-  fetch(`${backendUrl}/api/v1/search/index-document`, {
+  fetchBackendWithAuth(`${backendUrl}/api/v1/search/index-document`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -69,8 +70,8 @@ export default defineEventHandler(async (event) => {
       doc_name: '',
       description: '',
     }),
-  }).then(() => {
-    console.log(`[tags.patch] graph reindex triggered for ${resolvedPath}`)
+  }).then((res) => {
+    console.log(`[tags.patch] graph reindex triggered for ${resolvedPath} (HTTP ${res.status})`)
   }).catch((e) => {
     console.warn(`[tags.patch] graph reindex failed (non-fatal): ${e}`)
   })

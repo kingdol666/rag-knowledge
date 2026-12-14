@@ -89,7 +89,7 @@ search:
     min_candidates: 3
     stage1_pool_multiplier: 8
     kb_aware_candidates: true
-    bm25_max_content_chars: 32000
+    bm25_max_content_chars: 65536
     graph_budget_ms: 1000
     vector_budget_ms: 5000
 

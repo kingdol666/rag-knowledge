@@ -90,7 +90,7 @@ REASONING_LEVELS: dict[str, list[dict[str, str]]] = {
 # argv 的可执行名经 resolve_command 解析（覆盖链一致）；解析器把 stdout 归一为
 # [{id, name, thinking?: [..]}]。
 _MODEL_DISCOVERY: dict[str, dict[str, Any]] = {
-    "omp": {"argv": ["models", "--json"], "parser": "omp-json", "timeout": 25},
+    "omp": {"argv": ["models", "--json"], "parser": "omp-json", "timeout": 60},
     "opencode": {"argv": ["models"], "parser": "lines", "timeout": 30},
     "crush": {"argv": ["models"], "parser": "lines", "timeout": 30},
     "pi": {"argv": ["--list-models"], "parser": "pi-table", "timeout": 30},
@@ -99,6 +99,7 @@ _MODEL_DISCOVERY: dict[str, dict[str, Any]] = {
 
 _MODEL_CACHE: dict[str, tuple[float, dict]] = {}
 _MODEL_CACHE_TTL = 600.0  # 10 min：模型目录低频变化
+_MODEL_CACHE_FAIL_TTL = 60.0  # 失败/静态回落只缓存 60s，避免负载尖峰锁死目录
 
 
 def _parse_omp_models_json(stdout: str) -> list[dict[str, Any]]:
@@ -157,8 +158,10 @@ async def discover_models(harness_id: str, force: bool = False) -> dict[str, Any
         raise UnknownHarnessError(f"Unknown harness: {harness_id}")
 
     cached = _MODEL_CACHE.get(harness_id)
-    if cached and not force and time.time() - cached[0] < _MODEL_CACHE_TTL:
-        return cached[1]
+    if cached and not force:
+        ttl = _MODEL_CACHE_TTL if cached[1].get("source") == "cli" else _MODEL_CACHE_FAIL_TTL
+        if time.time() - cached[0] < ttl:
+            return cached[1]
 
     reasoning = REASONING_LEVELS.get(harness_id, [])
     disc = _MODEL_DISCOVERY.get(harness_id)
@@ -167,28 +170,35 @@ async def discover_models(harness_id: str, force: bool = False) -> dict[str, Any
         resolved = resolve_command(harness_id)
         if resolved:
             parser = _MODEL_PARSERS[disc["parser"]]
-            try:
-                run_args = wrap_windows_cmd([resolved] + list(disc["argv"]))
-                completed = await asyncio.get_event_loop().run_in_executor(
-                    None,
-                    lambda: subprocess.run(
-                        run_args, capture_output=True, timeout=disc["timeout"],
-                        **_run_silent_kwargs(),
-                    ),
-                )
-                stdout = (completed.stdout or b"").decode("utf-8", errors="replace")
-                # 部分引擎把目录表打到 stderr（实测 pi --list-models）——合并解析
-                stderr = (completed.stderr or b"").decode("utf-8", errors="replace")
-                combined = stdout if stdout.strip() else stderr
-                # 认证失败/配置错误输出以 Error 开头 —— 不当模型名，回落静态
-                if combined.strip().startswith(("Error:", "error:", "fatal:")):
-                    models = []
-                else:
-                    models = parser(combined) if combined.strip() else []
-                if models:
-                    result = {"source": "cli", "models": models, "reasoning_levels": reasoning}
-            except Exception as e:  # noqa: BLE001 — 目录发现失败回落静态
-                logger.debug("model discovery %s failed: %s", harness_id, e)
+            # 负载下 omp models --json 实测可到 47.6s（超过旧 25s 超时）。
+            # 60s 上限 + 失败重试一次；仍失败才回落静态目录（只缓存 60s）。
+            for attempt in (1, 2):
+                try:
+                    run_args = wrap_windows_cmd([resolved] + list(disc["argv"]))
+                    completed = await asyncio.get_event_loop().run_in_executor(
+                        None,
+                        lambda: subprocess.run(
+                            run_args, capture_output=True, timeout=disc["timeout"],
+                            **_run_silent_kwargs(),
+                        ),
+                    )
+                    stdout = (completed.stdout or b"").decode("utf-8", errors="replace")
+                    # 部分引擎把目录表打到 stderr（实测 pi --list-models）——合并解析
+                    stderr = (completed.stderr or b"").decode("utf-8", errors="replace")
+                    combined = stdout if stdout.strip() else stderr
+                    # 认证失败/配置错误输出以 Error 开头 —— 不当模型名，回落静态
+                    if combined.strip().startswith(("Error:", "error:", "fatal:")):
+                        models = []
+                    else:
+                        models = parser(combined) if combined.strip() else []
+                    if models:
+                        result = {"source": "cli", "models": models, "reasoning_levels": reasoning}
+                        break
+                except Exception as e:  # noqa: BLE001 — 目录发现失败回落静态
+                    logger.debug("model discovery %s attempt %d failed: %s",
+                                 harness_id, attempt, e)
+                if attempt == 1:
+                    await asyncio.sleep(1.0)
     if result is None:
         result = {
             "source": "static",

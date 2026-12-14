@@ -58,8 +58,21 @@ export default defineEventHandler(async (event) => {
   const service = getKbSearchService()
   try {
     const result = await service.readDocument(path, offset, limit, maxChars)
+    // Out-of-range line offset must fail like the MCP layer does: returning
+    // success + empty content makes callers confuse "read past the end" with
+    // "the document itself is empty" (measured 2026-12-12 feature matrix).
+    if (offset > 0 && result.totalLines > 0 && offset >= result.totalLines
+        && result.content.length === 0) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: `offset_out_of_range: offset=${offset} >= totalLines=${result.totalLines}`,
+      })
+    }
     return { success: true, path, ...result }
   } catch (error: any) {
+    if (error?.statusCode === 400 && String(error?.statusMessage || '').startsWith('offset_out_of_range')) {
+      throw error
+    }
     throw createError({
       statusCode: error.statusCode || 500,
       statusMessage: error.message || 'Failed to read document',

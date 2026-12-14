@@ -17,10 +17,10 @@ logger = logging.getLogger(__name__)
 
 # BM25 索引使用的最大正文字符数（默认值；可被 config.yml
 # search.two_stage.bm25_max_content_chars 覆盖）。
-# 8000 → 12000 → 32000：须始终大于大文档拆分上限（ingestion.large_doc.max_chars，
-# 默认 10000、配置可达 30000）—— 拆分后的 part 不会再被关键词窗口截断，
+# 8000 → 12000 → 32000 → 65536：须始终大于大文档拆分上限（ingestion.large_doc.max_chars，
+# 默认 60000）—— 拆分后的 part 不会再被关键词窗口截断，
 # stage1 召回覆盖整段内容。
-_BM25_MAX_CONTENT_CHARS = 32000
+_BM25_MAX_CONTENT_CHARS = 65536
 
 
 def bm25_max_content_chars() -> int:

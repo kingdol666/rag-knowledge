@@ -24,6 +24,7 @@ import type {
 } from '~/types/tree-file-system'
 import { KnowledgeBaseYamlService } from './knowledge-base-yaml-service'
 import { getDynamicBackendUrl } from '~/server/utils/dynamic-config'
+import { fetchBackendWithAuth } from '~/server/utils/backend-service-auth'
 import { writeJsonAtomic } from '~/server/utils/atomic-write'
 import { withTreeLock } from '~/server/utils/kb-mutex'
 import { assertSafeFilename } from '~/server/utils/safe-filename'
@@ -91,12 +92,19 @@ function resolveBackendUrl(raw?: string): string {
   }
   return url.origin
 }
+/**
+ * Service-token resolution lives in the shared backend-service-auth helper:
+ * raw `fetch` bypasses the Nitro `$fetch` auth plugin, so without an explicit
+ * header every cleanup/index call here is 401 when backend auth is enabled —
+ * observed live 2026-12-12: document-delete vector/graph cleanup silently
+ * 401'd while the KB-level `$fetch` cascade succeeded.
+ */
 async function backendFetch(backendUrl: string, path: string, init?: RequestInit): Promise<Response> {
   const base = resolveBackendUrl(backendUrl)
   if (!path.startsWith('/') || /[\u000d\u000a\u0000]/.test(path)) {
     throw new Error(`Invalid backend path: ${path}`)
   }
-  return fetch(`${base}${path}`, init)
+  return fetchBackendWithAuth(`${base}${path}`, init)
 }
 
 export class TreeFileSystemService {
@@ -956,6 +964,38 @@ export class TreeFileSystemService {
         }
       } catch {
         // YAML may not exist yet; ok
+      }
+    }
+
+    // CONTAINER-1 (2026-12-15): a sub-KB rename must also update its container
+    // entry in the parent KB's YAML. createFolder wrote that entry with the
+    // original name/path; a rename only rewrote the moved sub-KB's own YAML,
+    // so the parent YAML kept the stale name/path (kb_get_documents reads the
+    // parent YAML and displayed the old container).
+    if (newPath !== folder.path && folder.isKnowledgeBase && folder.parentId) {
+      try {
+        const normP = (p: string) => (p || '').replace(/\\/g, '/')
+        const parentFolder = this.metadata.folders.find(f => f.id === folder.parentId)
+        if (parentFolder) {
+          const data = await this.yamlService.read(parentFolder.path)
+          const oldNorm = normP(folder.path)
+          const entry = (data?.documents || []).find(
+            (d: any) => d.file_type === 'knowledge-base' && normP(d.path) === oldNorm
+          )
+          if (entry) {
+            await this.yamlService.removeDocument(parentFolder.path, entry.path)
+            await this.yamlService.addDocument(parentFolder.path, {
+              name: request.name || folder.name,
+              description: entry.description || '',
+              path: newPath,
+              fileType: 'knowledge-base',
+              metadata: entry.metadata,
+            })
+          }
+        }
+      } catch (e) {
+        console.error('[updateFolder] parent container entry sync failed:', e)
+        // YAML may not exist yet; non-fatal
       }
     }
 

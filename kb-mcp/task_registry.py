@@ -127,6 +127,11 @@ def _new_id() -> str:
 
 
 
+def running_count() -> int:
+    """Number of task records currently in the ``running`` state."""
+    return sum(1 for r in _records.values() if r["status"] == "running")
+
+
 def _reap_stale() -> None:
     """Cancel running tasks that exceed the cap or have timed out."""
     import time

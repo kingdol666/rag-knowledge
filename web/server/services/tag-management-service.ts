@@ -162,8 +162,12 @@ export class TagManagementService {
     ]
     if (headingWords.includes(s.toLowerCase())) return true
 
-    // T1a: truncated headings (ends abruptly with a space-word fragment)
-    if (/^[A-Z]\w+\s+[A-Z]\w*\s*$/.test(s) && s.length < 25) return true
+    // T1a: truncated section headings like "Methods And" / "Results Discussion".
+    // 旧规则 /^[A-Z]\w+\s+[A-Z]\w*$/ 会把 "PASCAL VOC"、"MS COCO"、
+    // "ImageNet Localization" 这类大写缩写技术名词一律误杀（实测 5 个标签
+    // 只写入 2 个）。改为只拦截「以论文章节词开头」的组合，其余交给
+    // 精确 headingWords 与数字前缀规则。
+    if (/^(abstract|introduction|methods?|results?|discussion|conclusions?|references|acknowledg(e)?ments|keywords|appendix|limitations)\s+\S+$/i.test(s) && s.split(/\s+/).length <= 2) return true
 
     // T1b: test-artifact patterns
     if (/\b(test|demo|debug|scratch|tmp)\b/i.test(s)) return true
@@ -177,8 +181,9 @@ export class TagManagementService {
     // T1d: contains special characters (not word chars, spaces, hyphens)
     if (/[!@#$%^&*()=+[\]{}|;:'",<>?/\\~`]/.test(s)) return true
 
-    // Truncation smell: ends with a space then truncated word
-    if (/\s[a-zA-Z]{1,4}$/.test(s) && s.length < 22) return true
+    // Truncation smell: ends with a 1–2 letter lowercase fragment ("Introduction to").
+    // 旧规则 1–4 个字母会把 "MS COCO"（COCO）误杀；缩写是合法技术标签。
+    if (/\s[a-z]{1,2}$/.test(s) && s.length < 22) return true
 
     // T1e: numeric-only tag (e.g. "123")
     if (/^\d+$/.test(s)) return true

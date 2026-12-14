@@ -160,6 +160,15 @@ class TwoStageSearchService:
     _keyword_built: bool = False
     _keyword_building: bool = False
     _keyword_failure_generation: int = 0
+    # Bumped by every invalidation. A build reads it before scanning storage
+    # and refuses to publish when it changed mid-build — otherwise a KB delete
+    # that lands during a 100 s rebuild would be undone by the finishing build
+    # (the published snapshot would predate the delete).
+    _keyword_generation: int = 0
+    # State transitions (generation/ready/building) use their own tiny lock:
+    # invalidation must not queue behind the multi-minute build that
+    # _keyword_lock guards, or a delete request stalls until the build ends.
+    _keyword_state_lock = threading.Lock()
 
     def keyword_index_status(self) -> dict[str, bool]:
         """Real BM25 readiness for the health surface (never a constant).
@@ -176,9 +185,22 @@ class TwoStageSearchService:
         """
         return {"ready": bool(self._keyword_built), "building": bool(self._keyword_building)}
 
-    async def search_async(self, wait_seconds: float = PRIMARY_SEARCH_WAIT_SECONDS,
+    async def search_async(self, wait_seconds: float | None = None,
                            **kwargs: Any) -> dict[str, Any]:
-        """Run synchronous retrieval through shared bounded async admission."""
+        """Run synchronous retrieval through shared bounded async admission.
+
+        A cold keyword index (first search after startup or after any KB
+        change) pays the whole BM25 build inside this request. The normal
+        response wait is far shorter than that build (measured live
+        2026-12-12: 2,926 docs took ~100 s), so a cold request would 503 a
+        legitimate query while the build kept running. Grant cold requests
+        the configured build wait instead; warm requests keep the normal
+        limit.
+        """
+        if wait_seconds is None:
+            wait_seconds = PRIMARY_SEARCH_WAIT_SECONDS
+            if not self._keyword_built:
+                wait_seconds = max(wait_seconds, config.keyword_build_wait_seconds)
         status, result = await _primary_search_runner.run(
             lambda: self.search(**kwargs), wait_seconds)
         if status != "completed":
@@ -204,7 +226,9 @@ class TwoStageSearchService:
         if self._keyword_built:
             logger.debug("Keyword index already built, skipping")
             return
-        self._keyword_building = True
+        with self._keyword_state_lock:
+            generation = self._keyword_generation
+            self._keyword_building = True
         try:
             from app.services.storage_reader_service import storage_reader
             logger.info("_ensure_keyword_index: reading KBs from %s", storage_reader.root)
@@ -245,18 +269,34 @@ class TwoStageSearchService:
                     })
             logger.info("_ensure_keyword_index: building BM25 index with %d docs", len(all_docs))
             keyword_index_service.build(all_docs)
-            self._keyword_built = True
+            with self._keyword_state_lock:
+                if generation != self._keyword_generation:
+                    # Invalidation landed while storage was being read: this
+                    # snapshot predates it. Keep the index cold so the next
+                    # search rebuilds from the current tree.
+                    self._keyword_built = False
+                    logger.info("BM25 build discarded: invalidated during build")
+                    return
+                self._keyword_built = True
             logger.info("BM25 keyword index built with %d docs (unique tokens: %d)", len(all_docs), len(keyword_index_service._inverted) if hasattr(keyword_index_service, '_inverted') else 0)
         except Exception as e:
             self._keyword_built = False
             logger.warning("Failed to build keyword index: %s", e, exc_info=True)
             raise RuntimeError("keyword index build failed") from e
         finally:
-            self._keyword_building = False
+            with self._keyword_state_lock:
+                self._keyword_building = False
 
     def invalidate_keyword_index(self) -> None:
-        """Force rebuild on next search (call after indexing a document)."""
-        with _keyword_lock:
+        """Force rebuild on next search (call after KB changes).
+
+        Lock-free w.r.t. the build lock on purpose: a delete/batch-index
+        handler must not block for the ~100 s a full rebuild holds
+        ``_keyword_lock``. The generation bump makes an in-flight build
+        discard its now-stale snapshot instead of publishing it.
+        """
+        with self._keyword_state_lock:
+            self._keyword_generation += 1
             self._keyword_built = False
 
     def add_document(self, doc: dict[str, Any]) -> None:
@@ -373,7 +413,13 @@ class TwoStageSearchService:
             except Exception as exc:
                 chunks_map = {}
                 details["vector_status"] = "failed"
-                details["degraded_reasons"].append("vector_failed")
+                if exc.__class__.__name__ == "VectorUnavailableError":
+                    # embedding 未就绪 / 全部 collection 不可读：与普通异常分开
+                    # 记录，调用方才能区分「没有命中」和「向量通道不可用」。
+                    details["vector_status"] = "unavailable"
+                    details["degraded_reasons"].append("vector_unavailable")
+                else:
+                    details["degraded_reasons"].append("vector_failed")
                 logger.warning("two_stage vector stage failed: %s", exc, exc_info=True)
         else:
             # Deliberately preserve baseline: zero Stage 1 candidates do not
@@ -389,6 +435,38 @@ class TwoStageSearchService:
         # An empty vector result is not proof the service is unavailable: it
         # may mean no indexed chunks, no matches, or a swallowed backend error.
         # Retain the existing candidate fallback, with honest score provenance.
+        #
+        # Scope fallback (2026-12-12): when a leaf-scoped search returns
+        # nothing, the most likely cause is a wrong shelf choice. Search the
+        # parent subtree (siblings) once and merge, recording the detour.
+        # This keeps the tiered path as the default but prevents a single
+        # routing error from becoming a false not-found.
+        scoped_best = max((float(c.get("score", 0) or 0)
+                           for rows in chunks_map.values() for c in rows), default=0.0)
+        if kb_id and (not any(chunks_map.values()) or scoped_best < 0.45):
+            try:
+                from app.services.storage_reader_service import storage_reader
+                parent_id = storage_reader.get_kb_parent(kb_id)
+                if parent_id:
+                    scope_results = vector_service.search(
+                        query=query, kb_id=parent_id,
+                        top_k=stage2_top_k * 3,
+                        score_threshold=score_threshold,
+                        balance_kbs=balance_kbs,
+                    )
+                    for row in scope_results:
+                        dp = row.get("doc_path", "")
+                        if dp:
+                            chunks_map.setdefault(dp, []).append(row)
+                    if any(chunks_map.values()):
+                        details["scope_fallback"] = "parent"
+                        details["degraded_reasons"].append("scope_fallback_parent")
+                        details["vector_status"] = "completed"
+                        logger.info("Scope fallback hit parent %s for %s", parent_id, kb_id)
+            except Exception as exc:  # noqa: BLE001 — fallback must not fail the request
+                details["degraded_reasons"].append("scope_fallback_failed")
+                logger.warning("Scope fallback failed for %s: %s", kb_id, exc)
+
         fallback_used = bool(candidates) and not any(chunks_map.values())
         if fallback_used:
             if details["vector_status"] == "completed":

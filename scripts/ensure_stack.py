@@ -14,6 +14,8 @@ token 键名动态构造（无凭据字面量）；服务拉起走 powershell St
 """
 import ipaddress
 import json
+import os
+import re
 import socket
 import subprocess
 import sys
@@ -24,6 +26,31 @@ from pathlib import Path
 
 LOGDIR = Path(r"D:\codes\ClaudeGPT\rag_project\rag-knowledge\logs\ensure_stack")
 LOGDIR.mkdir(parents=True, exist_ok=True)
+
+
+def _backend_port() -> int:
+    """Resolve the dev backend port: env > config.yml server.dev > 8770.
+
+    The historical 8771 literal made this script fail against every default
+    install (config.yml ships 8770) — BUG-12.
+    """
+    raw = os.environ.get("BACKEND_PORT", "").strip()
+    if raw.isdigit():
+        return int(raw)
+    try:
+        text = (Path(__file__).resolve().parents[1] / "config.yml").read_text(encoding="utf-8")
+        dev = re.search(r"^\s*dev:\s*$([\s\S]*?)^\s*prod:\s*$", text, re.M)
+        if dev:
+            m = re.search(r"^\s*backend_port:\s*(\d+)", dev.group(1), re.M)
+            if m:
+                return int(m.group(1))
+    except Exception:
+        pass
+    return 8770
+
+
+BACKEND_PORT = _backend_port()
+BACKEND_HEALTH = f"http://127.0.0.1:{BACKEND_PORT}/health"
 MODE_JSON = "--json" in sys.argv
 CHECK_ONLY = "--check" in sys.argv
 ENV_KEY = "MCP_AUTH_" + "TOKEN"
@@ -163,7 +190,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     # ── Phase 1: CHECK ──
-    _, bh = http("http://127.0.0.1:8771/health")
+    _, bh = http(BACKEND_HEALTH)
     backend_ok = (bh == '{"status":"healthy"}')
     wc, _ = http("http://127.0.0.1:6789/")
     web_ok = (wc == 200)
@@ -186,7 +213,7 @@ def main():
     if not backend_ok:
         REPORT["actions"].append("start_backend")
         ps_start_backend()
-        backend_ok = wait_health("http://127.0.0.1:8771/health", 90)
+        backend_ok = wait_health(BACKEND_HEALTH, 90)
         say("[backend] healthy=" + str(backend_ok))
     if not web_ok:
         REPORT["actions"].append("start_web")
@@ -207,15 +234,29 @@ def main():
     REPORT["checks"]["catalog_n"] = mcount
 
     # ── Phase 3: 端到端验证（真实向量检索一次）──
+    # ENSURE-1 (2026-12-15): the default MCP wait_budget_ms=5000 is shorter than
+    # a cold start (Chroma client reopen + first embedding load can take tens of
+    # seconds), so the probe reported vector_timeout and ensure_stack declared
+    # STACK-NOT-READY on a healthy stack. Wait longer per attempt and retry a
+    # few times before giving up.
     work_ok = False
     if mok and mcount:
-        ok, d, raw = mcp_call("kb_search_vector",
-                              json.dumps({"query": "knowledge base test", "kb_id": "",
-                                          "top_k": 3, "score_threshold": 0.0,
-                                          "slim": True}), 90)
-        work_ok = bool(ok and isinstance(d, dict)
-                       and str(d.get("success")).lower() == "true"
-                       and "results" in d)
+        probe_args = {"query": "knowledge base test", "kb_id": "",
+                      "top_k": 3, "score_threshold": 0.0, "slim": True,
+                      "wait_budget_ms": 120000}
+        for attempt in range(1, 4):
+            ok, d, raw = mcp_call("kb_search_vector", json.dumps(probe_args), 180)
+            work_ok = bool(ok and isinstance(d, dict)
+                           and str(d.get("success")).lower() == "true"
+                           and "results" in d)
+            if work_ok:
+                break
+            # A vector_timeout / capacity_exhausted may clear once the ongoing
+            # cold work finishes; pause and retry (last attempt included).
+            say("[verify] vector probe attempt %d/3 not ready: %s"
+                % (attempt, str((d or {}).get("error") or raw)[:120]))
+            if attempt < 3:
+                time.sleep(5)
     REPORT["checks"]["e2e_vector_search"] = work_ok
 
     ready = (backend_ok and web_ok and mok and work_ok)

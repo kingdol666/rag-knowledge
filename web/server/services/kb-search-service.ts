@@ -60,6 +60,8 @@ export interface KbDocumentContent {
   content: string
   totalLines: number
   truncated: boolean
+  totalChars: number
+  returnedChars: number
 }
 
 export class KbSearchService {
@@ -138,12 +140,26 @@ export class KbSearchService {
    * Cross-KB metadata keyword search. Searches ONLY document name and description
    * (NOT the full document body). Score: name match > description match.
    * Returns top-K hits. Pure metadata — does NOT read or scan document content.
+   *
+   * `kbId` (optional) restricts the scan to that knowledge base and its
+   * descendant KBs. Without it the scan covers the whole library, which lets
+   * large unrelated shelves push a target document out of the top-K.
    */
-  async searchAll(query: string, topK = 10): Promise<KbSearchHit[]> {
+  async searchAll(query: string, topK = 10, kbId?: string): Promise<KbSearchHit[]> {
     const q = query.trim().toLowerCase()
     if (!q) return []
 
-    const catalog = await this.getCatalog()
+    let catalog = await this.getCatalog()
+    if (kbId && kbId.trim()) {
+      const want = kbId.trim()
+      const norm = (p: string) => p.replace(/\\/g, '/').toLowerCase()
+      const wantNorm = norm(want)
+      // 该 KB 自身 + 路径以它为前缀的所有后代 KB
+      catalog = catalog.filter((kb) =>
+        kb.kbId === want || norm(kb.path) === wantNorm ||
+        norm(kb.path).startsWith(`${wantNorm}/`))
+    }
+
     const hits: KbSearchHit[] = []
 
     for (const kb of catalog) {
@@ -204,7 +220,8 @@ export class KbSearchService {
     }
     if (end < totalLines) truncated = true
 
-    return { content: slice, totalLines, truncated }
+    return { content: slice, totalLines, truncated,
+             totalChars: raw.length, returnedChars: slice.length }
   }
 
   // ---- internals -----------------------------------------------------------

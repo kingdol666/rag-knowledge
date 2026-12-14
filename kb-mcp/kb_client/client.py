@@ -16,10 +16,14 @@ import httpx
 DEFAULT_WEB_URL = ""  # set by caller via config.WEB_URL
 DEFAULT_BACKEND_URL = ""  # set by caller via config.BACKEND_URL
 HTTP_TIMEOUT = int(os.environ.get("MCP_HTTP_TIMEOUT", "30"))  # seconds — general API calls
-# Parse/upload calls can take minutes (MinerU OCR on large PDFs). 300s ceiling;
-# the previous 5000 (seconds ≈ 83min) was a units slip that let a hung parse
-# pin a background task for over an hour. Override via MCP_PARSE_TIMEOUT.
-PARSE_TIMEOUT = int(os.environ.get("MCP_PARSE_TIMEOUT", "300"))  # seconds
+# Parse/upload calls can take minutes (MinerU OCR on large PDFs). 900s ceiling;
+# the earlier 5000 (seconds ≈ 83min) was a units slip that let a hung parse
+# pin a background task for over an hour. The 300s value was too short for
+# multi-page OCR PDFs: parse_doc consumed a ReadTimeout while MinerU was still
+# running (measured 2026-12-14: 3 of 3 arXiv PDFs hit the client timeout at
+# 300s, MinerU finished them later; the parse result was lost). 900s matches
+# the benchmark ingestion scripts' own wait ceiling. Override via MCP_PARSE_TIMEOUT.
+PARSE_TIMEOUT = int(os.environ.get("MCP_PARSE_TIMEOUT", "900"))  # seconds
 INDEX_TIMEOUT = int(os.environ.get("MCP_INDEX_TIMEOUT", "600"))  # seconds — large-doc CPU embedding
 MEDITATION_TIMEOUT = int(os.environ.get("MCP_MEDITATION_TIMEOUT", "1800"))  # seconds — meditation/learn_incremental (omp/claude) may run 10+ min on multi-doc soul runs
 SOUL_TIMEOUT = int(os.environ.get("MCP_SOUL_TIMEOUT", "720"))  # seconds — soul_ask sync synthesis; must cover backend SYNTHESIS_TIMEOUT_SECONDS=600 (P0-1, was 240 and cut off before the LLM finished)
@@ -130,7 +134,26 @@ class KbClient:
                         await asyncio.sleep(retry_after)
                         continue
                 if resp.status_code >= 400:
-                    return {"success": False, "error": resp.text[:500], "status": resp.status_code}
+                    # FastAPI 的 503 detail 是结构化 JSON（vector_unavailable /
+                    # index_timeout …）。原样返回 text 会把结构化原因埋进字符串，
+                    # 调用方无法区分「失败」与「空结果」。
+                    payload: dict = {"success": False, "error": resp.text[:500],
+                                     "status": resp.status_code}
+                    try:
+                        detail = resp.json()
+                    except Exception:
+                        detail = None
+                    if isinstance(detail, dict):
+                        inner = detail.get("detail")
+                        if isinstance(inner, dict):
+                            payload.update({k: v for k, v in inner.items()
+                                            if k not in payload})
+                            payload["error"] = inner.get("error") or payload["error"]
+                        elif isinstance(inner, str):
+                            payload["error"] = inner[:500]
+                        if isinstance(detail.get("retrieval"), dict):
+                            payload["retrieval"] = detail["retrieval"]
+                    return payload
                 ct = resp.headers.get("content-type", "")
                 if "json" in ct:
                     return resp.json()
@@ -245,9 +268,12 @@ class KbClient:
         """Delete an entire knowledge base and all its contents."""
         return await self._delete_json("/api/kb/delete", {"kbId": kb_id})
 
-    async def kb_search(self, query, top_k=10):
-        """Search across all knowledge bases by keyword."""
-        return await self._get("/api/kb/search", query=query, top_k=top_k)
+    async def kb_search(self, query, top_k=10, kb_id=""):
+        """Search knowledge bases by keyword. kb_id restricts to that KB + descendants."""
+        params = {"query": query, "top_k": top_k}
+        if kb_id:
+            params["kb_id"] = kb_id
+        return await self._get("/api/kb/search", **params)
 
     async def kb_get_documents(self, kb_id):
         """List all documents inside a knowledge base."""
@@ -549,9 +575,11 @@ class KbClient:
     # ================================================================
 
     async def vector_search(self, query, kb_id="", top_k=5, score_threshold=0.0,
-                            balance_kbs=False, timeout=None, wait_budget_ms=None):
+                            balance_kbs=False, timeout=None, wait_budget_ms=None,
+                            doc_paths=None):
         """Vector semantic search. score_threshold<=0 uses backend default.
         balance_kbs=True balances across KBs to prevent large-KB dominance.
+        doc_paths optionally restricts the search to those document paths.
         timeout is an optional per-request HTTP timeout in seconds."""
         body = {"query": query, "top_k": top_k}
         if kb_id:
@@ -562,6 +590,8 @@ class KbClient:
             body["balance_kbs"] = True
         if wait_budget_ms is not None:
             body["wait_budget_ms"] = wait_budget_ms
+        if doc_paths:
+            body["doc_paths"] = list(doc_paths)
         return await self._post_backend_json("/api/v1/search/vector", body, timeout=timeout)
 
     async def batch_vector_search(self, query_doc_paths, kb_id="", top_k=5, score_threshold=0.3):

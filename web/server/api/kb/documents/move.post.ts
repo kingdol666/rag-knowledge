@@ -103,6 +103,23 @@ export default defineEventHandler(async (event) => {
   }
 
   // Capture BEFORE the move — moveFile mutates the file record's path.
+  //
+  // The owner is the DEEPEST knowledge-base folder on the path. With nested
+  // collections "root/child/doc.md" also sits under "root", and matching the
+  // first prefix made a child-to-parent move look like a same-KB move: the
+  // endpoint then reported success without moving anything. Measured live
+  // 2026-12-13 (final-pipeline canary).
+  const allFolders = (treeService as any)['metadata']?.folders || []
+  const normFilePath = file.path.replace(/\\/g, '/').toLowerCase()
+  const sourceFolder = allFolders
+    .filter((f: any) =>
+      f?.isKnowledgeBase && normFilePath.startsWith(f.path.replace(/\\/g, '/').toLowerCase() + '/'))
+    .sort((a: any, b: any) => b.path.length - a.path.length)[0]
+  if (sourceFolder && sourceFolder.id === targetKb.id) {
+    return { success: true, document: file, moved: false,
+             note: 'source and target KB are the same; no move performed' }
+  }
+
   const oldPath = file.path
   const sourceKbUuid =
     (treeService as any).getKnowledgeBaseUuid?.(oldPath) || ''
@@ -164,8 +181,11 @@ export default defineEventHandler(async (event) => {
           kb_id: targetKb.id,
           doc_path: newPath,
           doc_name: (moved as any)?.name || '',
+          // BUG-08: move deleted the old graph node; rebuild vector + graph
+          // at the new path so the document does not vanish from the graph.
+          skip_graph: false,
         },
-        timeout: 60000,
+        timeout: 180000,
       })
     } catch (e: any) {
       hygiene.reindexError = String(e?.message || e).slice(0, 200)

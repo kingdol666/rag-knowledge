@@ -1,5 +1,6 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import { getDynamicBackendUrl } from '~/server/utils/dynamic-config'
+import { fetchBackendWithAuth } from '~/server/utils/backend-service-auth'
 
 /**
  * POST /api/soul/distill — 补天蒸馏(文本/需求 → LLM 提取人格画像 → 建库+4文档+索引)
@@ -22,7 +23,7 @@ export default defineEventHandler(async (event) => {
   const name = String(body?.name || '').trim()
   if (!name) throw createError({ statusCode: 400, statusMessage: 'name required' })
   const backendUrl = getDynamicBackendUrl()
-  const res = await fetch(`${backendUrl}/api/v1/soul/distill`, {
+  const res = await fetchBackendWithAuth(`${backendUrl}/api/v1/soul/distill`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

@@ -20,6 +20,7 @@ Run:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 import os
@@ -33,6 +34,11 @@ from mcp.server.fastmcp import FastMCP
 from kb_client import KbClient
 
 import task_registry
+
+# 自动索引并发上限（默认 1 = 串行）。批量保存会为每个文件各起一个索引任务，
+# 全部并发会压垮 backend 的单例 chroma 客户端；需要更高并发时用环境变量覆盖。
+_AUTO_INDEX_CONCURRENCY = max(1, int(os.environ.get("MCP_AUTO_INDEX_CONCURRENCY", "1")))
+_AUTO_INDEX_SEM = asyncio.Semaphore(_AUTO_INDEX_CONCURRENCY)
 import project_manager
 
 mcp = FastMCP("kb-mcp")
@@ -134,7 +140,11 @@ def _require_param(name: str, value: str) -> str | None:
 
 async def _auto_index_doc(kb_id: str, doc_path: str) -> dict:
     """Index in the background and let the registry record the actual outcome."""
-    result = await _client().index_document(kb_id, doc_path)
+    # 并发上限：批量保存会为每个文件各起一个索引任务，全部并发打到 backend 的
+    # 单例 chroma 客户端上。实测 5 个并发索引把 backend 打入单核空转、25 分钟
+    # 无写入、全部向量调用超时。串行化后单次批量入库不再压垮向量通道。
+    async with _AUTO_INDEX_SEM:
+        result = await _client().index_document(kb_id, doc_path)
     if not isinstance(result, dict) or result.get("success") is not True:
         raise RuntimeError(f"index request failed: {_j(result)}")
     # The backend currently returns success=True even if the vector service is
@@ -147,7 +157,27 @@ async def _auto_index_doc(kb_id: str, doc_path: str) -> dict:
     return result
 
 
-def _auto_index_saved(parent_id: str, result: object) -> object:
+# An auto-index task is "running" from the moment it is submitted, even while
+# it waits for _AUTO_INDEX_SEM, and task_registry cancels the oldest tasks
+# beyond MAX_RUNNING. A batch of quick creates therefore lost the indexing of
+# its earliest documents while every create call reported success (measured
+# 2026-12-13: 24 documents created in two seconds; the first tasks ended as
+# "cancelled: too many concurrent tasks" with result null). Wait for a free
+# slot before submitting: the create call then carries the queue.
+_AUTO_INDEX_SUBMIT_WAIT = 120.0
+
+
+async def _submit_auto_index(coro, meta: dict) -> str:
+    """Submit an auto-index task once the registry has room to keep it."""
+    deadline = time.monotonic() + _AUTO_INDEX_SUBMIT_WAIT
+    while task_registry.running_count() >= task_registry.MAX_RUNNING - 1:
+        if time.monotonic() >= deadline:
+            break
+        await asyncio.sleep(0.1)
+    return task_registry.submit(coro, kind="auto-index", meta=meta)
+
+
+async def _auto_index_saved(parent_id: str, result: object) -> object:
     """Fire-and-forget: background-index every file a save_parsed call wrote.
 
     kb_doc_create auto-indexes; until 2026-11-03 kb_doc_save_parsed did NOT,
@@ -208,9 +238,8 @@ def _auto_index_saved(parent_id: str, result: object) -> object:
         key = path_key(doc_path)
         if key in seen or key in excluded:
             continue
-        task_id = task_registry.submit(
-            _auto_index_doc(parent_id, doc_path),
-            kind="auto-index",
+        task_id = await _submit_auto_index(
+            lambda _task_id, _parent=parent_id, _path=doc_path: _auto_index_doc(_parent, _path),
             meta={"kb_id": parent_id, "doc_path": doc_path, "action": "save_parsed"},
         )
         seen.add(key)
@@ -224,6 +253,30 @@ def _auto_index_saved(parent_id: str, result: object) -> object:
                      "vector search hits). Graph via kb_graph_build at organize stage."),
         }
     return result
+
+async def _resolve_doc_full_path(client, kb_id: str, doc_path: str) -> str:
+    """Resolve a bare filename to its stored full relative path BEFORE deletion.
+
+    Graph nodes are keyed by the full path; passing only a basename to
+    graph_delete_document matches nothing and leaves an orphan node
+    (measured 2026-12-12: delete removed file+vectors but kb_graph_document
+    still returned found=true).
+    """
+    if not doc_path or "/" in doc_path or "\\" in doc_path:
+        return doc_path
+    try:
+        data = await client.kb_get_documents(kb_id)
+    except Exception:
+        return doc_path
+    docs = data.get("documents") if isinstance(data, dict) else None
+    for d in docs or []:
+        if not isinstance(d, dict):
+            continue
+        p = str(d.get("path") or "")
+        if d.get("name") == doc_path or p.replace("\\", "/").rsplit("/", 1)[-1] == doc_path:
+            return p
+    return doc_path
+
 
 async def _auto_unindex_doc(kb_id: str, doc_path: str) -> None:
     """Fire-and-forget: clean graph + vectors for a deleted document.
@@ -443,6 +496,23 @@ async def health_check() -> str:
 # KNOWLEDGE BASE MANAGEMENT (CRUD)
 # ============================================================
 
+def _dedup_by_kb_id(entries: list) -> list:
+    """按 kb_id 去重，保留首次出现的条目（保持原有顺序）。"""
+    seen: set[str] = set()
+    out = []
+    for e in entries:
+        if not isinstance(e, dict):
+            out.append(e)
+            continue
+        key = str(e.get("kb_id") or e.get("kbId") or e.get("path") or "")
+        if key and key in seen:
+            continue
+        if key:
+            seen.add(key)
+        out.append(e)
+    return out
+
+
 @mcp.tool()
 async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
     """List knowledge bases with id, name, description, and document count.
@@ -515,6 +585,9 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
                 "path": skb.get("path", ""),
                 "parent_id": skb.get("parentId", ""),
             })
+        # 顶层目录与树节点两条来源会重复收录同一个 KB（实测 10 个库各出现两次），
+        # 按 kb_id 去重，避免逐级检索把同一个书架当成两个候选。
+        catalog = _dedup_by_kb_id(catalog)
         if parent_id:
             want_root = parent_id == KB_ROOT_SENTINEL
             catalog = [kb for kb in catalog
@@ -525,6 +598,7 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
     if isinstance(data, dict) and "knowledgeBases" in data:
         for skb in sub_kbs:
             data["knowledgeBases"].append(skb)
+        data["knowledgeBases"] = _dedup_by_kb_id(data["knowledgeBases"])
         if parent_id:
             want_root = parent_id == KB_ROOT_SENTINEL
             data["knowledgeBases"] = [kb for kb in data["knowledgeBases"]
@@ -562,7 +636,7 @@ async def kb_delete(kb_id: str) -> str:
 
 
 @mcp.tool()
-async def kb_search(query: str, top_k: int = 10) -> str:
+async def kb_search(query: str, top_k: int = 10, kb_id: str = "") -> str:
     """Search KB metadata by keyword across ALL knowledge bases. Scans only document
     name and description (NOT the full document body or path). Returns ranked hits
     with scores where name match > description match.
@@ -574,12 +648,13 @@ async def kb_search(query: str, top_k: int = 10) -> str:
     This is NOT a full-text content search. It does NOT read document bodies."""
     if not query.strip():
         return _j({"success": False, "error": "query must not be empty"})
-    return _j(await _client().kb_search(query, top_k))
+    return _j(await _client().kb_search(query, top_k, kb_id))
 
 
 @mcp.tool()
 async def kb_get_documents(kb_id: str, lightweight: bool = False, view: str = "docs",
-                           group: str = "", page: int = 0, page_size: int = 0) -> str:
+                           group: str = "", page: int = 0, page_size: int = 0,
+                           revision: str = "", cursor: str = "") -> str:
     """List documents inside a knowledge base — PAGINATED and budget-guarded. kb_id accepts path or UUID.
 
     Ladder discipline (逐级检索): never request a whole large shelf in one call. Engines
@@ -650,14 +725,54 @@ async def kb_get_documents(kb_id: str, lightweight: bool = False, view: str = "d
     if group:
         entries = [e for e in entries if _doc_group_key(_path_of(e)) == group]
 
+    # 稳定排序 + revision：分页期间若有并发写（增删/改名），旧实现按 YAML 顺序
+    # 切片会整页移位，导致漏项/重复。按 doc_id（回退 path）排序后，page 切片
+    # 至少不随插入顺序漂移；revision 变化时显式提示调用方重走。
+    def _doc_key(e):
+        return str(e.get("doc_id") or e.get("file_id") or _path_of(e) or "")
+
+    entries.sort(key=_doc_key)
+    digest = hashlib.sha256()
+    for e in entries:
+        digest.update(_doc_key(e).encode("utf-8", "replace"))
+        digest.update(b"\x00")
+        digest.update(_path_of(e).encode("utf-8", "replace"))
+        digest.update(b"\x01")
+    revision_now = digest.hexdigest()[:12]
+    revision_changed = bool(revision) and revision != revision_now
+
     requested_size = page_size if page_size and page_size > 0 else KB_DOC_PAGE_SIZE
     requested_size = max(1, min(requested_size, 200))
     safe_size = _budget_page_size(entries, requested_size)
+    # 预算守卫把页大小调小时必须显式告知调用方，否则调用方会以为拿到了完整页。
+    clamped = safe_size < requested_size
 
     if page >= 1:
-        chunk, meta = _page_slice(entries, page, safe_size)
-        return _j({"success": True, "kb_id": kb_id, "view": "docs",
-                   "count": len(chunk), "catalog": chunk, **meta})
+        if cursor:
+            # 游标分页：从 cursor（上一页最后一个 doc_id）之后继续，避免并发
+            # 写入导致 page 切片整体移位。
+            start = next((i + 1 for i, e in enumerate(entries) if _doc_key(e) == cursor), None)
+            if start is None:
+                return _j({"success": False, "error": "cursor_not_found",
+                           "detail": f"cursor={cursor!r} is not in the current revision",
+                           "revision": revision_now})
+            chunk = entries[start:start + safe_size]
+            meta = {"total": len(entries), "page": 0, "page_count": 0,
+                    "page_size": safe_size,
+                    "has_more": start + safe_size < len(entries),
+                    "next_cursor": _doc_key(chunk[-1]) if chunk else cursor}
+        else:
+            chunk, meta = _page_slice(entries, page, safe_size)
+        payload = {"success": True, "kb_id": kb_id, "view": "docs",
+                   "count": len(chunk), "catalog": chunk,
+                   "revision": revision_now, **meta}
+        if revision_changed:
+            payload["revision_changed"] = True
+            payload["hint"] = "shelf changed since the traversal started; restart from page 1 or use cursor"
+        if clamped:
+            payload["truncated"] = "budget_guard"
+            payload["requested_page_size"] = requested_size
+        return _j(payload)
 
     whole = _j({"success": True, "kb_id": kb_id, "view": "docs",
                 "count": len(entries), "catalog": entries})
@@ -665,11 +780,14 @@ async def kb_get_documents(kb_id: str, lightweight: bool = False, view: str = "d
         return _j({"success": True, "kb_id": kb_id, "view": "docs",
                    "count": len(entries), "catalog": entries,
                    "total": len(entries), "page": 1, "page_count": 1,
-                   "page_size": len(entries) or 1, "has_more": False})
+                   "page_size": len(entries) or 1, "has_more": False,
+                   "revision": revision_now})
     chunk, meta = _page_slice(entries, 1, safe_size)
     return _j({"success": True, "kb_id": kb_id, "view": "docs",
                "count": len(chunk), "catalog": chunk,
                "truncated": "budget_guard",
+               "requested_page_size": requested_size,
+               "revision": revision_now,
                "note": (f"shelf catalog ({len(entries)} docs) exceeds the engine tool-return "
                         f"budget — this is page 1/{meta['page_count']}. Continue with page=2,… "
                         f"until has_more=false, drill into view='groups' + group='<name>', or "
@@ -692,8 +810,32 @@ async def kb_doc_read(kb_id: str = "", doc_path: str = "", path: str = "", doc_i
 
     Pagination: offset = starting LINE number (0-based), limit = number of
     lines to return (default 200) — NOT character offsets. max_chars then
-    caps the returned text size on top of the line slice."""
-    return _j(await _client().kb_doc_read(kb_id, doc_path, path, max_chars, offset, limit, doc_id))
+    caps the returned text size on top of the line slice.
+
+    The response carries ``totalLines`` and ``truncated``; callers MUST check
+    ``truncated`` before treating the content as the whole document."""
+    if offset < 0:
+        return _j({"success": False, "error": "offset must be >= 0", "status": 400})
+    result = await _client().kb_doc_read(kb_id, doc_path, path, max_chars, offset, limit, doc_id)
+    if isinstance(result, dict) and result.get("success"):
+        total = result.get("totalLines")
+        content = result.get("content") or ""
+        # 越界 offset 原本返回 success + 空内容 + truncated=false，调用方无法
+        # 区分「已经读到尾」和「文档本身是空的」。
+        if offset > 0 and not content.strip() and isinstance(total, int) and offset >= total:
+            return _j({
+                "success": False,
+                "error": "offset_out_of_range",
+                "detail": f"offset={offset} >= totalLines={total}",
+                "totalLines": total,
+                "status": 400,
+            })
+        # 字符计数让「max_chars 被行切片限制」可被调用方看见（旧行为只给
+        # truncated 布尔值，无法判断读到了多少 / 全文多大）。
+        result.setdefault("returned_chars", len(content))
+        result.setdefault("total_chars", result.get("totalChars"))
+        result.setdefault("total_lines", total)
+    return _j(result)
 
 
 @mcp.tool()
@@ -724,9 +866,8 @@ async def kb_doc_create(kb_id: str, name: str, content: str, description: str = 
                         result["_tags_applied"] = True
                 except Exception as e:
                     result["_tags_error"] = str(e)[:200]
-            task_id = task_registry.submit(
-                _auto_index_doc(kb_id, doc_path),
-                kind="auto-index",
+            task_id = await _submit_auto_index(
+                lambda _task_id, _kb=kb_id, _path=doc_path: _auto_index_doc(_kb, _path),
                 meta={"kb_id": kb_id, "doc_path": doc_path, "action": "create"}
             )
             result["_auto_index"] = {"triggered": True, "task_id": task_id, "note": "Background indexing (vector+graph) started. Check with parse_task_status if needed."}
@@ -754,9 +895,8 @@ async def kb_doc_update_content(kb_id: str, doc_path: str, content: str) -> str:
     result = await _client().kb_doc_update_content(kb_id, doc_path, content)
     # Fire-and-forget auto-reindexing
     if isinstance(result, dict) and result.get("success"):
-        task_id = task_registry.submit(
-            _auto_index_doc(kb_id, doc_path),
-            kind="auto-index",
+        task_id = await _submit_auto_index(
+            lambda _task_id, _kb=kb_id, _path=doc_path: _auto_index_doc(_kb, _path),
             meta={"kb_id": kb_id, "doc_path": doc_path, "action": "update"}
         )
         result["_auto_index"] = {"triggered": True, "task_id": task_id, "note": "Background re-indexing (vector+graph) started. Check with parse_task_status if needed."}
@@ -771,18 +911,23 @@ async def kb_doc_delete(kb_id: str, doc_path: str) -> str:
     Automatically cleans up vector chunks and graph nodes (fire-and-forget)."""
     if (err := _require_kb(kb_id)): return err
     if (err := _require_param("doc_path", doc_path)): return err
-    result = await _client().kb_doc_delete(kb_id, doc_path)
+    client = _client()
+    # Resolve BEFORE deletion — after the file is gone the shelf no longer lists it.
+    full_path = await _resolve_doc_full_path(client, kb_id, doc_path)
+    result = await client.kb_doc_delete(kb_id, doc_path)
     # Fire-and-forget: clean up graph + vectors (don't block the response)
-    asyncio.create_task(_auto_unindex_doc(kb_id, doc_path))
+    asyncio.create_task(_auto_unindex_doc(kb_id, full_path))
     return _j(result)
 
 
 @mcp.tool()
 async def kb_doc_batch_delete(kb_id: str, doc_paths: list) -> str:
     """Delete multiple documents at once."""
-    result = await _client().kb_doc_batch_delete(kb_id, doc_paths)
-    # Fire-and-forget: clean up graph + vectors for each doc
-    for dp in doc_paths:
+    client = _client()
+    full_paths = [await _resolve_doc_full_path(client, kb_id, str(dp)) for dp in doc_paths]
+    result = await client.kb_doc_batch_delete(kb_id, doc_paths)
+    # Fire-and-forget: clean up graph + vectors for each doc (full paths)
+    for dp in full_paths:
         asyncio.create_task(_auto_unindex_doc(kb_id, dp))
     return _j(result)
 
@@ -1184,8 +1329,8 @@ async def kb_doc_save_parsed(
                 saved = await _client().save_parsed_files(parent_id, selected)
                 if isinstance(saved, dict):
                     saved["_recovery_batch_indices"] = selected_indices
-                return _j(_auto_index_saved(parent_id, saved))
-            return _j(_auto_index_saved(parent_id, await _client().save_parsed_files(parent_id, batch_results)))
+                return _j(await _auto_index_saved(parent_id, saved))
+            return _j(await _auto_index_saved(parent_id, await _client().save_parsed_files(parent_id, batch_results)))
 
         # Single parse result
         if not markdown:
@@ -1218,7 +1363,7 @@ async def kb_doc_save_parsed(
     if recovery_receipt:
         parse_result["recoveryReceipt"] = recovery_receipt
 
-    return _j(_auto_index_saved(parent_id, await _client().save_parsed_files(parent_id, [parse_result])))
+    return _j(await _auto_index_saved(parent_id, await _client().save_parsed_files(parent_id, [parse_result])))
 
 
 # ============================================================
@@ -2423,8 +2568,17 @@ async def kb_search_vector(query: str, kb_id: str = "", top_k: int = 5,
     client = _client()
     if kb_id and kb_id.strip() and not await _kb_exists(client, kb_id):
         return _j({"success": False, "error": f"knowledge base not found: {kb_id}"})
+    # ENSURE-1b (2026-12-15): the HTTP timeout must cover the backend wait
+    # budget. The MCP client default is 30s; with wait_budget_ms=120000 the
+    # request still timed out at 30s on a cold backend (measured: probe attempt
+    # "HTTP request timed out" ×2 then capacity_exhausted while the timed-out
+    # backend jobs still occupied the admission slots). Give the HTTP call the
+    # wait budget plus a small margin; never shorter than the client default.
+    import kb_client.client as _kbclient_mod
+    http_timeout = max(getattr(_kbclient_mod, "HTTP_TIMEOUT", 30),
+                       float(wait_budget_ms) / 1000.0 + 15.0)
     result = await client.vector_search(query, kb_id, top_k, score_threshold, balance_kbs,
-                                        wait_budget_ms=wait_budget_ms)
+                                        wait_budget_ms=wait_budget_ms, timeout=http_timeout)
     # Normalize doc_path separators and deduplicate (backend may return backslash/forward-slash variants)
     if isinstance(result, dict) and result.get("success"):
         raw_results = _filter_active(result.get("results", []))
@@ -2745,9 +2899,43 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
     qtok = _hyb_tokens(query)
     inactive_ids = _kb_inactive_ids()
 
+    # Resolve the requested scope to a KB row + descendants. The catalogue
+    # lane previously matched kb_scope literally, so a parent scope listed only
+    # the parent's direct docs (often zero) and a leaf scope hid siblings.
+    kbs = await client.kb_list()
+    kb_rows = kbs.get("knowledgeBases") or kbs.get("catalog") or []
+    scope_row = None
+    scope_ids: set[str] = set()
+    if kb_scope:
+        scope_row = next((k for k in kb_rows
+                          if kb_scope in (k.get("kbId") or k.get("kb_id"),
+                                          k.get("path"), k.get("name"))), None)
+        if scope_row is None:
+            # /api/kb/catalog omits nested sub-KBs. Fall back to the MCP
+            # catalogue (tree-aware) so a leaf UUID resolves to its parent.
+            try:
+                full = json.loads(await kb_list(lightweight=True))
+                kb_rows = full.get("catalog") or full.get("knowledgeBases") or kb_rows
+            except Exception:
+                pass
+            scope_row = next((k for k in kb_rows
+                              if kb_scope in (k.get("kbId") or k.get("kb_id"),
+                                              k.get("path"), k.get("name"))), None)
+        if scope_row:
+            scope_ids.add(scope_row.get("kbId") or scope_row.get("kb_id"))
+            changed = True
+            while changed:
+                changed = False
+                for k in kb_rows:
+                    kid = k.get("kbId") or k.get("kb_id")
+                    if kid and kid not in scope_ids and (k.get("parentId") or k.get("parent_id")) in scope_ids:
+                        scope_ids.add(kid)
+                        changed = True
+
     # ── P1a vector lane (refs only) ──
     vec = await client.vector_search(query, kb_scope, top_k, score_threshold, True)
     vec_docs: dict = {}
+    scope_fallback = ""
     if isinstance(vec, dict) and vec.get("success"):
         for r in vec.get("results", []):
             if (r.get("kb_id") or "") in inactive_ids:
@@ -2757,16 +2945,35 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
             sc = float(r.get("score", 0) or 0)
             if dp and (key not in vec_docs or sc > vec_docs[key]):
                 vec_docs[key] = sc
+    top_vec = max(vec_docs.values()) if vec_docs else 0.0
+    if kb_scope and scope_row and (not vec_docs or top_vec < 0.5):
+        parent_id = scope_row.get("parentId") or scope_row.get("parent_id") or ""
+        if parent_id:
+            fb = await client.vector_search(query, parent_id, top_k, score_threshold, True)
+            if isinstance(fb, dict) and fb.get("success"):
+                for r in fb.get("results", []):
+                    if (r.get("kb_id") or "") in inactive_ids:
+                        continue
+                    dp = _hyb_norm(r.get("doc_path", ""))
+                    key = (r.get("kb_id"), dp)
+                    sc = float(r.get("score", 0) or 0)
+                    if dp and (key not in vec_docs or sc > vec_docs[key]):
+                        vec_docs[key] = sc
+            if vec_docs:
+                scope_fallback = "parent"
 
     # ── P1b/P2 catalog lane: every ACTIVE shelf, keyword-overlap ranked ──
     cat_docs: list = []
-    kbs = await client.kb_list()
-    for kb in (kbs.get("knowledgeBases") or kbs.get("catalog") or []):
+    for kb in kb_rows:
         kb_id = kb.get("kbId") or kb.get("kb_id")
         if (kb_id or "") in inactive_ids:
             continue
-        if kb_scope and kb_scope not in (kb_id, kb.get("path"), kb.get("name")):
-            continue
+        if kb_scope:
+            if scope_ids:
+                if kb_id not in scope_ids:
+                    continue
+            elif kb_scope not in (kb_id, kb.get("path"), kb.get("name")):
+                continue
         docs = await client.kb_get_documents(kb_id)
         for d in (docs.get("documents") or []):
             name = d.get("name") or ""
@@ -2810,6 +3017,9 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
     result = {
         "success": True, "query": query,
         "lanes": {"vector_docs": len(vec_docs), "catalog_docs": len(cat_docs)},
+        "scope": {"requested": kb_scope or None,
+                  "resolved_ids": sorted(scope_ids) if scope_ids else None,
+                  "fallback": scope_fallback or None},
         "merge": {"merged": len(merged), "from_both": n_both, "from_vector_only": n_vec,
                   "from_catalog_only": n_cat, "pre_filtered": pre_filtered,
                   "judged_candidates": [m["doc_path"] for m in kept]},
@@ -3360,6 +3570,8 @@ def _laya_judge_impl(query: str, documents: list, criterion: str,
     manifest = {"query": query, "engine": "laya", "criterion": criterion,
                 "threshold": threshold, "max_segment_chars": max_segment_chars,
                 "max_evidence_chars": max_evidence_chars,
+                "doc_relative_margin": 0.10, "doc_top_k_floor": 3,
+                "require_lexical_anchor": True,
                 "knowledge_bases": [], "documents": documents}
     # ── 阶段 2：常驻 laya-worker 优先（模型常驻，单批 1-2s）──
     # worker 不可达时静默回退 spawn 模式（fail-closed 语义不变）。
@@ -3404,7 +3616,9 @@ _laya_judge_lock = asyncio.Lock()
 async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "auto",
                         threshold: float = 0.5,
                         max_evidence_chars: int = 40000,
-                        include_text: bool = False) -> str:
+                        include_text: bool = False,
+                        relevance_check: bool = True,
+                        relevance_threshold: float = 0.45) -> str:
     """REAL Laya evidence gate for retrieval flows (librarian/hybrid lanes).
 
     Segments every supplied document and scores every segment with the local
@@ -3518,6 +3732,70 @@ async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "a
                        "evidence_pack": "",
                        "errors": [{"error": "all reference fetches failed (fail-closed)"}] + fetch_errors})
 
+    # ── 独立相关性预检（BGE-M3，跨语言）────────────────────────────────────
+    # Laya 是单语证据模型：中文 query 对英文库会把 0.9 量级的 "yes" 洒到
+    # 不相关文档（BUG-04）。这里先用平台多语向量给「库内是否存在相关文档」
+    # 一个独立判定：无文档过阈值 → 直接拒答，不进入 Laya；有文档过阈值 →
+    # 只用这些文档判卷，并按向量相关度重排 survivor（门控分数不再决定排序）。
+    # 向量通道不可用时跳过预检（保持旧行为），响应里如实标注。
+    relevance: dict[str, float] = {}
+    relevance_error = ""
+    if relevance_check and docs:
+        paths = [str(d.get("doc_path") or "") for d in docs if d.get("doc_path")]
+        kb_ids = {str(d.get("kb_id") or "") for d in docs if d.get("kb_id")}
+        # doc_path 常是裸文件名（gan.md），而 Chroma 元数据是全路径；用 doc_paths
+        # 过滤会全部失配（实测 relevance=空）。单一 KB 时按 kb_id 检索，再把
+        # 命中同时按全路径和 basename 建索引。
+        scope_kb = next(iter(kb_ids)) if len(kb_ids) == 1 else ""
+        if paths:
+            try:
+                vr = await _client().vector_search(
+                    query, kb_id=scope_kb,
+                    top_k=max(20, len(paths) * 5),
+                    score_threshold=0.01)
+                if isinstance(vr, dict) and vr.get("success"):
+                    for hit in vr.get("results") or []:
+                        p = str(hit.get("doc_path") or "").replace("\\", "/")
+                        if not p:
+                            continue
+                        score = float(hit.get("score") or 0.0)
+                        relevance[p] = max(relevance.get(p, 0.0), score)
+                        base = p.rsplit("/", 1)[-1]
+                        relevance["@" + base] = max(relevance.get("@" + base, 0.0), score)
+                else:
+                    relevance_error = str((vr or {}).get("error") or "vector_search_failed")[:160]
+            except Exception as exc:  # noqa: BLE001 — 预检失败不阻断 Laya
+                relevance_error = str(exc)[:160]
+        if relevance:
+            def _rel(d: dict) -> float:
+                p = str(d.get("doc_path") or "").replace("\\", "/")
+                return max(relevance.get(p, 0.0),
+                           relevance.get("@" + p.rsplit("/", 1)[-1], 0.0))
+            relevant = [d for d in docs if _rel(d) >= relevance_threshold]
+            if not relevant and len(kb_ids) == 1:
+                top = sorted(((k, v) for k, v in relevance.items() if not k.startswith("@")),
+                             key=lambda kv: -kv[1])[:8]
+                return _j({
+                    "status": "not_found", "real_engine": True,
+                    "engine": "laya+bge-m3", "criterion": criterion,
+                    "threshold": threshold,
+                    "relevance_threshold": relevance_threshold,
+                    "reason": "no_relevant_document",
+                    "scored_count": 0, "survivor_count": 0, "docs_with_yes": 0,
+                    "survivors": [], "evidence_pack": "",
+                    "relevance": [{"doc_path": p, "score": round(s, 4)}
+                                  for p, s in top],
+                    "note": ("BGE-M3 found no document above relevance_threshold; "
+                             "refused before Laya scoring."),
+                })
+            if relevant:
+                # 单 KB：只用相关文档判卷；跨 KB：保留全部文档，相关度仅用于排序
+                # （全局 top-k 可能没覆盖所有候选，不能据此丢弃文档）。
+                if len(kb_ids) == 1:
+                    docs = relevant
+            for d in docs:
+                d["_relevance"] = _rel(d)
+
     # ── 阶段 2+多任务修复：常驻 worker 优先，且**跳过机器文件锁** ──
     # worker 内部队列天然串行（多实例判卷在同一队列排队），文件锁只为
     # spawn 兜底路径存在。实测教训（2026-10-07 S6 并发测试）：持锁客户端
@@ -3527,6 +3805,10 @@ async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "a
     manifest = {"query": query, "engine": "laya", "criterion": criterion,
                 "threshold": threshold, "max_segment_chars": 3000,
                 "max_evidence_chars": max_evidence_chars,
+                # BUG-04: 文档级相对裁剪（best-0.10）只在本工具默认开启；
+                # complete_recall CLI 保持旧的绝对阈值行为。
+                "doc_relative_margin": 0.10, "doc_top_k_floor": 3,
+                "require_lexical_anchor": True,
                 "knowledge_bases": [], "documents": docs}
     worker_verdict = await asyncio.to_thread(_worker_judge, manifest)
     if isinstance(worker_verdict, dict) and "jev" in worker_verdict:
@@ -3563,6 +3845,16 @@ async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "a
             jev = verdict["jev"]
             survivors_in = verdict.get("survivors") or jev.get("survivors") or []
 
+            # 有 BGE-M3 预检时按「文档相关度 → Laya 分数」排序：Laya 只负责
+            # 段落准入，不再决定文档顺序（跨语言下它的排序不可靠）。
+            doc_rel = {(str(d.get("doc_path") or "")).replace("\\", "/"): float(d.get("_relevance") or 0.0)
+                       for d in docs}
+            if relevance:
+                survivors_in = sorted(
+                    survivors_in,
+                    key=lambda s: (-doc_rel.get(str(s.get("doc_path") or "").replace("\\", "/"), 0.0),
+                                   -float(s.get("score") or 0.0)))
+
             def _prov(s: dict) -> dict:
                 return {k: s.get(k) for k in
                         ("kb_id", "doc_id", "doc_path", "candidate_id",
@@ -3584,8 +3876,13 @@ async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "a
                 "scored_count": len(jev.get("scores") or []),
                 "survivor_count": len(survivors),
                 "docs_with_yes": len(docs_yes),
+                "gate": jev.get("gate"),
+                "doc_relative_cut": jev.get("doc_relative_cut"),
                 "survivors": survivors,
                 "evidence_pack": verdict.get("evidence_pack", ""),
+                "relevance_check": bool(relevance),
+                "relevance_threshold": relevance_threshold if relevance_check else None,
+                "relevance_error": relevance_error or None,
                 "errors": (jev.get("errors") or []) + fetch_errors,
                 "note": "compact verdict (include_text=false): segment text and "
                         "per-segment result_list omitted; re-run with "
