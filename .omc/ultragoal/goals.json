@@ -1,7 +1,7 @@
 {
   "version": 1,
   "createdAt": "2026-12-14T16:56:57.957Z",
-  "updatedAt": "2026-12-14T18:10:09.255Z",
+  "updatedAt": "2026-12-14T18:28:15.697Z",
   "briefPath": ".omc/ultragoal/brief.md",
   "goalsPath": ".omc/ultragoal/goals.json",
   "ledgerPath": ".omc/ultragoal/ledger.jsonl",
@@ -71,13 +71,14 @@
       "id": "G006-submit",
       "title": "Submit",
       "objective": "Commit and push changes",
-      "status": "in_progress",
+      "status": "complete",
       "attempt": 1,
       "createdAt": "2026-12-14T16:56:57.957Z",
-      "updatedAt": "2026-12-14T18:10:09.255Z",
-      "startedAt": "2026-12-14T18:10:09.255Z"
+      "updatedAt": "2026-12-14T18:28:15.697Z",
+      "startedAt": "2026-12-14T18:10:09.255Z",
+      "evidence": "3 commits pushed to origin/paper/hmrs-final-polish-20261127: d0c17639 fix(kb), 9d2fe91b test(live), 3913f8b5 chore(paper); LFS 15/15; remote == local HEAD; tests 471+52+25+6+16/16 green; mimosa security scan completed seal sha256:8c503b53 (62 findings all pre-existing legacy)",
+      "completedAt": "2026-12-14T18:28:15.697Z"
     }
   ],
-  "claudeObjective": "Complete all ultragoal stories in .omc/ultragoal/goals.json: G001-scope-fix Scope-fix; G002-ensure-fix Ensure-fix; G003-container-fix Container-fix; G004-retest Retest; G005-verify Verify; G006-submit Submit",
-  "activeGoalId": "G006-submit"
+  "claudeObjective": "Complete all ultragoal stories in .omc/ultragoal/goals.json: G001-scope-fix Scope-fix; G002-ensure-fix Ensure-fix; G003-container-fix Container-fix; G004-retest Retest; G005-verify Verify; G006-submit Submit"
 }

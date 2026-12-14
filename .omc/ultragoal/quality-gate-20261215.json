@@ -1,0 +1,27 @@
+{
+ "aiSlopCleaner": {
+  "status": "passed",
+  "evidence": "Fix commit d0c17639 reviewed: changes are minimal targeted fixes with measured-fact comments; no debug prints, no TODOs/FIXME, no dead code added; tests added for SCOPE-1; stale tests aligned to the actual fail-closed 503 / async contracts. No speculative rewrites."
+ },
+ "verification": {
+  "status": "passed",
+  "commands": [
+   "backend/.venv/Scripts/python.exe -m pytest backend/tests -> 471 passed, 1 skipped",
+   "kb-mcp/.venv/Scripts/python.exe -m pytest tests/ (pytest files) -> 52 passed + 25 passed",
+   "kb-mcp/.venv/Scripts/python.exe tests/test_server.py -> 16/16 PASSED",
+   "python -X utf8 -m pytest scripts/tests/test_mcp_ensure.py -> 6 passed",
+   "python -X utf8 scripts/ensure_stack.py -> STACK-READY after backend restart (probe retries)",
+   "live kb_search_vector(kb_id=sub-KB) -> 10/10 hits from sub-KB only (scope isolation)",
+   "live kb_hybrid_search(kb_scope=sub-KB) -> kept all in sub-KB, judge real_engine=true",
+   "live BM25 tail probe (Cinderella content >32K char of RAPTOR part 2) -> stage1 top candidate",
+   "live rename round-trip -> parent yaml container entry name+path synced",
+   "git push origin HEAD -> cd9562fe..3913f8b5, LFS 15/15"
+  ],
+  "evidence": "All suites green; live acceptance re-verified after final backend/MCP restart; push confirmed on origin/paper/hmrs-final-polish-20261127."
+ },
+ "codeReview": {
+  "recommendation": "APPROVE",
+  "architectStatus": "CLEAR",
+  "evidence": "Diff reviewed file-by-file: vector_service scope guard now uses resolved_kids from actual collection hits (no name parsing side-channel); kb_search_vector HTTP timeout = max(HTTP_TIMEOUT, wait_budget_ms/1000+15); ensure_stack retries probe 3x with 120s budget; updateFolder syncs parent yaml container via remove+add preserving description/metadata; BM25 window raised above max_chars; MCP scan (mimosa normal) completed with 62 pre-existing findings across legacy scripts (not introduced by this change; two touched files config.py:207 and kb-mcp/server.py:3543 are old lines)."
+ }
+}
