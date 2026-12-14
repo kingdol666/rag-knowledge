@@ -1,0 +1,136 @@
+{
+  "phase": "before",
+  "utc": "2026-12-13T06:07:08+00:00",
+  "listeners": {
+    "web": {
+      "port": 6789,
+      "processes": [
+        {
+          "pid": 119176,
+          "ppid": 104500,
+          "created": "2026-12-13T06:06:13.8642355Z",
+          "cmd": "C:\\nvm4w\\nodejs\\node.exe D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\web\\node_modules\\nuxt\\bin\\nuxt.mjs dev --host 0.0.0.0 --port 6789",
+          "parent_cmd": "C:\\nvm4w\\nodejs\\node.exe start.mjs"
+        }
+      ]
+    },
+    "backend": {
+      "port": 8770,
+      "processes": [
+        {
+          "pid": 111504,
+          "ppid": 112892,
+          "created": "2026-12-13T06:06:13.8807906Z",
+          "cmd": "\"D:\\anaconda3\\python.exe\" main.py",
+          "parent_cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.venv\\Scripts\\python.exe main.py"
+        }
+      ]
+    },
+    "mcp": {
+      "port": 8000,
+      "processes": [
+        {
+          "pid": 116272,
+          "ppid": 96496,
+          "created": "2026-12-13T06:06:46.4824877Z",
+          "cmd": "\"D:\\anaconda3\\python.exe\" -X utf8 kb-mcp/server.py --http",
+          "parent_cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\kb-mcp\\.venv\\Scripts\\python.exe -X utf8 kb-mcp/server.py --http"
+        }
+      ]
+    },
+    "neo4j": {
+      "port": 7687,
+      "processes": [
+        {
+          "pid": 100516,
+          "ppid": 25692,
+          "created": "2026-12-13T06:06:35.2965694Z",
+          "cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\jdk-17.0.20+8-jre\\bin\\java.exe -cp D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\\plugins\\*;D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\\conf\\*;D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\\lib\\* -Dfile.encoding=UTF-8 -Xms1048576",
+          "parent_cmd": "\"D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\jdk-17.0.20+8-jre\\bin\\java.exe\" -cp \"D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0/lib/*\" -Dbasedir=\"D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\" org.neo4j.server.startup.Neo4jCommand \"console\""
+        }
+      ]
+    },
+    "laya": {
+      "port": 8791,
+      "processes": [
+        {
+          "pid": 116304,
+          "ppid": 113028,
+          "created": "2026-12-13T06:06:54.1828423Z",
+          "cmd": "\"D:\\anaconda3\\python.exe\" D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\kb-mcp\\laya_worker.py",
+          "parent_cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.venv\\Scripts\\python.exe D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\kb-mcp\\laya_worker.py"
+        }
+      ]
+    }
+  },
+  "http": {
+    "backend_health": {
+      "status": 200,
+      "body": "{\"status\":\"healthy\"}"
+    },
+    "web_root": {
+      "status": 200,
+      "body": "<!DOCTYPE html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>RAG Knowledge Base — Intelligent Document Management</title>\n<link rel=\"modulepreload\" as=\"script\" crossorigin href=\"/_nuxt/D:/codes/ClaudeGPT/rag_project/rag-knowledge/web"
+    }
+  },
+  "catalog": {
+    "success": true,
+    "collections": 53,
+    "sha256": "5864a1774d8d44f636b47acd124d11352ee82383884b0331209dd282570a49fe"
+  },
+  "project_status": {
+    "ok": true,
+    "seconds": 5.02,
+    "ready": true,
+    "status": null,
+    "services": {
+      "backend": {
+        "port": 8770,
+        "port_listening": true,
+        "http_ok": true,
+        "detail": "HTTP 200",
+        "pid": 111504,
+        "url": "http://localhost:8770",
+        "log_path": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\logs\\desktop-stdout.log"
+      },
+      "web": {
+        "port": 6789,
+        "port_listening": true,
+        "http_ok": true,
+        "detail": "HTTP 200",
+        "pid": 119176,
+        "url": "http://127.0.0.1:6789",
+        "log_path": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\web\\logs\\desktop-stdout.log"
+      },
+      "neo4j": {
+        "bolt_port": 7687,
+        "bolt_listening": true,
+        "http_port": 7474,
+        "http_listening": true,
+        "log_path": "(docker-managed)"
+      },
+      "mineru": {
+        "available": true,
+        "detail": "HTTP 200"
+      }
+    }
+  },
+  "backend_status": {
+    "ok": true,
+    "seconds": 0.89,
+    "status": "healthy",
+    "vector": {
+      "ready": true,
+      "embedding_available": true
+    },
+    "health_keys": [
+      "keyword_index",
+      "status",
+      "vector"
+    ],
+    "keyword_index": {
+      "ready": false,
+      "building": true
+    }
+  }
+}

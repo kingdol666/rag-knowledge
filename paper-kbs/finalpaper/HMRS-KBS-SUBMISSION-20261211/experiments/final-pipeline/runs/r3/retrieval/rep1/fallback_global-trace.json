@@ -1,0 +1,511 @@
+{
+  "model": "ustc/qwen-flash",
+  "seconds": 53.1,
+  "model_invocations": 6,
+  "questions": {
+    "q01": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": false
+    },
+    "q02": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "de41b",
+        "d206f",
+        "db70c"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d206f",
+        "db70c"
+      ],
+      "added_source_chars": 1626,
+      "added_tool_calls": 12
+    },
+    "q03": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": false
+    },
+    "q04": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c85"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d520e"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [],
+      "added_source_chars": 0,
+      "added_tool_calls": 10
+    },
+    "q05": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q06": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d3f91",
+        "d62cd"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d3f91",
+        "d62cd"
+      ],
+      "added_source_chars": 1595,
+      "added_tool_calls": 12
+    },
+    "q07": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c54",
+        "c91"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37"
+      ],
+      "second_pass_picks": [
+        "d09eb",
+        "d98f1"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d09eb"
+      ],
+      "added_source_chars": 842,
+      "added_tool_calls": 9
+    },
+    "q08": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c20"
+      ],
+      "expanded": false
+    },
+    "q09": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c20"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d09eb"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [],
+      "added_source_chars": 0,
+      "added_tool_calls": 10
+    },
+    "q10": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": false
+    },
+    "q11": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c85",
+        "c63"
+      ],
+      "expanded": false
+    },
+    "q12": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c85",
+        "c91"
+      ],
+      "expanded": false
+    },
+    "q13": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c85"
+      ],
+      "expanded": false
+    },
+    "q14": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c85"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d48d5",
+        "df109",
+        "d4be7"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d4be7"
+      ],
+      "added_source_chars": 832,
+      "added_tool_calls": 11
+    },
+    "q15": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c20"
+      ],
+      "expanded": false
+    },
+    "q16": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": false
+    },
+    "q17": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c63",
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q18": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": false
+    },
+    "q19": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "db70c",
+        "d74ea",
+        "d206f"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [],
+      "added_source_chars": 0,
+      "added_tool_calls": 10
+    },
+    "q20": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c91"
+      ],
+      "expanded": false
+    },
+    "q21": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q22": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c37",
+        "c54"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d8cb6",
+        "dde40",
+        "d74ea"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "dde40",
+        "d74ea"
+      ],
+      "added_source_chars": 1544,
+      "added_tool_calls": 10
+    },
+    "q23": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q24": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d57bd",
+        "df3b7",
+        "d752a"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d752a"
+      ],
+      "added_source_chars": 785,
+      "added_tool_calls": 11
+    },
+    "q25": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c20"
+      ],
+      "expanded": false
+    },
+    "q26": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c91",
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q27": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c54",
+        "c91"
+      ],
+      "expanded": true,
+      "second_pass_status": "partial",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37"
+      ],
+      "second_pass_picks": [
+        "da819",
+        "df62e",
+        "dc164"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "da819",
+        "df62e"
+      ],
+      "added_source_chars": 1644,
+      "added_tool_calls": 10
+    },
+    "q28": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c91",
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q29": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c91",
+        "c54"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37"
+      ],
+      "second_pass_picks": [
+        "d350c",
+        "d870d",
+        "dde40"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "dde40"
+      ],
+      "added_source_chars": 737,
+      "added_tool_calls": 9
+    },
+    "q30": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c91"
+      ],
+      "expanded": false
+    }
+  }
+}

@@ -1,0 +1,29 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\begin{document}
+\textbf{To the Editors of Knowledge-Based Systems}
+
+Dear Editors,
+
+Please consider ``Tracing evidence loss in maintained document hierarchies: The HMRS knowledge base'' as an original research article for \emph{Knowledge-Based Systems}.
+
+The paper addresses a practical gap in knowledge-based retrieval systems: a final answer does not reveal whether evidence was lost during document management, collection selection, source reading or passage admission. HMRS connects an editable document hierarchy with an evidence trace that records these stages separately. The paper makes a deliberately bounded claim. It does not argue that hierarchical retrieval is more accurate than flat or lexical retrieval; it shows how a maintained scope can make evidence loss observable and how an answer-conditioned verification pass can repair losses that the answer exposes.
+
+The evaluation compares matched policies on two separately restarted HMRS executions. The protocol was set before the reported retrieval outcomes, and both executions used the same frozen fixture, recorded protocol modules, OMP harness and USTC Qwen-Flash endpoint. The study combines system-function tests, ablations and matched baselines: content-based filing assigns 24/24 fixture documents correctly on each of six blind passes, lifecycle checks pass at every tested checkpoint, and 13 retrieval policies are compared on 30 questions. Catalogue-first routing loses annotated evidence on a subset of unrestricted questions, including one case in which the answer reports completion although the evidence pack contains no annotated passage. Targeted verification recovers visible losses at a measured reading cost, but BM25 matches or exceeds its exact-answer count in all four replicates. These results support evidence provenance and traceable scope as knowledge-base capabilities, not an unsupported accuracy-superiority claim.
+
+The companion materials include the frozen fixture, run manifests, trial records, independent scorer and figure generator. The manuscript reports both completed executions, including failures of the specified expectations and selection errors in the baseline policies.
+
+Thank you for considering our work.
+
+Sincerely,\\
+\textbf{Liangbin Li}, corresponding author\\
+National Synchrotron Radiation Laboratory, University of Science and Technology of China\\
+Hefei, Anhui 230029, China\\
+\href{mailto:lbli@ustc.edu.cn}{lbli@ustc.edu.cn}
+\end{document}

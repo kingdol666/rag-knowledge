@@ -1,0 +1,90 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Knowledge-based systems are often evaluated at the point where a language model produces an answer. In a maintained knowledge base, however, an answer is the end of a longer chain. A document must be assigned to a collection, the managed record must survive edits, the derived search representation must expose the current document, and the retrieval policy must select a scope that contains the evidence. A failure at any earlier point can be hidden by a plausible answer. This is especially problematic for agentic retrieval, where collection selection is an action rather than an implementation detail.
+
+Retrieval-augmented generation (RAG) supplies external text to a language model \citep{rag-lewis}, but conventional evaluations generally report answer accuracy or retrieval rank. Those measures do not identify whether a missing answer was caused by (i) an incorrect managed record, (ii) an unavailable index, (iii) an over-narrow search scope, or (iv) a passage that was read but excluded from the final context. These causes require different remedies. A document-management system therefore needs an evidence trace that preserves the relationship between the managed hierarchy, the effective search scope, the source reads and the evidence passed to the answer model.
+
+We present the Hierarchical Management Retrieval System (HMRS), a knowledge-base platform that uses an editable collection hierarchy for filing, maintenance and retrieval navigation. HMRS is not proposed as a new embedding model or as a universally superior retriever. Its design question is narrower and operationally important: can a hierarchical retrieval policy make the reachability of evidence observable, and can a limited verification pass recover scope losses without violating access restrictions? The hierarchy makes the decision inspectable, but it also introduces an early commitment. If the wrong parent is selected, a correct ranker cannot recover a document below an excluded parent.
+
+This study makes three contributions.
+\begin{enumerate}
+  \item A trace model that separates managed state, effective search scope, source reads and presented evidence. It supports attribution of omissions against annotated sources and checks whether a cited passage was available to the answer model.
+  \item An answer-conditioned repair that can widen the search for unrestricted questions while preserving both passes in the trace. It tests the limits of generated completion status as a recovery signal.
+  \item A controlled comparison of scope loss, conditional recovery, and reading cost across thirteen policies, with filing and lifecycle tests that validate the document-to-search path used in the experiment. Strong flat baselines and failures are retained in the comparison.
+\end{enumerate}
+
+The paper addresses three research questions: \textbf{RQ1}, how body-informed and title-only workflows compare on filing into a supplied hierarchy; \textbf{RQ2}, what separate probes reveal about managed records and search visibility after lifecycle operations; and \textbf{RQ3}, where hierarchical selection excludes evidence, what a conditional second pass recovers, and how these policies compare with flat alternatives. Run~\texttt{r2} is the prespecified primary execution and \texttt{r3} is a separate run of the recorded protocol after a stack restart. Both use OMP and the USTC Qwen-Flash endpoint. The conclusions are bounded by the synthetic fixture, the exact quotation rubric and the single model endpoint.
+
+\section{Related work}
+\label{sec:related}
+\HMRSfigure{fig_library_analogy_vector}{The managed hierarchy used by HMRS. A catalogue lists collections, a shelf lists document references, and a source read opens the document body. Passage scoring is an optional downstream operation.}{fig:levels}
+
+\paragraph{Document management and collection selection.}
+Enterprise content management treats placement, description and maintenance as coupled information-management activities \citep{paivarinta-ecm-2005}. Metadata quality affects whether repository objects can be found and interpreted later \citep{park-metadata-quality-2009}. Text categorisation assigns documents to predefined classes from their content \citep{sebastiani2002machine}, while document parsing recovers text and layout from heterogeneous inputs \citep{mineru}. Distributed information retrieval separates resource selection from searching and merging results \citep{callan1995searching,si2003redde}. HMRS connects these concerns through a maintained collection record (Fig.~\ref{fig:levels}): the description used to file a document can also guide a later collection decision, but the two operations are evaluated separately. Incremental vector-index maintenance addresses the cost of updating derived representations \citep{xu2023spfresh}; HMRS instead focuses on whether an edit is visible and whether the retrieval scope can be audited.
+
+\paragraph{Structured and hybrid retrieval.}
+RAPTOR derives recursive summaries and a tree from corpus content, whereas GraphRAG and LightRAG construct graph-based representations for retrieval and query-focused summarisation \citep{raptor,graphrag,lightrag}. RMR-SST and DeepRead use document structure to improve engineering-document retrieval and reading \citep{li-kbs-rmrsst-2026,deepread}. The HMRS hierarchy has a different role: it is managed placement, edited by people or management workflows, and does not represent a query-dependent summary tree. Once a scope is selected, BM25, dense retrieval and reciprocal rank fusion remain standard alternatives \citep{bm25,dpr,bge-m3,rrf-cormack}. The experiment therefore separates the effect of scope selection from the effect of candidate ranking.
+
+\paragraph{Agentic retrieval and evidence attribution.}
+ReAct and Adaptive-RAG show how language models can choose actions or retrieval strategies during problem solving \citep{react-yao,adaptive-rag}. EPRAG and TEIE-RAG examine policy-aware enterprise retrieval and engineering information extraction \citep{kinalioglu-kbs-eprag-2026,shen-kbs-teierag-2026}. HMRS exposes catalogue, shelf and source operations through the Model Context Protocol \citep{mcp}, and records the route taken by the agent. Reranking agents and Self-RAG use additional model-mediated evidence decisions \citep{sun-urara,selfrag}. In contrast, HMRS records selection, reading and passage admission as separate events. Citation and verifiability research stresses that a source locator is necessary but does not by itself establish that a generated claim is supported \citep{liu-verifiability,gao-citations}. We consequently use deterministic document--quotation matching for the primary endpoint rather than an LLM judge; model-based evaluators can exhibit preference and self-preference effects \citep{zheng-llmjudge,panickssery-selfpref}.
+
+\section{HMRS architecture and trace model}
+\label{sec:architecture}
+\HMRSwide{fig_service_architecture_vector}{HMRS architecture. Nuxt provides the browser-facing service, FastAPI orchestrates document parsing, and the MCP layer exposes management and retrieval actions. Files, the tree registry and collection metadata form managed state. BM25, ChromaDB and an optional Neo4j graph are derived representations; Laya supplies optional passage scores.}{fig:architecture}
+
+\subsection{Managed and derived state}
+A collection has an identifier, path, parent identifier and editable description. It may contain child collections. A document record associates a stable file identifier with a relative path, collection membership, description, tags, timestamps and parsing metadata. The document body is stored separately from its indexed chunks. A source part is a persisted region of a parsed document; a search segment is an index unit; and an evidence passage is a bounded span selected for inspection or synthesis. These units can have different boundaries.
+
+We distinguish the managed state
+\begin{equation}
+  M=(F,R,C),
+\end{equation}
+where $F$ is the stored file and asset state, $R$ is the tree registry, and $C$ is the collection metadata, from derived state
+\begin{equation}
+  D=(I_{\mathrm{bm25}},I_{\mathrm{vec}},G),
+\end{equation}
+where the first two terms are lexical and dense indices and $G$ is an optional document graph. A write updates $M$; an index or graph operation updates one or more components of $D$. Consequently, a successful write receipt is not evidence that a subsequent query can see the updated document. HMRS exposes read and probe operations for the two states separately.
+
+In Fig.~\ref{fig:architecture}, Nuxt handles filesystem and collection operations, FastAPI manages parsing and MinerU subprocesses, and the MCP server provides agent-facing tools. Dense search is implemented with ChromaDB, lexical search uses the backend keyword index, and Neo4j is optional for document relations. When the dense client encounters a stale segment reader, the service reopens the client and retries once. A collection that remains unreadable after reopening is reported as a failed derived representation rather than being silently treated as empty.
+
+\subsection{Filing and maintenance}
+\HMRSwide{fig_workflow_vector}{Document lifecycle and evidence delivery. Recovered text informs placement and descriptive metadata. Persistence establishes the managed record; indexing, scoped retrieval and source readback are evaluated separately.}{fig:workflow}
+
+The filing workflow matches recovered text to supplied collection descriptions and records the chosen leaf before saving (Fig.~\ref{fig:workflow}). The live filing lane writes Markdown and confirms automatic indexing before retrieval; the title-only comparator makes decisions without writing. For PDFs, parsing and destination assignment are separate operations. The parsed-save path stores the recovered representation and can return a task identifier for the index operation. Topic agreement, body integrity and index completion are therefore separate outcomes. A metadata-only edit need not rebuild a body index; rename, move and body replacement can require cleaning or refreshing derived entries. The lifecycle probes test the outcome after these operations rather than assuming that a successful request makes every representation consistent.
+
+\subsection{Hierarchical retrieval}
+\label{sec:hierarchical-retrieval}
+\HMRSfigure{fig_tiered_workflow_vector}{Tiered retrieval in HMRS. A query may begin with a pinned scope or navigate the catalogue, then select documents, read source text and optionally admit passages using a verifier score. The diagram includes platform-level query rewriting, which the matched benchmark does not evaluate.}{fig:tiered-workflow}
+
+A catalogue-first query follows the path in Fig.~\ref{fig:tiered-workflow}: it selects at most two parent collections from descriptions and then at most three leaves below them. The parent decision and leaf decision are stored separately. A flat-faceted policy sees parent and leaf cards together and selects leaves directly. An all-eligible policy searches every collection allowed by the access mask. These policies differ before candidate ranking: the catalogue-first policy can lose an evidence-bearing leaf at the parent stage, while a dense ranker operating over the selected pool cannot recover it.
+
+After scope selection, HMRS runs dense or two-stage lexical-to-dense search, resolves source references by stable document identifiers, reads at most a fixed number of documents and assembles an evidence pack. The optional Laya operation scores passages after source retrieval and admits passages above a threshold \citep{laya}. A passage score is therefore an admission criterion, not a claim-support judgement. The trace stores candidate order, source-read attempts, pack membership and locators so that a missing passage can be attributed to selection, reading or packing.
+
+\subsection{Observable scope and verification}
+For query $q$, let $A(q)$ be the leaves permitted by the access policy, $S_0(q)$ the catalogue-first leaves, and $F(q)$ the flat-faceted leaves. A question is scope-covered when all annotated evidence-bearing leaves are contained in the effective scope. For unrestricted queries, the verification policy constructs
+\begin{equation}
+  S_1(q) = (S_0(q)\cup F(q))\cap A(q)
+\end{equation}
+only when the first answer is not \texttt{complete}. It reruns document selection and answering over $S_1$ using the recorded dense results and reuses source reads when possible. The second pass may run even if the union adds no leaves. If model selection returns no valid document but the reranked pool is nonempty, the second pass takes the highest-ranked documents. An unusable second pass leaves the first-pass answer unchanged. A restricted item never enters the branch. The rule cannot detect an omission that the answer model labels complete.
+
+\begin{algorithm}[t]
+\caption{Traceable retrieval with one scope-verification pass}
+\label{alg:traceable-retrieval}
+\begin{algorithmic}[1]
+\Require query $q$, access mask $A$, optional pinned scope $P$
+\State $S_0\gets\textsc{SelectScope}(q,P,A)$; record $S_0$
+\State $D_0\gets\textsc{Retrieve}(q,S_0)$; record candidate order
+\State $E_0\gets\textsc{ReadAndPack}(q,D_0)$; record reads and passages
+\State $y_0\gets\textsc{Answer}(q,E_0)$; record status and quotations
+\If{$y_0.\mathrm{status}\neq\texttt{complete}$ and the item is unrestricted}
+  \State $S_1\gets(S_0\cup\textsc{FacetScope}(q))\cap A$
+  \State $D_1\gets\textsc{RankWithin}(q,S_1)$; $E_1\gets\textsc{ReadAndPack}(q,D_1)$
+  \State $y_1\gets\textsc{Answer}(q,E_1)$; record second-pass trace
+  \If{$y_1$ is usable} \State \Return $y_1,S_1$ and both traces \EndIf
+\EndIf
+\State \Return $y_0,S_0$ and the recorded trace
+\end{algorithmic}
+\end{algorithm}
+
+The trace distinguishes a selection error (no usable route), an unsearched source, a read or fetch failure, a passage excluded by packing, and an answer whose quotations do not match the evidence. In deployment, the system does not know the gold evidence in advance; the annotated scope comparison is an experimental attribution tool. This distinction prevents a benchmark diagnosis from being mistaken for an online oracle.

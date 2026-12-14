@@ -1,0 +1,58 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{183247}
+\definecolor{blue}{HTML}{235B82}
+\definecolor{teal}{HTML}{18766D}
+\definecolor{gray}{HTML}{596978}
+\definecolor{wash}{HTML}{EDF4F9}
+\definecolor{greenwash}{HTML}{EAF5F3}
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small, text=ink,
+  card/.style={draw=blue!65, fill=wash, rounded corners=2pt, align=center,
+               minimum height=10mm, inner sep=4pt},
+  store/.style={card, draw=teal!75, fill=greenwash},
+  opt/.style={card, draw=gray!75, fill=gray!7, densely dashed},
+  tag/.style={font=\sffamily\footnotesize, text=gray, align=center, inner sep=2pt},
+  flow/.style={-{Stealth[length=2mm]}, semithick, draw=blue},
+  support/.style={flow, densely dashed, draw=gray},
+  title/.style={font=\sffamily\bfseries\small, text=blue}
+]
+  \node[title] at (1.15,3.07) {Clients};
+  \node[title] at (4.30,3.07) {Service interfaces};
+  \node[title] at (9.24,3.07) {Acquisition and managed state};
+  \node[title] at (15.15,3.07) {Retrieval};
+  \draw[gray!35] (-.02,2.76)--(17.43,2.76);
+
+  \node[card, text width=19mm] (browser) at (1.15,1.70) {Browser};
+  \node[card, text width=19mm] (agent) at (1.15,-.50) {Agent};
+  \node[card, text width=32mm] (web) at (4.30,1.70)
+    {\textbf{Nuxt web service}\\File and collection\\operations};
+  \node[card, text width=32mm] (mcp) at (4.30,-.50)
+    {\textbf{MCP tool server}\\Management, search, source reading};
+  \node[card, text width=49mm] (parse) at (9.24,1.70)
+    {\textbf{FastAPI and MinerU}\\Parse task returns Markdown and assets};
+  \node[store, text width=49mm] (managed) at (9.24,-.50)
+    {\textbf{Managed records}\\Document bodies and assets\\Tree registry and\\collection metadata};
+  \node[card, text width=38mm] (index) at (15.15,.98)
+    {\textbf{Search representations}\\BM25 and BGE-M3\\vector index};
+  \node[opt, text width=38mm] (graph) at (15.15,-.56)
+    {\textbf{Graph projection}\\Neo4j relations and expansion};
+  \node[opt, text width=38mm] (laya) at (15.15,-2.10)
+    {\textbf{Passage scoring}\\Laya worker};
+
+  \draw[flow] (browser) -- (web);
+  \draw[flow] (agent) -- (mcp);
+  \draw[flow] (web) -- (parse);
+  \draw[support] (parse.south) -- node[tag,right]{Parsed output\\for the save step} (managed.north);
+  \draw[flow] (web.south east) -- ++(.45,-.20) |- ([yshift=3mm]managed.west);
+  \draw[flow] (mcp.east) -- (managed.west);
+  \node[tag,below=2mm of mcp] {Catalogue and shelf list records.\\Source reads fetch text.};
+  \draw[flow] (managed.east) -- ++(.61,0) |- (index.west);
+  \draw[support] (managed.east) -- ++(.61,0) |- (graph.west);
+  \draw[support] (managed.south) |- node[tag,below,pos=.70]{Source text for optional scoring} (laya.west);
+  \node[tag,align=center] at (15.15,1.94) {Derived from managed records};
+\end{tikzpicture}
+\end{document}

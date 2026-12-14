@@ -1,0 +1,2311 @@
+{
+  "model": "ustc/qwen-flash",
+  "fixture_sha256": "63e02fdbc8bf8455c41589dce513b1fcb8ba7138868f22984db29e31646804fc",
+  "pool": "eight RRF candidates (dense and BM25 lists)",
+  "questions": {
+    "q01": {
+      "query": "The Rill stand rocks on the tile floor. What does the placement note say to level it with?",
+      "question_class": "single",
+      "gold_docs": [
+        "de41b"
+      ],
+      "pool": [
+        {
+          "doc": "de41b",
+          "dense": 0.694914698600769,
+          "bm25": 21.041258,
+          "rrf": 0.03278689,
+          "laya": 0.6304
+        },
+        {
+          "doc": "d206f",
+          "dense": 0.5996224880218506,
+          "bm25": 10.399753,
+          "rrf": 0.03225806,
+          "laya": 0.2277
+        },
+        {
+          "doc": "df62e",
+          "dense": 0.495219349861145,
+          "bm25": 7.180726,
+          "rrf": 0.03102453,
+          "laya": 0.2673
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.5870047807693481,
+          "bm25": 3.486252,
+          "rrf": 0.03100962,
+          "laya": 0.3766
+        },
+        {
+          "doc": "da819",
+          "dense": 0.5146639347076416,
+          "bm25": 6.212586,
+          "rrf": 0.03100962,
+          "laya": 0.3165
+        },
+        {
+          "doc": "db70c",
+          "dense": 0.5889577269554138,
+          "bm25": 3.423025,
+          "rrf": 0.03079839,
+          "laya": 0.2
+        },
+        {
+          "doc": "df109",
+          "dense": 0.474057674407959,
+          "bm25": 3.461159,
+          "rrf": 0.03007689,
+          "laya": 0.3165
+        },
+        {
+          "doc": "d8cb6",
+          "dense": 0.45896458625793457,
+          "bm25": 2.445687,
+          "rrf": 0.0279734,
+          "laya": 0.2206
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "de41b",
+            "d206f",
+            "db70c",
+            "d74ea",
+            "da819",
+            "df62e",
+            "df109",
+            "d8cb6"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2375
+        },
+        "rrf": {
+          "order": [
+            "de41b",
+            "d206f",
+            "df62e",
+            "d74ea",
+            "da819",
+            "db70c",
+            "df109",
+            "d8cb6"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2352
+        },
+        "verifier": {
+          "order": [
+            "de41b",
+            "d74ea",
+            "da819",
+            "df109",
+            "df62e",
+            "d206f",
+            "d8cb6",
+            "db70c"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2389
+        }
+      }
+    },
+    "q02": {
+      "query": "I'm setting out Rill. Which way does the tile stand face, and what finish should the displayed tiles have?",
+      "question_class": "cross",
+      "gold_docs": [
+        "d206f",
+        "de41b"
+      ],
+      "pool": [
+        {
+          "doc": "de41b",
+          "dense": 0.7527844905853271,
+          "bm25": 15.949952,
+          "rrf": 0.03278689,
+          "laya": 0.6767
+        },
+        {
+          "doc": "d206f",
+          "dense": 0.7267318964004517,
+          "bm25": 15.080754,
+          "rrf": 0.03225806,
+          "laya": 0.7784
+        },
+        {
+          "doc": "db70c",
+          "dense": 0.6864128708839417,
+          "bm25": 8.177933,
+          "rrf": 0.03149802,
+          "laya": 0.5687
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.6637861728668213,
+          "bm25": 7.6407,
+          "rrf": 0.03100962,
+          "laya": 0.5054
+        },
+        {
+          "doc": "d8cb6",
+          "dense": 0.5319835543632507,
+          "bm25": 8.420574,
+          "rrf": 0.03079839,
+          "laya": 0.2818
+        },
+        {
+          "doc": "da819",
+          "dense": 0.5625913739204407,
+          "bm25": 4.392862,
+          "rrf": 0.03030999,
+          "laya": 0.325
+        },
+        {
+          "doc": "df62e",
+          "dense": 0.5512893199920654,
+          "bm25": 5.069137,
+          "rrf": 0.03030303,
+          "laya": 0.8229
+        },
+        {
+          "doc": "d752a",
+          "dense": 0.4968074560165405,
+          "bm25": 4.33189,
+          "rrf": 0.02859477,
+          "laya": 0.675
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "de41b",
+            "d206f",
+            "db70c",
+            "d74ea",
+            "da819",
+            "df62e",
+            "d8cb6",
+            "d752a"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2375
+        },
+        "rrf": {
+          "order": [
+            "de41b",
+            "d206f",
+            "db70c",
+            "d74ea",
+            "d8cb6",
+            "da819",
+            "df62e",
+            "d752a"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2375
+        },
+        "verifier": {
+          "order": [
+            "df62e",
+            "d206f",
+            "de41b",
+            "d752a",
+            "db70c",
+            "d74ea",
+            "da819",
+            "d8cb6"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2352
+        }
+      }
+    },
+    "q03": {
+      "query": "How much room should I leave between the Kite rail and the bench now that the alcove has been rearranged?",
+      "question_class": "near_duplicate",
+      "gold_docs": [
+        "da819"
+      ],
+      "pool": [
+        {
+          "doc": "da819",
+          "dense": 0.7579936385154724,
+          "bm25": 18.768838,
+          "rrf": 0.03278689,
+          "laya": 0.6684
+        },
+        {
+          "doc": "df62e",
+          "dense": 0.7216638922691345,
+          "bm25": 17.679659,
+          "rrf": 0.03225806,
+          "laya": 0.5941
+        },
+        {
+          "doc": "d752a",
+          "dense": 0.5406708717346191,
+          "bm25": 5.617491,
+          "rrf": 0.03149802,
+          "laya": 0.2101
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.4948861598968506,
+          "bm25": 9.778456,
+          "rrf": 0.03102453,
+          "laya": 0.2394
+        },
+        {
+          "doc": "d48d5",
+          "dense": 0.5158111453056335,
+          "bm25": 3.979113,
+          "rrf": 0.03011775,
+          "laya": 0.3076
+        },
+        {
+          "doc": "d13af",
+          "dense": 0.4857289791107178,
+          "bm25": 4.241783,
+          "rrf": 0.02941176,
+          "laya": 0.1904
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.4543834924697876,
+          "bm25": 5.16035,
+          "rrf": 0.0292735,
+          "laya": 0.1463
+        },
+        {
+          "doc": "df109",
+          "dense": 0.4973122477531433,
+          "bm25": 3.126614,
+          "rrf": 0.02889813,
+          "laya": 0.1376
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "da819",
+            "df62e",
+            "d752a",
+            "d48d5",
+            "df109",
+            "dc164",
+            "d13af",
+            "dde40"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2429
+        },
+        "rrf": {
+          "order": [
+            "da819",
+            "df62e",
+            "d752a",
+            "dc164",
+            "d48d5",
+            "d13af",
+            "dde40",
+            "df109"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2429
+        },
+        "verifier": {
+          "order": [
+            "da819",
+            "df62e",
+            "d48d5",
+            "dc164",
+            "d752a",
+            "d13af",
+            "dde40",
+            "df109"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2447
+        }
+      }
+    },
+    "q06": {
+      "query": "Which side of a finished Mica title card carries the edition mark? I'm sorting cards from the production run.",
+      "question_class": "single",
+      "gold_docs": [
+        "d3f91"
+      ],
+      "pool": [
+        {
+          "doc": "d3f91",
+          "dense": 0.7309961318969727,
+          "bm25": 18.618802,
+          "rrf": 0.03278689,
+          "laya": 0.5947
+        },
+        {
+          "doc": "d62cd",
+          "dense": 0.7019392251968384,
+          "bm25": 18.489164,
+          "rrf": 0.03225806,
+          "laya": 0.6559
+        },
+        {
+          "doc": "d13af",
+          "dense": 0.6786791086196899,
+          "bm25": 13.517611,
+          "rrf": 0.03174603,
+          "laya": 0.4137
+        },
+        {
+          "doc": "d26db",
+          "dense": 0.5727221965789795,
+          "bm25": 10.505698,
+          "rrf": 0.03125,
+          "laya": 0.4769
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.529963493347168,
+          "bm25": 4.927979,
+          "rrf": 0.03053613,
+          "laya": 0.4383
+        },
+        {
+          "doc": "d09eb",
+          "dense": 0.506568431854248,
+          "bm25": 8.907425,
+          "rrf": 0.03030999,
+          "laya": 0.1554
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.49547630548477173,
+          "bm25": 4.452583,
+          "rrf": 0.02963126,
+          "laya": 0.5118
+        },
+        {
+          "doc": "d8cb6",
+          "dense": 0.47585809230804443,
+          "bm25": 2.75839,
+          "rrf": 0.02838164,
+          "laya": 0.3999
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d3f91",
+            "d62cd",
+            "d13af",
+            "d26db",
+            "d350c",
+            "d09eb",
+            "d870d",
+            "d8cb6"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2398
+        },
+        "rrf": {
+          "order": [
+            "d3f91",
+            "d62cd",
+            "d13af",
+            "d26db",
+            "d350c",
+            "d09eb",
+            "d870d",
+            "d8cb6"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2398
+        },
+        "verifier": {
+          "order": [
+            "d62cd",
+            "d3f91",
+            "d870d",
+            "d26db",
+            "d350c",
+            "d13af",
+            "d8cb6",
+            "d09eb"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2382
+        }
+      }
+    },
+    "q07": {
+      "query": "I need to remake the Bracken display. What paper color should I order for the caption strip, and how should I finish the fabric along the bottom?",
+      "question_class": "cross",
+      "gold_docs": [
+        "d09eb",
+        "d98f1"
+      ],
+      "pool": [
+        {
+          "doc": "d09eb",
+          "dense": 0.6571935415267944,
+          "bm25": 12.239193,
+          "rrf": 0.03278689,
+          "laya": 0.5432
+        },
+        {
+          "doc": "d98f1",
+          "dense": 0.565352201461792,
+          "bm25": 8.776351,
+          "rrf": 0.03175403,
+          "laya": 0.5992
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.5106005668640137,
+          "bm25": 7.426485,
+          "rrf": 0.0305789,
+          "laya": 0.6658
+        },
+        {
+          "doc": "df3b7",
+          "dense": 0.4873712658882141,
+          "bm25": 7.842955,
+          "rrf": 0.03030999,
+          "laya": 0.3747
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.4658457636833191,
+          "bm25": 8.267732,
+          "rrf": 0.0300905,
+          "laya": 0.1514
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.4598778486251831,
+          "bm25": 9.743597,
+          "rrf": 0.03001792,
+          "laya": 0.6261
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.487820029258728,
+          "bm25": 6.631614,
+          "rrf": 0.02991071,
+          "laya": 0.4383
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.4801309108734131,
+          "bm25": 5.731816,
+          "rrf": 0.02923602,
+          "laya": 0.5371
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d09eb",
+            "d98f1",
+            "d870d",
+            "dde40",
+            "df3b7",
+            "d57bd",
+            "d74ea",
+            "d350c"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2458
+        },
+        "rrf": {
+          "order": [
+            "d09eb",
+            "d98f1",
+            "d870d",
+            "df3b7",
+            "d74ea",
+            "d350c",
+            "dde40",
+            "d57bd"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2458
+        },
+        "verifier": {
+          "order": [
+            "d870d",
+            "d350c",
+            "d98f1",
+            "d09eb",
+            "d57bd",
+            "dde40",
+            "df3b7",
+            "d74ea"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 3,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2391
+        }
+      }
+    },
+    "q08": {
+      "query": "On the Mica press proof accepted for production, how far below the title does the caption start?",
+      "question_class": "near_duplicate",
+      "gold_docs": [
+        "d3f91"
+      ],
+      "pool": [
+        {
+          "doc": "d3f91",
+          "dense": 0.6879465579986572,
+          "bm25": 19.250073,
+          "rrf": 0.03252247,
+          "laya": 0.1652
+        },
+        {
+          "doc": "d62cd",
+          "dense": 0.6408213973045349,
+          "bm25": 19.338457,
+          "rrf": 0.03252247,
+          "laya": 0.1804
+        },
+        {
+          "doc": "d09eb",
+          "dense": 0.49836301803588867,
+          "bm25": 8.345845,
+          "rrf": 0.03125,
+          "laya": 0.1091
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.444724440574646,
+          "bm25": 10.642166,
+          "rrf": 0.03102453,
+          "laya": 0.1508
+        },
+        {
+          "doc": "d13af",
+          "dense": 0.501714825630188,
+          "bm25": 4.722522,
+          "rrf": 0.0305789,
+          "laya": 0.134
+        },
+        {
+          "doc": "d26db",
+          "dense": 0.4716287851333618,
+          "bm25": 5.450371,
+          "rrf": 0.03053613,
+          "laya": 0.0805
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.41849231719970703,
+          "bm25": 3.525905,
+          "rrf": 0.02898551,
+          "laya": 0.0779
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.39440304040908813,
+          "bm25": 5.9362,
+          "rrf": 0.02889813,
+          "laya": 0.1851
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d3f91",
+            "d62cd",
+            "d13af",
+            "d09eb",
+            "d26db",
+            "dde40",
+            "d870d",
+            "d350c"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2398
+        },
+        "rrf": {
+          "order": [
+            "d3f91",
+            "d62cd",
+            "d09eb",
+            "dde40",
+            "d13af",
+            "d26db",
+            "d870d",
+            "d350c"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2437
+        },
+        "verifier": {
+          "order": [
+            "d350c",
+            "d62cd",
+            "d3f91",
+            "dde40",
+            "d13af",
+            "d09eb",
+            "d26db",
+            "d870d"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 3,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2370
+        }
+      }
+    },
+    "q11": {
+      "query": "When the winding forms are nested for the Spindle loan, what keeps their rims from rubbing?",
+      "question_class": "single",
+      "gold_docs": [
+        "d520e"
+      ],
+      "pool": [
+        {
+          "doc": "d520e",
+          "dense": 0.6600813865661621,
+          "bm25": 24.369513,
+          "rrf": 0.03278689,
+          "laya": 0.7464
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.5029545426368713,
+          "bm25": 5.12693,
+          "rrf": 0.03200205,
+          "laya": 0.8111
+        },
+        {
+          "doc": "d3f91",
+          "dense": 0.45180702209472656,
+          "bm25": 4.069481,
+          "rrf": 0.03076923,
+          "laya": 0.833
+        },
+        {
+          "doc": "d8cb6",
+          "dense": 0.4564654231071472,
+          "bm25": 2.181589,
+          "rrf": 0.02991071,
+          "laya": 0.498
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.4516390562057495,
+          "bm25": 2.276267,
+          "rrf": 0.0298574,
+          "laya": 0.8078
+        },
+        {
+          "doc": "d26db",
+          "dense": 0.4461537003517151,
+          "bm25": 2.486884,
+          "rrf": 0.02963126,
+          "laya": 0.7937
+        },
+        {
+          "doc": "de41b",
+          "dense": 0.4666703939437866,
+          "bm25": 1.603617,
+          "rrf": 0.02957165,
+          "laya": 0.8513
+        },
+        {
+          "doc": "df3b7",
+          "dense": 0.4491958022117615,
+          "bm25": 2.188549,
+          "rrf": 0.02941813,
+          "laya": 0.8246
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d520e",
+            "dc164",
+            "de41b",
+            "d8cb6",
+            "d3f91",
+            "d57bd",
+            "df3b7",
+            "d26db"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2332
+        },
+        "rrf": {
+          "order": [
+            "d520e",
+            "dc164",
+            "d3f91",
+            "d8cb6",
+            "d57bd",
+            "d26db",
+            "de41b",
+            "df3b7"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2383
+        },
+        "verifier": {
+          "order": [
+            "de41b",
+            "d3f91",
+            "df3b7",
+            "dc164",
+            "d57bd",
+            "d26db",
+            "d520e",
+            "d8cb6"
+          ],
+          "gold_in_top3": false,
+          "gold_in_top5": false,
+          "gold_doc_rank": 7,
+          "gold_passages_covered_top3": 0,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2339
+        }
+      }
+    },
+    "q12": {
+      "query": "When the Cove swatches are sent out, what goes directly beneath the lid, and how should the raised ribs run once the swatches are hung?",
+      "question_class": "cross",
+      "gold_docs": [
+        "d48d5",
+        "d4be7"
+      ],
+      "pool": [
+        {
+          "doc": "d4be7",
+          "dense": 0.649712324142456,
+          "bm25": 15.839022,
+          "rrf": 0.03278689,
+          "laya": 0.7222
+        },
+        {
+          "doc": "d48d5",
+          "dense": 0.6082179546356201,
+          "bm25": 13.257902,
+          "rrf": 0.03225806,
+          "laya": 0.8647
+        },
+        {
+          "doc": "df109",
+          "dense": 0.5826929211616516,
+          "bm25": 12.882801,
+          "rrf": 0.03174603,
+          "laya": 0.8457
+        },
+        {
+          "doc": "d98f1",
+          "dense": 0.5444509983062744,
+          "bm25": 7.138569,
+          "rrf": 0.03100962,
+          "laya": 0.5325
+        },
+        {
+          "doc": "d13af",
+          "dense": 0.4620320796966553,
+          "bm25": 7.493848,
+          "rrf": 0.02932363,
+          "laya": 0.8269
+        },
+        {
+          "doc": "de41b",
+          "dense": 0.5245487689971924,
+          "bm25": 3.347411,
+          "rrf": 0.0292735,
+          "laya": 0.7464
+        },
+        {
+          "doc": "d8cb6",
+          "dense": 0.47388362884521484,
+          "bm25": 3.83689,
+          "rrf": 0.0289916,
+          "laya": 0.7994
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.5012842416763306,
+          "bm25": 2.96208,
+          "rrf": 0.02830941,
+          "laya": 0.8341
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d4be7",
+            "d48d5",
+            "df109",
+            "d98f1",
+            "de41b",
+            "d350c",
+            "d8cb6",
+            "d13af"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2401
+        },
+        "rrf": {
+          "order": [
+            "d4be7",
+            "d48d5",
+            "df109",
+            "d98f1",
+            "d13af",
+            "de41b",
+            "d8cb6",
+            "d350c"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2401
+        },
+        "verifier": {
+          "order": [
+            "d48d5",
+            "df109",
+            "d350c",
+            "d13af",
+            "d8cb6",
+            "de41b",
+            "d4be7",
+            "d98f1"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2344
+        }
+      }
+    },
+    "q13": {
+      "query": "How many Cove swatches can I load into each box going out after the June fitting?",
+      "question_class": "near_duplicate",
+      "gold_docs": [
+        "d48d5"
+      ],
+      "pool": [
+        {
+          "doc": "d48d5",
+          "dense": 0.731066107749939,
+          "bm25": 20.969953,
+          "rrf": 0.03278689,
+          "laya": 0.7729
+        },
+        {
+          "doc": "df109",
+          "dense": 0.6964313983917236,
+          "bm25": 15.519642,
+          "rrf": 0.03225806,
+          "laya": 0.7214
+        },
+        {
+          "doc": "d4be7",
+          "dense": 0.5669743418693542,
+          "bm25": 7.590611,
+          "rrf": 0.03174603,
+          "laya": 0.1834
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.4247555732727051,
+          "bm25": 6.62483,
+          "rrf": 0.03076923,
+          "laya": 0.279
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.41926705837249756,
+          "bm25": 7.110545,
+          "rrf": 0.03055037,
+          "laya": 0.5285
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.43641746044158936,
+          "bm25": 2.845641,
+          "rrf": 0.02951389,
+          "laya": 0.7603
+        },
+        {
+          "doc": "d98f1",
+          "dense": 0.4163883328437805,
+          "bm25": 3.50618,
+          "rrf": 0.02941813,
+          "laya": 0.094
+        },
+        {
+          "doc": "d520e",
+          "dense": 0.4023301601409912,
+          "bm25": 3.840699,
+          "rrf": 0.02923602,
+          "laya": 0.2578
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d48d5",
+            "df109",
+            "d4be7",
+            "d57bd",
+            "d870d",
+            "d350c",
+            "d98f1",
+            "d520e"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2401
+        },
+        "rrf": {
+          "order": [
+            "d48d5",
+            "df109",
+            "d4be7",
+            "d870d",
+            "d350c",
+            "d57bd",
+            "d98f1",
+            "d520e"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2401
+        },
+        "verifier": {
+          "order": [
+            "d48d5",
+            "d57bd",
+            "df109",
+            "d350c",
+            "d870d",
+            "d520e",
+            "d4be7",
+            "d98f1"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2352
+        }
+      }
+    },
+    "q16": {
+      "query": "What should I use to mark the undersides of the Reed tiles from the signed display batch?",
+      "question_class": "single",
+      "gold_docs": [
+        "db70c"
+      ],
+      "pool": [
+        {
+          "doc": "db70c",
+          "dense": 0.7177234888076782,
+          "bm25": 10.952955,
+          "rrf": 0.03278689,
+          "laya": 0.7808
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.6589385867118835,
+          "bm25": 10.414228,
+          "rrf": 0.03225806,
+          "laya": 0.8123
+        },
+        {
+          "doc": "d206f",
+          "dense": 0.547187089920044,
+          "bm25": 5.664164,
+          "rrf": 0.03125,
+          "laya": 0.3337
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.48757559061050415,
+          "bm25": 7.546495,
+          "rrf": 0.03015873,
+          "laya": 0.432
+        },
+        {
+          "doc": "d8cb6",
+          "dense": 0.5715616941452026,
+          "bm25": 3.16853,
+          "rrf": 0.03015873,
+          "laya": 0.4272
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.5063643455505371,
+          "bm25": 4.583305,
+          "rrf": 0.03007689,
+          "laya": 0.6451
+        },
+        {
+          "doc": "df3b7",
+          "dense": 0.4649563431739807,
+          "bm25": 4.186152,
+          "rrf": 0.02881426,
+          "laya": 0.1944
+        },
+        {
+          "doc": "de41b",
+          "dense": 0.5112885236740112,
+          "bm25": 2.619367,
+          "rrf": 0.02866503,
+          "laya": 0.3692
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "db70c",
+            "d74ea",
+            "d8cb6",
+            "d206f",
+            "de41b",
+            "dde40",
+            "d57bd",
+            "df3b7"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2425
+        },
+        "rrf": {
+          "order": [
+            "db70c",
+            "d74ea",
+            "d206f",
+            "d57bd",
+            "d8cb6",
+            "dde40",
+            "df3b7",
+            "de41b"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2433
+        },
+        "verifier": {
+          "order": [
+            "d74ea",
+            "db70c",
+            "dde40",
+            "d57bd",
+            "d8cb6",
+            "de41b",
+            "d206f",
+            "df3b7"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2378
+        }
+      }
+    },
+    "q17": {
+      "query": "For the Fold fan display, how far back does the platform sit, and which face of the production sheets should I score from?",
+      "question_class": "cross",
+      "gold_docs": [
+        "d57bd",
+        "d752a"
+      ],
+      "pool": [
+        {
+          "doc": "d752a",
+          "dense": 0.6945501565933228,
+          "bm25": 15.521122,
+          "rrf": 0.03252247,
+          "laya": 0.1187
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.724956214427948,
+          "bm25": 12.640521,
+          "rrf": 0.03226646,
+          "laya": 0.1211
+        },
+        {
+          "doc": "df3b7",
+          "dense": 0.67628413438797,
+          "bm25": 13.955545,
+          "rrf": 0.03200205,
+          "laya": 0.139
+        },
+        {
+          "doc": "d26db",
+          "dense": 0.5395879745483398,
+          "bm25": 11.602879,
+          "rrf": 0.03125,
+          "laya": 0.1156
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.5246433019638062,
+          "bm25": 5.118138,
+          "rrf": 0.03030999,
+          "laya": 0.0613
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.5213645100593567,
+          "bm25": 6.126435,
+          "rrf": 0.03007689,
+          "laya": 0.0995
+        },
+        {
+          "doc": "d3f91",
+          "dense": 0.5208726525306702,
+          "bm25": 4.803258,
+          "rrf": 0.02941176,
+          "laya": 0.0753
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.5218539237976074,
+          "bm25": 4.424314,
+          "rrf": 0.02923602,
+          "laya": 0.0814
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d57bd",
+            "d752a",
+            "df3b7",
+            "d26db",
+            "dc164",
+            "d870d",
+            "dde40",
+            "d3f91"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2358
+        },
+        "rrf": {
+          "order": [
+            "d752a",
+            "d57bd",
+            "df3b7",
+            "d26db",
+            "dc164",
+            "dde40",
+            "d3f91",
+            "d870d"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2358
+        },
+        "verifier": {
+          "order": [
+            "df3b7",
+            "d57bd",
+            "d752a",
+            "d26db",
+            "dde40",
+            "d870d",
+            "d3f91",
+            "dc164"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2358
+        }
+      }
+    },
+    "q18": {
+      "query": "I'm replacing a Reed tile from the signed display tray, not from the trial. Which glaze color belongs on it?",
+      "question_class": "near_duplicate",
+      "gold_docs": [
+        "db70c"
+      ],
+      "pool": [
+        {
+          "doc": "d74ea",
+          "dense": 0.6435021758079529,
+          "bm25": 17.756445,
+          "rrf": 0.03252247,
+          "laya": 0.4209
+        },
+        {
+          "doc": "db70c",
+          "dense": 0.6536785364151001,
+          "bm25": 15.738076,
+          "rrf": 0.03252247,
+          "laya": 0.7214
+        },
+        {
+          "doc": "d206f",
+          "dense": 0.5497879981994629,
+          "bm25": 8.315498,
+          "rrf": 0.03149802,
+          "laya": 0.4534
+        },
+        {
+          "doc": "de41b",
+          "dense": 0.5109449625015259,
+          "bm25": 12.020068,
+          "rrf": 0.03149802,
+          "laya": 0.5359
+        },
+        {
+          "doc": "df109",
+          "dense": 0.4891785979270935,
+          "bm25": 5.968651,
+          "rrf": 0.03053613,
+          "laya": 0.818
+        },
+        {
+          "doc": "d26db",
+          "dense": 0.45198577642440796,
+          "bm25": 6.805625,
+          "rrf": 0.02967033,
+          "laya": 0.8191
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.48652762174606323,
+          "bm25": 2.784704,
+          "rrf": 0.02885015,
+          "laya": 0.8771
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.43876445293426514,
+          "bm25": 4.397883,
+          "rrf": 0.02881426,
+          "laya": 0.8697
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "db70c",
+            "d74ea",
+            "d206f",
+            "de41b",
+            "df109",
+            "d870d",
+            "d26db",
+            "d57bd"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2433
+        },
+        "rrf": {
+          "order": [
+            "d74ea",
+            "db70c",
+            "d206f",
+            "de41b",
+            "df109",
+            "d26db",
+            "d870d",
+            "d57bd"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2433
+        },
+        "verifier": {
+          "order": [
+            "d870d",
+            "d57bd",
+            "d26db",
+            "df109",
+            "db70c",
+            "de41b",
+            "d206f",
+            "d74ea"
+          ],
+          "gold_in_top3": false,
+          "gold_in_top5": true,
+          "gold_doc_rank": 5,
+          "gold_passages_covered_top3": 0,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2379
+        }
+      }
+    },
+    "q21": {
+      "query": "When I cut the blank sheets for the Mica folded samples, how should the grain run relative to the main fold?",
+      "question_class": "single",
+      "gold_docs": [
+        "d26db"
+      ],
+      "pool": [
+        {
+          "doc": "d26db",
+          "dense": 0.7171853184700012,
+          "bm25": 23.278408,
+          "rrf": 0.03278689,
+          "laya": 0.6945
+        },
+        {
+          "doc": "d13af",
+          "dense": 0.5632118582725525,
+          "bm25": 10.020693,
+          "rrf": 0.03200205,
+          "laya": 0.7702
+        },
+        {
+          "doc": "df3b7",
+          "dense": 0.5838825702667236,
+          "bm25": 6.773336,
+          "rrf": 0.03105441,
+          "laya": 0.5005
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.5597653985023499,
+          "bm25": 7.048638,
+          "rrf": 0.03100962,
+          "laya": 0.6377
+        },
+        {
+          "doc": "d62cd",
+          "dense": 0.5522586703300476,
+          "bm25": 7.220132,
+          "rrf": 0.03100962,
+          "laya": 0.8183
+        },
+        {
+          "doc": "d09eb",
+          "dense": 0.501495897769928,
+          "bm25": 7.754618,
+          "rrf": 0.02995752,
+          "laya": 0.4402
+        },
+        {
+          "doc": "d3f91",
+          "dense": 0.518760085105896,
+          "bm25": 6.160491,
+          "rrf": 0.02963126,
+          "laya": 0.8235
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.5220775008201599,
+          "bm25": 1.979546,
+          "rrf": 0.02848485,
+          "laya": 0.7606
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d26db",
+            "df3b7",
+            "d13af",
+            "d57bd",
+            "d62cd",
+            "dc164",
+            "d3f91",
+            "d09eb"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2402
+        },
+        "rrf": {
+          "order": [
+            "d26db",
+            "d13af",
+            "df3b7",
+            "d57bd",
+            "d62cd",
+            "d09eb",
+            "d3f91",
+            "dc164"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2402
+        },
+        "verifier": {
+          "order": [
+            "d3f91",
+            "d62cd",
+            "d13af",
+            "dc164",
+            "d26db",
+            "d57bd",
+            "df3b7",
+            "d09eb"
+          ],
+          "gold_in_top3": false,
+          "gold_in_top5": true,
+          "gold_doc_rank": 5,
+          "gold_passages_covered_top3": 0,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2398
+        }
+      }
+    },
+    "q22": {
+      "query": "I'm matching the Loop labels to the rings. What line goes below the caption, and is the inner edge of the ring glazed?",
+      "question_class": "cross",
+      "gold_docs": [
+        "d8cb6",
+        "dde40"
+      ],
+      "pool": [
+        {
+          "doc": "d8cb6",
+          "dense": 0.6704100370407104,
+          "bm25": 17.637915,
+          "rrf": 0.03278689,
+          "laya": 0.4759
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.6641353964805603,
+          "bm25": 14.398544,
+          "rrf": 0.03225806,
+          "laya": 0.5591
+        },
+        {
+          "doc": "d09eb",
+          "dense": 0.525538980960846,
+          "bm25": 6.233365,
+          "rrf": 0.03149802,
+          "laya": 0.689
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.5203204154968262,
+          "bm25": 5.837656,
+          "rrf": 0.03100962,
+          "laya": 0.8395
+        },
+        {
+          "doc": "d520e",
+          "dense": 0.5088684558868408,
+          "bm25": 5.63218,
+          "rrf": 0.0300905,
+          "laya": 0.4529
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.5258957743644714,
+          "bm25": 1.722021,
+          "rrf": 0.0297619,
+          "laya": 0.8189
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.5158997178077698,
+          "bm25": 5.208464,
+          "rrf": 0.02963126,
+          "laya": 0.6886
+        },
+        {
+          "doc": "d3f91",
+          "dense": 0.48975205421447754,
+          "bm25": 5.230388,
+          "rrf": 0.02943723,
+          "laya": 0.8286
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d8cb6",
+            "dde40",
+            "d74ea",
+            "d09eb",
+            "d350c",
+            "d870d",
+            "d520e",
+            "d3f91"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2328
+        },
+        "rrf": {
+          "order": [
+            "d8cb6",
+            "dde40",
+            "d09eb",
+            "d350c",
+            "d520e",
+            "d74ea",
+            "d870d",
+            "d3f91"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2363
+        },
+        "verifier": {
+          "order": [
+            "d350c",
+            "d3f91",
+            "d74ea",
+            "d09eb",
+            "d870d",
+            "dde40",
+            "d8cb6",
+            "d520e"
+          ],
+          "gold_in_top3": false,
+          "gold_in_top5": false,
+          "gold_doc_rank": 6,
+          "gold_passages_covered_top3": 0,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2382
+        }
+      }
+    },
+    "q23": {
+      "query": "What paper weight should I buy for the display batch of Fold fans rather than the bench mockup?",
+      "question_class": "near_duplicate",
+      "gold_docs": [
+        "d57bd"
+      ],
+      "pool": [
+        {
+          "doc": "df3b7",
+          "dense": 0.6852211356163025,
+          "bm25": 17.348525,
+          "rrf": 0.03278689,
+          "laya": 0.6645
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.6759114265441895,
+          "bm25": 16.366634,
+          "rrf": 0.03225806,
+          "laya": 0.0821
+        },
+        {
+          "doc": "d26db",
+          "dense": 0.5203108191490173,
+          "bm25": 5.627645,
+          "rrf": 0.03125,
+          "laya": 0.8513
+        },
+        {
+          "doc": "d752a",
+          "dense": 0.5418534874916077,
+          "bm25": 4.323939,
+          "rrf": 0.03015873,
+          "laya": 0.1168
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.5138437747955322,
+          "bm25": 4.350991,
+          "rrf": 0.02987737,
+          "laya": 0.472
+        },
+        {
+          "doc": "df109",
+          "dense": 0.48691439628601074,
+          "bm25": 4.953389,
+          "rrf": 0.0298574,
+          "laya": 0.377
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.49614250659942627,
+          "bm25": 4.458498,
+          "rrf": 0.02985075,
+          "laya": 0.1745
+        },
+        {
+          "doc": "da819",
+          "dense": 0.4742809534072876,
+          "bm25": 5.528841,
+          "rrf": 0.0292735,
+          "laya": 0.114
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "df3b7",
+            "d57bd",
+            "d752a",
+            "d26db",
+            "dde40",
+            "dc164",
+            "df109",
+            "da819"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2358
+        },
+        "rrf": {
+          "order": [
+            "df3b7",
+            "d57bd",
+            "d26db",
+            "d752a",
+            "dde40",
+            "df109",
+            "dc164",
+            "da819"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2382
+        },
+        "verifier": {
+          "order": [
+            "d26db",
+            "df3b7",
+            "dde40",
+            "df109",
+            "dc164",
+            "d752a",
+            "da819",
+            "d57bd"
+          ],
+          "gold_in_top3": false,
+          "gold_in_top5": false,
+          "gold_doc_rank": 8,
+          "gold_passages_covered_top3": 0,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2336
+        }
+      }
+    },
+    "q26": {
+      "query": "What material should I use for the Twill strip's hanging loop after the second fitting?",
+      "question_class": "single",
+      "gold_docs": [
+        "d350c"
+      ],
+      "pool": [
+        {
+          "doc": "d870d",
+          "dense": 0.6885489225387573,
+          "bm25": 20.054206,
+          "rrf": 0.03278689,
+          "laya": 0.5275
+        },
+        {
+          "doc": "d350c",
+          "dense": 0.6808730363845825,
+          "bm25": 18.061858,
+          "rrf": 0.03225806,
+          "laya": 0.766
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.527153730392456,
+          "bm25": 3.897292,
+          "rrf": 0.03079839,
+          "laya": 0.2536
+        },
+        {
+          "doc": "dde40",
+          "dense": 0.49755167961120605,
+          "bm25": 4.366396,
+          "rrf": 0.03076923,
+          "laya": 0.3475
+        },
+        {
+          "doc": "d98f1",
+          "dense": 0.5109912753105164,
+          "bm25": 2.94211,
+          "rrf": 0.03011775,
+          "laya": 0.1454
+        },
+        {
+          "doc": "d09eb",
+          "dense": 0.46439599990844727,
+          "bm25": 5.169638,
+          "rrf": 0.02995752,
+          "laya": 0.6465
+        },
+        {
+          "doc": "df109",
+          "dense": 0.45775771141052246,
+          "bm25": 4.545626,
+          "rrf": 0.02932363,
+          "laya": 0.1201
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.49329060316085815,
+          "bm25": 1.942582,
+          "rrf": 0.02848485,
+          "laya": 0.281
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d870d",
+            "d350c",
+            "dc164",
+            "d98f1",
+            "dde40",
+            "d74ea",
+            "d09eb",
+            "df109"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2336
+        },
+        "rrf": {
+          "order": [
+            "d870d",
+            "d350c",
+            "dc164",
+            "dde40",
+            "d98f1",
+            "d09eb",
+            "df109",
+            "d74ea"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2336
+        },
+        "verifier": {
+          "order": [
+            "d350c",
+            "d09eb",
+            "d870d",
+            "dde40",
+            "d74ea",
+            "dc164",
+            "d98f1",
+            "df109"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2404
+        }
+      }
+    },
+    "q27": {
+      "query": "Which end of the Kite rail is open in the revised setup, and what adhesive holds the model's tail tab?",
+      "question_class": "cross",
+      "gold_docs": [
+        "da819",
+        "dc164"
+      ],
+      "pool": [
+        {
+          "doc": "da819",
+          "dense": 0.6204721927642822,
+          "bm25": 12.726731,
+          "rrf": 0.03252247,
+          "laya": 0.757
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.5407266616821289,
+          "bm25": 19.553539,
+          "rrf": 0.03226646,
+          "laya": 0.5829
+        },
+        {
+          "doc": "df62e",
+          "dense": 0.611540675163269,
+          "bm25": 10.906797,
+          "rrf": 0.03200205,
+          "laya": 0.6719
+        },
+        {
+          "doc": "d57bd",
+          "dense": 0.46181488037109375,
+          "bm25": 4.235801,
+          "rrf": 0.03030999,
+          "laya": 0.7845
+        },
+        {
+          "doc": "df3b7",
+          "dense": 0.45915496349334717,
+          "bm25": 4.44799,
+          "rrf": 0.03007689,
+          "laya": 0.8596
+        },
+        {
+          "doc": "de41b",
+          "dense": 0.4209195375442505,
+          "bm25": 7.328595,
+          "rrf": 0.02895833,
+          "laya": 0.8901
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.467617928981781,
+          "bm25": 1.253872,
+          "rrf": 0.02861201,
+          "laya": 0.6417
+        },
+        {
+          "doc": "d752a",
+          "dense": 0.41924500465393066,
+          "bm25": 5.289377,
+          "rrf": 0.02854251,
+          "laya": 0.7891
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "da819",
+            "df62e",
+            "dc164",
+            "d870d",
+            "d57bd",
+            "df3b7",
+            "de41b",
+            "d752a"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2418
+        },
+        "rrf": {
+          "order": [
+            "da819",
+            "dc164",
+            "df62e",
+            "d57bd",
+            "df3b7",
+            "de41b",
+            "d870d",
+            "d752a"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 2,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2418
+        },
+        "verifier": {
+          "order": [
+            "de41b",
+            "df3b7",
+            "d752a",
+            "d57bd",
+            "da819",
+            "df62e",
+            "d870d",
+            "dc164"
+          ],
+          "gold_in_top3": false,
+          "gold_in_top5": true,
+          "gold_doc_rank": 5,
+          "gold_passages_covered_top3": 0,
+          "all_gold_covered_top3": false,
+          "pack_chars_top3": 2324
+        }
+      }
+    },
+    "q28": {
+      "query": "How much cloth should I turn in at each side of the Twill strip under the work card signed after the second fitting?",
+      "question_class": "near_duplicate",
+      "gold_docs": [
+        "d350c"
+      ],
+      "pool": [
+        {
+          "doc": "d350c",
+          "dense": 0.740786075592041,
+          "bm25": 27.82884,
+          "rrf": 0.03278689,
+          "laya": 0.7512
+        },
+        {
+          "doc": "d870d",
+          "dense": 0.6693433523178101,
+          "bm25": 26.787102,
+          "rrf": 0.03225806,
+          "laya": 0.792
+        },
+        {
+          "doc": "df109",
+          "dense": 0.5556737184524536,
+          "bm25": 6.718452,
+          "rrf": 0.03055037,
+          "laya": 0.1794
+        },
+        {
+          "doc": "db70c",
+          "dense": 0.509361207485199,
+          "bm25": 10.678881,
+          "rrf": 0.03036577,
+          "laya": 0.1745
+        },
+        {
+          "doc": "d74ea",
+          "dense": 0.511244535446167,
+          "bm25": 9.398099,
+          "rrf": 0.03033088,
+          "laya": 0.6207
+        },
+        {
+          "doc": "d48d5",
+          "dense": 0.5623732805252075,
+          "bm25": 5.498939,
+          "rrf": 0.02995752,
+          "laya": 0.4037
+        },
+        {
+          "doc": "dc164",
+          "dense": 0.5051870346069336,
+          "bm25": 6.718917,
+          "rrf": 0.02943723,
+          "laya": 0.1263
+        },
+        {
+          "doc": "d13af",
+          "dense": 0.5140743255615234,
+          "bm25": 5.535259,
+          "rrf": 0.02921109,
+          "laya": 0.7339
+        }
+      ],
+      "orders": {
+        "dense": {
+          "order": [
+            "d350c",
+            "d870d",
+            "d48d5",
+            "df109",
+            "d13af",
+            "d74ea",
+            "db70c",
+            "dc164"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2365
+        },
+        "rrf": {
+          "order": [
+            "d350c",
+            "d870d",
+            "df109",
+            "db70c",
+            "d74ea",
+            "d48d5",
+            "dc164",
+            "d13af"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 1,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2328
+        },
+        "verifier": {
+          "order": [
+            "d870d",
+            "d350c",
+            "d13af",
+            "d74ea",
+            "d48d5",
+            "df109",
+            "db70c",
+            "dc164"
+          ],
+          "gold_in_top3": true,
+          "gold_in_top5": true,
+          "gold_doc_rank": 2,
+          "gold_passages_covered_top3": 1,
+          "all_gold_covered_top3": true,
+          "pack_chars_top3": 2365
+        }
+      }
+    }
+  },
+  "summary": {
+    "questions": 18,
+    "orders": {
+      "dense": {
+        "gold_in_top3": 18,
+        "gold_in_top5": 18,
+        "all_gold_covered_top3": 18,
+        "gold_passages_covered_top3": 24,
+        "mean_gold_doc_rank": 1.11,
+        "mean_pack_chars_top3": 2388.3
+      },
+      "rrf": {
+        "gold_in_top3": 18,
+        "gold_in_top5": 18,
+        "all_gold_covered_top3": 18,
+        "gold_passages_covered_top3": 24,
+        "mean_gold_doc_rank": 1.17,
+        "mean_pack_chars_top3": 2393.7
+      },
+      "verifier": {
+        "gold_in_top3": 12,
+        "gold_in_top5": 15,
+        "all_gold_covered_top3": 10,
+        "gold_passages_covered_top3": 14,
+        "mean_gold_doc_rank": 3.17,
+        "mean_pack_chars_top3": 2371.7
+      }
+    },
+    "paired": {
+      "rrf_vs_verifier": {
+        "gold_in_top3": {
+          "paired": 18,
+          "left_only": 6,
+          "right_only": 0,
+          "both": 12,
+          "neither": 0,
+          "p_exact_two_sided": 0.03125
+        },
+        "gold_in_top5": {
+          "paired": 18,
+          "left_only": 3,
+          "right_only": 0,
+          "both": 15,
+          "neither": 0,
+          "p_exact_two_sided": 0.25
+        },
+        "all_gold_covered_top3": {
+          "paired": 18,
+          "left_only": 8,
+          "right_only": 0,
+          "both": 10,
+          "neither": 0,
+          "p_exact_two_sided": 0.0078125
+        }
+      },
+      "dense_vs_verifier": {
+        "gold_in_top3": {
+          "paired": 18,
+          "left_only": 6,
+          "right_only": 0,
+          "both": 12,
+          "neither": 0,
+          "p_exact_two_sided": 0.03125
+        },
+        "gold_in_top5": {
+          "paired": 18,
+          "left_only": 3,
+          "right_only": 0,
+          "both": 15,
+          "neither": 0,
+          "p_exact_two_sided": 0.25
+        },
+        "all_gold_covered_top3": {
+          "paired": 18,
+          "left_only": 8,
+          "right_only": 0,
+          "both": 10,
+          "neither": 0,
+          "p_exact_two_sided": 0.0078125
+        }
+      },
+      "dense_vs_rrf": {
+        "gold_in_top3": {
+          "paired": 18,
+          "left_only": 0,
+          "right_only": 0,
+          "both": 18,
+          "neither": 0,
+          "p_exact_two_sided": null
+        },
+        "gold_in_top5": {
+          "paired": 18,
+          "left_only": 0,
+          "right_only": 0,
+          "both": 18,
+          "neither": 0,
+          "p_exact_two_sided": null
+        },
+        "all_gold_covered_top3": {
+          "paired": 18,
+          "left_only": 0,
+          "right_only": 0,
+          "both": 18,
+          "neither": 0,
+          "p_exact_two_sided": null
+        }
+      }
+    },
+    "laya": {
+      "pool_documents": 144,
+      "scored": 144,
+      "unscored": 0,
+      "score_min": 0.0613,
+      "score_median": 0.51965,
+      "score_max": 0.8901,
+      "at_or_above_0_5": 75,
+      "mean_gold_documents": 0.5905,
+      "mean_other_documents": 0.4744
+    }
+  }
+}

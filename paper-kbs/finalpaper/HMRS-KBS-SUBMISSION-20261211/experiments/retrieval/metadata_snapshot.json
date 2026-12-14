@@ -1,0 +1,194 @@
+{
+  "catalog": {
+    "p17": {
+      "id": "p17",
+      "name": "Show Setup",
+      "description": "Operational records for staging the craft showcase, from room arrangement through printed signs and transport.",
+      "parent": null
+    },
+    "p42": {
+      "id": "p42",
+      "name": "Sample Studio",
+      "description": "Workshop records for preparing ceramic, paper, and textile samples shown at the craft showcase.",
+      "parent": null
+    },
+    "c63": {
+      "id": "c63",
+      "name": "Floor Layout",
+      "description": "Room plans, fixture positions, access clearances, and physical details for setting out exhibits.",
+      "parent": "p17"
+    },
+    "c20": {
+      "id": "c20",
+      "name": "Print Desk",
+      "description": "Proof and production notes for signs, captions, printed identifiers, and visitor directions.",
+      "parent": "p17"
+    },
+    "c85": {
+      "id": "c85",
+      "name": "Pack Bench",
+      "description": "Packing recipes, container assignments, protective materials, and handling at dispatch.",
+      "parent": "p17"
+    },
+    "c37": {
+      "id": "c37",
+      "name": "Glaze Notes",
+      "description": "Ceramic sample records covering surface finish, tile marking, glaze trials, and inspection.",
+      "parent": "p42"
+    },
+    "c54": {
+      "id": "c54",
+      "name": "Paper Notes",
+      "description": "Paper sample records covering stock, folding, grain direction, and assembly of demonstration pieces.",
+      "parent": "p42"
+    },
+    "c91": {
+      "id": "c91",
+      "name": "Cloth Notes",
+      "description": "Textile sample records covering seams, edges, weave orientation, and display preparation.",
+      "parent": "p42"
+    }
+  },
+  "shelves": {
+    "c63": [
+      {
+        "id": "de41b",
+        "title": "Crossing Note.md",
+        "description": "Rill tile stand is placed at the short-aisle corner in a double-sided black finish, levelled with two low rubber wedges on the tiled floor."
+      },
+      {
+        "id": "df62e",
+        "title": "Kite Floor Guide.md",
+        "description": "Kite display layout record shows the rail opened toward the hall with 80 cm clearance from the alcove bench, verified during the first walk-through."
+      },
+      {
+        "id": "d752a",
+        "title": "Open Position.md",
+        "description": "Tabletop platform layout for open Fold fans with the curved edge facing the aisle, feet aligned before placing samples, set 22 cm back from the table edge."
+      },
+      {
+        "id": "da819",
+        "title": "Room Copy.md",
+        "description": "Checked layout for Kite paper models on a narrow rail beside the alcove, leaving 95 cm clearance with the rail's opening at the window end."
+      }
+    ],
+    "c20": [
+      {
+        "id": "d09eb",
+        "title": "Window Copy.md",
+        "description": "Bracken exhibit caption strip proof on pale gray stock with a condensed typeface; wide margins are trimmed before the finished strip is mounted at the window."
+      },
+      {
+        "id": "d62cd",
+        "title": "Mica Desk Master.md",
+        "description": "Press proof for Mica title cards shows a 12 mm gap below the title, an edition mark on the front, and an eye-centered alignment above the caption."
+      },
+      {
+        "id": "d3f91",
+        "title": "Mica Card Proof.md",
+        "description": "Press proof for the Mica title cards, accepted 22 May, shows a 9 mm gap below the centered title and an edition mark on the card's reverse."
+      },
+      {
+        "id": "dde40",
+        "title": "Left Column.md",
+        "description": "Loop shelf label proof for ceramic rings is trimmed to 68 mm with a thin dashed rule; an untrimmed proof is kept on file for reprinting."
+      }
+    ],
+    "c85": [
+      {
+        "id": "d520e",
+        "title": "Loose Ends.md",
+        "description": "Packing instructions for the Spindle loan crate nest winding forms largest-first with split felt rings, keeping spares in a document sleeve and tools in a separate pouch."
+      },
+      {
+        "id": "df109",
+        "title": "Cove Bench Standard.md",
+        "description": "Cove swatch box packing card records a trial layout of 24 swatches per box with plain-board separation and two narrow paper bands closing each lid."
+      },
+      {
+        "id": "d48d5",
+        "title": "Return Slip.md",
+        "description": "Packing card for Cove cloth swatches fits 18 per shallow square box, with tissue under the lid, a single wide paper band closure, and label kept visible."
+      },
+      {
+        "id": "d13af",
+        "title": "Second Pass.md",
+        "description": "Mica title card transport tray carries cards flat between plain boards separated by print run, with a semicircular finger notch on the top board for easy access."
+      }
+    ],
+    "c37": [
+      {
+        "id": "d8cb6",
+        "title": "Rim Check.md",
+        "description": "Inspection procedure for Loop ceramic rings with unglazed inner edges and stamped identification dots on the smallest sizes, checked upright on a soft pad."
+      },
+      {
+        "id": "db70c",
+        "title": "Tray Record.md",
+        "description": "Finish record for Reed tiles in mist-blue glaze on pale clay, inspected at a low angle along a shallow ridge and marked underneath with wax pencil."
+      },
+      {
+        "id": "d206f",
+        "title": "Side Light.md",
+        "description": "Rill square tiles pressed from a textured mold receive a side-lamp inspection for satin finish; a glossy reference tile is kept separate from showcase stock."
+      },
+      {
+        "id": "d74ea",
+        "title": "Reed Reference.md",
+        "description": "Trial finish record for Reed tiles on pale clay body with a shallow ridge, inspected under low-angle light after applying fir-green glaze and a graphite underside mark."
+      }
+    ],
+    "c54": [
+      {
+        "id": "d57bd",
+        "title": "Fold Sheet.md",
+        "description": "Assembly sheet for the Fold fan specifies 160 gsm stock, scoring from the unprinted face, and a linen tab closing the base of each display fan."
+      },
+      {
+        "id": "d26db",
+        "title": "Gate Check.md",
+        "description": "Mica folded sample blanks are cut with the grain parallel to the hinge; scored sheets are stored flat under plain board to prevent sprung corners."
+      },
+      {
+        "id": "df3b7",
+        "title": "Fold Bench Master.md",
+        "description": "Fold fan mockup assembly sheet records 135 gsm stock, scoring from the printed face, and a paper-tab base closure tested against a retained display jig."
+      },
+      {
+        "id": "dc164",
+        "title": "Quiet Corner.md",
+        "description": "Kite paper model assembly notes specify a tracing-paper-reinforced bridge, wheat-pasted tail tab, and loose folds checked in raking light before bringing sides together."
+      }
+    ],
+    "c91": [
+      {
+        "id": "d98f1",
+        "title": "Top Sample.md",
+        "description": "Edge finishing notes for Bracken swatches with rolled hems, thread matched to the lighter warp yarn, and one spare left unhemmed for demonstration."
+      },
+      {
+        "id": "d4be7",
+        "title": "Reverse View.md",
+        "description": "Presentation guide for Cove swatches showing one weave in two directions, hung rib-vertical at display and secured with a removable brass clip at the folded corner."
+      },
+      {
+        "id": "d350c",
+        "title": "Short Edge.md",
+        "description": "Signed Twill work card for the hanging strip specifies a 14 mm side-edge turn and an unbleached cotton tape loop, approved after the second fitting on 18 May."
+      },
+      {
+        "id": "d870d",
+        "title": "Twill Shop Copy.md",
+        "description": "Fitting card for the Twill hanging strip using a gray linen tape loop and quiet side edges, recording the first fitting with 10 mm turns."
+      }
+    ]
+  },
+  "shelf_calls": {
+    "c63": 1,
+    "c20": 1,
+    "c85": 1,
+    "c37": 1,
+    "c54": 1,
+    "c91": 1
+  }
+}

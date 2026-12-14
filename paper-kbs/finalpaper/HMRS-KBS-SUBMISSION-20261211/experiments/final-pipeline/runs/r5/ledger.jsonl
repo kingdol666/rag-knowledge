@@ -1,0 +1,2 @@
+{"utc": "2026-12-13T17:53:27+00:00", "stage": "init", "event": "done", "reps": 2, "passes": 3}
+{"utc": "2026-12-13T17:58:25+00:00", "stage": "preflight", "event": "fail", "phase": "after", "checks": {"all_ports_listening": {"web": true, "backend": true, "mcp": true, "neo4j": true, "laya": true}, "backend_healthy": true, "web_serving": true, "mcp_ready": true, "vector_ready": false, "model_is_qwen_flash": true, "warm_before_canary": true, "canary": true}}

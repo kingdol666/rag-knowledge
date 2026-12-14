@@ -1,0 +1,194 @@
+{
+  "catalog": {
+    "p17": {
+      "id": "p17",
+      "name": "Show Setup",
+      "description": "Operational records for staging the craft showcase, from room arrangement through printed signs and transport.",
+      "parent": null
+    },
+    "p42": {
+      "id": "p42",
+      "name": "Sample Studio",
+      "description": "Workshop records for preparing ceramic, paper, and textile samples shown at the craft showcase.",
+      "parent": null
+    },
+    "c63": {
+      "id": "c63",
+      "name": "Floor Layout",
+      "description": "Room plans, fixture positions, access clearances, and physical details for setting out exhibits.",
+      "parent": "p17"
+    },
+    "c20": {
+      "id": "c20",
+      "name": "Print Desk",
+      "description": "Proof and production notes for signs, captions, printed identifiers, and visitor directions.",
+      "parent": "p17"
+    },
+    "c85": {
+      "id": "c85",
+      "name": "Pack Bench",
+      "description": "Packing recipes, container assignments, protective materials, and handling at dispatch.",
+      "parent": "p17"
+    },
+    "c37": {
+      "id": "c37",
+      "name": "Glaze Notes",
+      "description": "Ceramic sample records covering surface finish, tile marking, glaze trials, and inspection.",
+      "parent": "p42"
+    },
+    "c54": {
+      "id": "c54",
+      "name": "Paper Notes",
+      "description": "Paper sample records covering stock, folding, grain direction, and assembly of demonstration pieces.",
+      "parent": "p42"
+    },
+    "c91": {
+      "id": "c91",
+      "name": "Cloth Notes",
+      "description": "Textile sample records covering seams, edges, weave orientation, and display preparation.",
+      "parent": "p42"
+    }
+  },
+  "shelves": {
+    "c63": [
+      {
+        "id": "d752a",
+        "title": "Open Position.md",
+        "description": "Tabletop platform for displaying open and closed fold fans, set 22 cm back with a clear loose-piece tray to the left and pre-marked foot positions."
+      },
+      {
+        "id": "da819",
+        "title": "Room Copy.md",
+        "description": "Checked layout for kite paper models on a narrow rail beside the alcove, leaving 95 cm clearance with the rail opening at the window end."
+      },
+      {
+        "id": "df62e",
+        "title": "Kite Floor Guide.md",
+        "description": "The Kite display layout record places the rail beside the alcove with 80 cm clearance, opening toward the hall behind the bench."
+      },
+      {
+        "id": "de41b",
+        "title": "Crossing Note.md",
+        "description": "The Rill tile stand faces the side aisle at the corner, levelled on two rubber wedges, with an orientation tab under the front."
+      }
+    ],
+    "c20": [
+      {
+        "id": "d3f91",
+        "title": "Mica Card Proof.md",
+        "description": "Approved press proof for Mica title cards with a 9 mm title-to-caption gap, edition mark on the reverse, and title centered by eye above the caption."
+      },
+      {
+        "id": "d09eb",
+        "title": "Window Copy.md",
+        "description": "Caption strip proof for the Bracken cloth exhibit, printed in condensed type on pale gray stock with a wide margin trimmed before mounting."
+      },
+      {
+        "id": "d62cd",
+        "title": "Mica Desk Master.md",
+        "description": "Press proof for Mica title cards shows a 12 mm gap below the centered title, an edition mark on the front, and a trim-time printing mark."
+      },
+      {
+        "id": "dde40",
+        "title": "Left Column.md",
+        "description": "The 68 mm Loop shelf label proof is trimmed narrow, ruled with a dashed line, and tested on the shelf before cutting the full batch."
+      }
+    ],
+    "c85": [
+      {
+        "id": "df109",
+        "title": "Cove Bench Standard.md",
+        "description": "The Cove swatch box packing card allows 24 cloth sleeves per trial box, closed with paper bands and separated by a plain board layer."
+      },
+      {
+        "id": "d520e",
+        "title": "Loose Ends.md",
+        "description": "Spindle loan crate packing nests winding forms with split felt rings and a paper inventory, keeping tool recesses clear during dispatch and return."
+      },
+      {
+        "id": "d13af",
+        "title": "Second Pass.md",
+        "description": "Transport tray holding Mica title cards flat between plain boards, with a semicircular finger notch and a replaceable liner for reuse between shows."
+      },
+      {
+        "id": "d48d5",
+        "title": "Return Slip.md",
+        "description": "Packing card for Cove cloth swatches specifies 18 per shallow square box with tissue between sleeve and lid, closed by a single wide paper band."
+      }
+    ],
+    "c37": [
+      {
+        "id": "db70c",
+        "title": "Tray Record.md",
+        "description": "Finish record for reed tiles in pale clay with shallow ridges and mist-blue glaze, inspected at low angle with wax-pencil marks and accepted-tray chips."
+      },
+      {
+        "id": "d206f",
+        "title": "Side Light.md",
+        "description": "Surface inspection of satin-finish Rill tiles pressed against a textured mold, checked under angled lamp light with a glossy reference tile kept nearby."
+      },
+      {
+        "id": "d8cb6",
+        "title": "Rim Check.md",
+        "description": "Finish inspection of loop ceramic rings on a soft pad, noting unglazed inside edges, stamped-dot size marks, and a separately wrapped reference ring."
+      },
+      {
+        "id": "d74ea",
+        "title": "Reed Reference.md",
+        "description": "Reed tile finish record inspects a shallow ridge under fir-green glaze on pale clay body, marking each underside with a graphite trial line."
+      }
+    ],
+    "c54": [
+      {
+        "id": "d26db",
+        "title": "Gate Check.md",
+        "description": "Folded sample blanks for the Mica display cut with grain parallel to the main hinge, scored once and stored flat under plain board."
+      },
+      {
+        "id": "d57bd",
+        "title": "Fold Sheet.md",
+        "description": "Assembly sheet for display Fold fans scores from the unprinted face of 160 gsm stock, closing each base with a linen tab after folding."
+      },
+      {
+        "id": "dc164",
+        "title": "Quiet Corner.md",
+        "description": "Kite paper model assembly requires wheat-pasted tail tabs, a tracing-paper bridge reinforcement, and loose folds that lay flat without scoring white."
+      },
+      {
+        "id": "df3b7",
+        "title": "Fold Bench Master.md",
+        "description": "The Fold fan mockup scored from the printed face on 135 gsm stock, with paper-tab bases and leaves checked by bench lamp rather than touch."
+      }
+    ],
+    "c91": [
+      {
+        "id": "d98f1",
+        "title": "Top Sample.md",
+        "description": "Bracken cloth swatches hung with rolled hems and thread matched to the lighter warp yarn; one spare swatch left unhemmed and laid flat."
+      },
+      {
+        "id": "d350c",
+        "title": "Short Edge.md",
+        "description": "Signed work card for the Twill hanging strip specifying a 14 mm side-edge turn, unbleached cotton hanging loop, and quiet edges showing the diagonal weave."
+      },
+      {
+        "id": "d4be7",
+        "title": "Reverse View.md",
+        "description": "Cove swatch display preparation hangs raised ribs vertically, using removable brass clips at folded corners to reveal both sides of the same weave."
+      },
+      {
+        "id": "d870d",
+        "title": "Twill Shop Copy.md",
+        "description": "Fitting card for a twill hanging strip with woven face outward, quiet side edges, and a gray linen tape loop, dated 12 May."
+      }
+    ]
+  },
+  "shelf_calls": {
+    "c63": 1,
+    "c20": 1,
+    "c85": 1,
+    "c37": 1,
+    "c54": 1,
+    "c91": 1
+  }
+}

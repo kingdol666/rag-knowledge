@@ -1,0 +1,2895 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "root": "b344412d-4d11-4935-b129-9b97cb4531a6",
+  "parents": {
+    "p17": "4d531bc1-fe83-44bd-a514-b8d33c7d0de4",
+    "p42": "cfb8df9b-9bc3-4d45-89db-938a53133d52"
+  },
+  "collections": {
+    "c63": "8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+    "c20": "f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+    "c85": "032c9588-3b4a-439b-9689-9f9c1febd8f4",
+    "c37": "6dffe76c-988e-4e11-833f-da9b0bbe870f",
+    "c54": "d0141a4d-6a81-408d-8764-da3408690350",
+    "c91": "cc04f377-c404-481d-8d0c-b0202bbba17a"
+  },
+  "documents": {
+    "d09eb": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Print Desk/Window Copy.md",
+      "collection": "c20",
+      "id": "0ca0d069-92f1-4046-bf60-8c51c6815047",
+      "description": "Bracken exhibit caption strip proof on pale gray stock with a condensed typeface; wide margins are trimmed before the finished strip is mounted at the window.",
+      "kb_id": "f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+      "tags": [
+        "caption",
+        "proof",
+        "stock"
+      ],
+      "body_sha256": "9f048129dfbb45c6a0a49b331d74af9a77d8b1e83e2138deaba5c08f37a8eb46",
+      "auto_index_task_id": "ca9a111ff649",
+      "vector_index": {
+        "collection": "kb_f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Print Desk/Window Copy.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:17:59.975891+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Print Desk/Window Copy.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d13af": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Second Pass.md",
+      "collection": "c85",
+      "id": "e114d9ca-299e-45b0-aa1c-2f6fff681d4a",
+      "description": "Mica title card transport tray carries cards flat between plain boards separated by print run, with a semicircular finger notch on the top board for easy access.",
+      "kb_id": "032c9588-3b4a-439b-9689-9f9c1febd8f4",
+      "tags": [
+        "transport",
+        "board",
+        "run"
+      ],
+      "body_sha256": "bfa56074df6421100926cc682192f95ac23cebf821f042f1a2c9bb922de468c6",
+      "auto_index_task_id": "1c60e0d9d7b6",
+      "vector_index": {
+        "collection": "kb_032c9588-3b4a-439b-9689-9f9c1febd8f4",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Second Pass.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:01.797800+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Pack Bench/Second Pass.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d206f": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Side Light.md",
+      "collection": "c37",
+      "id": "aa56361e-2cdf-4a1d-a726-e9fad921fd19",
+      "description": "Rill square tiles pressed from a textured mold receive a side-lamp inspection for satin finish; a glossy reference tile is kept separate from showcase stock.",
+      "kb_id": "6dffe76c-988e-4e11-833f-da9b0bbe870f",
+      "tags": [
+        "satin",
+        "inspection",
+        "mold"
+      ],
+      "body_sha256": "df23ad0d1fdf9942a16c282f95ecf7083529d15378543edee12dcb7527431bc0",
+      "auto_index_task_id": "dc5e994b21c2",
+      "vector_index": {
+        "collection": "kb_6dffe76c-988e-4e11-833f-da9b0bbe870f",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Side Light.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:02.589220+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Side Light.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d26db": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Gate Check.md",
+      "collection": "c54",
+      "id": "d41380f6-a289-4861-916e-2e320480e251",
+      "description": "Mica folded sample blanks are cut with the grain parallel to the hinge; scored sheets are stored flat under plain board to prevent sprung corners.",
+      "kb_id": "d0141a4d-6a81-408d-8764-da3408690350",
+      "tags": [
+        "folded",
+        "grain",
+        "blank"
+      ],
+      "body_sha256": "1ecc815cc2955dde1e56531b95b545f84d6f0a8967a69e7e583c9b06aaa0e2b4",
+      "auto_index_task_id": "419dd16f4f25",
+      "vector_index": {
+        "collection": "kb_d0141a4d-6a81-408d-8764-da3408690350",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Gate Check.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:02.889101+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Paper Notes/Gate Check.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d350c": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Short Edge.md",
+      "collection": "c91",
+      "id": "b180a87c-b922-4586-b0f3-319ebd0d4203",
+      "description": "Signed Twill work card for the hanging strip specifies a 14 mm side-edge turn and an unbleached cotton tape loop, approved after the second fitting on 18 May.",
+      "kb_id": "cc04f377-c404-481d-8d0c-b0202bbba17a",
+      "tags": [
+        "hanging",
+        "weave",
+        "cotton"
+      ],
+      "body_sha256": "8e0f100e9215e052adcfd62e5e484ea482dd6b1b45bb417b224f145bd8a66968",
+      "auto_index_task_id": "9073e8acb18d",
+      "vector_index": {
+        "collection": "kb_cc04f377-c404-481d-8d0c-b0202bbba17a",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Short Edge.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:03.176735+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Short Edge.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d3f91": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Print Desk/Mica Card Proof.md",
+      "collection": "c20",
+      "id": "9b53df24-abe8-48ff-bb65-9654ff3156d1",
+      "description": "Press proof for the Mica title cards, accepted 22 May, shows a 9 mm gap below the centered title and an edition mark on the card's reverse.",
+      "kb_id": "f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+      "tags": [
+        "proof",
+        "title",
+        "margins"
+      ],
+      "body_sha256": "6bc6d9d41fe842fb0512e547636fe97ea86892baf2e3ab83cc61b8f828410cd3",
+      "auto_index_task_id": "bc0911bada7f",
+      "vector_index": {
+        "collection": "kb_f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Print Desk/Mica Card Proof.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:03.382679+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Print Desk/Mica Card Proof.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d48d5": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Return Slip.md",
+      "collection": "c85",
+      "id": "9b6287cc-f9d4-4f70-8ba3-e0387e07ee29",
+      "description": "Packing card for Cove cloth swatches fits 18 per shallow square box, with tissue under the lid, a single wide paper band closure, and label kept visible.",
+      "kb_id": "032c9588-3b4a-439b-9689-9f9c1febd8f4",
+      "tags": [
+        "Cove",
+        "packing card",
+        "box"
+      ],
+      "body_sha256": "67d02b5ec979a2c93b1fe185634ff47755cb3305fd48a8a80df2eb2a36c3a5fc",
+      "auto_index_task_id": "72d572c78db2",
+      "vector_index": {
+        "collection": "kb_032c9588-3b4a-439b-9689-9f9c1febd8f4",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Return Slip.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:03.598107+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Pack Bench/Return Slip.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d4be7": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Reverse View.md",
+      "collection": "c91",
+      "id": "6df80295-a0c0-4c8f-91cc-96979124ddef",
+      "description": "Presentation guide for Cove swatches showing one weave in two directions, hung rib-vertical at display and secured with a removable brass clip at the folded corner.",
+      "kb_id": "cc04f377-c404-481d-8d0c-b0202bbba17a",
+      "tags": [
+        "Cove",
+        "swatches",
+        "display table"
+      ],
+      "body_sha256": "4fc559c98757c8a6bb54984bcefa8c2dcb1b808acc42b69b228f3d7c773ad917",
+      "auto_index_task_id": "db493d91c360",
+      "vector_index": {
+        "collection": "kb_cc04f377-c404-481d-8d0c-b0202bbba17a",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Reverse View.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:03.735157+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Reverse View.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d520e": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Loose Ends.md",
+      "collection": "c85",
+      "id": "6757b4ea-3a8e-41a3-867b-3b1ab6334ff0",
+      "description": "Packing instructions for the Spindle loan crate nest winding forms largest-first with split felt rings, keeping spares in a document sleeve and tools in a separate pouch.",
+      "kb_id": "032c9588-3b4a-439b-9689-9f9c1febd8f4",
+      "tags": [
+        "Spindle",
+        "winding forms",
+        "felt rings"
+      ],
+      "body_sha256": "423c6dd373e18b31379245d18a0ab12dd9609bf231c5689abe978c85df04516d",
+      "auto_index_task_id": "c4fb3044c6c6",
+      "vector_index": {
+        "collection": "kb_032c9588-3b4a-439b-9689-9f9c1febd8f4",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Loose Ends.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:03.868707+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Pack Bench/Loose Ends.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d57bd": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Fold Sheet.md",
+      "collection": "c54",
+      "id": "c1341d3f-b5f8-462f-a39f-7fcd42bec2b5",
+      "description": "Assembly sheet for the Fold fan specifies 160 gsm stock, scoring from the unprinted face, and a linen tab closing the base of each display fan.",
+      "kb_id": "d0141a4d-6a81-408d-8764-da3408690350",
+      "tags": [
+        "Fold fan",
+        "160 gsm",
+        "score"
+      ],
+      "body_sha256": "f847d6e4ca04fb81aa877035c474dea496d026f575691bf440d962d894df7237",
+      "auto_index_task_id": "c908a00489c3",
+      "vector_index": {
+        "collection": "kb_d0141a4d-6a81-408d-8764-da3408690350",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Fold Sheet.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:04.111217+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Paper Notes/Fold Sheet.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d62cd": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Print Desk/Mica Desk Master.md",
+      "collection": "c20",
+      "id": "332fc890-da8b-4358-af5d-008d2c1f2c02",
+      "description": "Press proof for Mica title cards shows a 12 mm gap below the title, an edition mark on the front, and an eye-centered alignment above the caption.",
+      "kb_id": "f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+      "tags": [
+        "Mica",
+        "title card",
+        "press proof"
+      ],
+      "body_sha256": "d9a7ec99e81446630d72a6f60dd7e3245e7baeca2218a2d3754e2d19f1fedfd2",
+      "auto_index_task_id": "ea715dd40d49",
+      "vector_index": {
+        "collection": "kb_f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Print Desk/Mica Desk Master.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:04.244105+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Print Desk/Mica Desk Master.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d74ea": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Reed Reference.md",
+      "collection": "c37",
+      "id": "b11ef5fd-2712-4570-8885-8c0768394695",
+      "description": "Trial finish record for Reed tiles on pale clay body with a shallow ridge, inspected under low-angle light after applying fir-green glaze and a graphite underside mark.",
+      "kb_id": "6dffe76c-988e-4e11-833f-da9b0bbe870f",
+      "tags": [
+        "Reed",
+        "fir-green glaze",
+        "trial tray"
+      ],
+      "body_sha256": "0a736884cf5fadff90db03d8f987b2d44c9106295ff56dbb9a931b9089973f4a",
+      "auto_index_task_id": "88b8cdc5179a",
+      "vector_index": {
+        "collection": "kb_6dffe76c-988e-4e11-833f-da9b0bbe870f",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Reed Reference.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:04.452714+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Reed Reference.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d752a": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Open Position.md",
+      "collection": "c63",
+      "id": "a2508c8b-9bfc-429a-9ba2-6018cf941170",
+      "description": "Tabletop platform layout for open Fold fans with the curved edge facing the aisle, feet aligned before placing samples, set 22 cm back from the table edge.",
+      "kb_id": "8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+      "tags": [
+        "Fold fan",
+        "tabletop platform",
+        "aisle"
+      ],
+      "body_sha256": "6a94c2c76b2481955a08b9f18967ee2407b77b7d34ccd3312027c7f0912760c3",
+      "auto_index_task_id": "c314d9635581",
+      "vector_index": {
+        "collection": "kb_8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Open Position.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:04.693835+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Floor Layout/Open Position.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d870d": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Twill Shop Copy.md",
+      "collection": "c91",
+      "id": "ba2eeb79-f527-4ef0-b8f9-2991a7b2f72e",
+      "description": "Fitting card for the Twill hanging strip using a gray linen tape loop and quiet side edges, recording the first fitting with 10 mm turns.",
+      "kb_id": "cc04f377-c404-481d-8d0c-b0202bbba17a",
+      "tags": [
+        "Twill hanging strip",
+        "gray linen tape",
+        "side edges"
+      ],
+      "body_sha256": "eec3c0a1d91a3dd8ce6205adf69e5c3f0144eb783debda05344d6ea2aff5ff3b",
+      "auto_index_task_id": "ebd9ac063e3a",
+      "vector_index": {
+        "collection": "kb_cc04f377-c404-481d-8d0c-b0202bbba17a",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Twill Shop Copy.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:04.828644+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Twill Shop Copy.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d8cb6": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Rim Check.md",
+      "collection": "c37",
+      "id": "10b56dc6-5930-4857-bb4e-078ff7f65bac",
+      "description": "Inspection procedure for Loop ceramic rings with unglazed inner edges and stamped identification dots on the smallest sizes, checked upright on a soft pad.",
+      "kb_id": "6dffe76c-988e-4e11-833f-da9b0bbe870f",
+      "tags": [
+        "Loop ceramic rings",
+        "unglazed",
+        "stamped dot"
+      ],
+      "body_sha256": "8cbd729b50367eccead8d120b2c1a7bd61c2aae09e44f2f612547172ccdcc88c",
+      "auto_index_task_id": "ad2c65d68b28",
+      "vector_index": {
+        "collection": "kb_6dffe76c-988e-4e11-833f-da9b0bbe870f",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Rim Check.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:04.959659+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Rim Check.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "d98f1": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Top Sample.md",
+      "collection": "c91",
+      "id": "474f4d3f-02be-48d6-9489-cc95e94b8d79",
+      "description": "Edge finishing notes for Bracken swatches with rolled hems, thread matched to the lighter warp yarn, and one spare left unhemmed for demonstration.",
+      "kb_id": "cc04f377-c404-481d-8d0c-b0202bbba17a",
+      "tags": [
+        "Bracken swatches",
+        "rolled hem",
+        "warp yarn"
+      ],
+      "body_sha256": "9a81db26387ebf1fa5b545fecea250a3ba7e04f2125f7c1e3b6f5b9061b78e8c",
+      "auto_index_task_id": "67a1fb487d39",
+      "vector_index": {
+        "collection": "kb_cc04f377-c404-481d-8d0c-b0202bbba17a",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Top Sample.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:05.091424+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Cloth Notes/Top Sample.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "da819": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Room Copy.md",
+      "collection": "c63",
+      "id": "a9b92f19-3434-4814-a2b5-0ef588bbf5e5",
+      "description": "Checked layout for Kite paper models on a narrow rail beside the alcove, leaving 95 cm clearance with the rail's opening at the window end.",
+      "kb_id": "8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+      "tags": [
+        "Kite paper models",
+        "narrow rail",
+        "alcove bench"
+      ],
+      "body_sha256": "ca0a1739459b22de3b60d59a1f799c8e6a1ba6360debf3b73dc32f2f41c6c54e",
+      "auto_index_task_id": "a6dc4275fd6c",
+      "vector_index": {
+        "collection": "kb_8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Room Copy.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:05.230575+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Floor Layout/Room Copy.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "db70c": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Tray Record.md",
+      "collection": "c37",
+      "id": "4ca89d54-aab7-46af-ad1d-c499eb1633bf",
+      "description": "Finish record for Reed tiles in mist-blue glaze on pale clay, inspected at a low angle along a shallow ridge and marked underneath with wax pencil.",
+      "kb_id": "6dffe76c-988e-4e11-833f-da9b0bbe870f",
+      "tags": [
+        "Reed tiles",
+        "mist-blue glaze",
+        "shallow ridge"
+      ],
+      "body_sha256": "eae53cd26987641a51485ed35067c224d8786c1c1c9bcc0419073ee905f3ce15",
+      "auto_index_task_id": "1596bb161546",
+      "vector_index": {
+        "collection": "kb_6dffe76c-988e-4e11-833f-da9b0bbe870f",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Tray Record.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:05.469715+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Glaze Notes/Tray Record.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "dc164": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Quiet Corner.md",
+      "collection": "c54",
+      "id": "fe43af8b-45ba-4d27-9a36-c3b78fc0be01",
+      "description": "Kite paper model assembly notes specify a tracing-paper-reinforced bridge, wheat-pasted tail tab, and loose folds checked in raking light before bringing sides together.",
+      "kb_id": "d0141a4d-6a81-408d-8764-da3408690350",
+      "tags": [
+        "tracing paper",
+        "wheat paste"
+      ],
+      "body_sha256": "d5d93729670b22efacb64f6c0ebc5433e70219e2d5316dd1d92f6695a5769a69",
+      "auto_index_task_id": "e125c1d16792",
+      "vector_index": {
+        "collection": "kb_d0141a4d-6a81-408d-8764-da3408690350",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Quiet Corner.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:05.608045+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Paper Notes/Quiet Corner.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "dde40": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Print Desk/Left Column.md",
+      "collection": "c20",
+      "id": "c17d07f5-e809-4434-9de9-6dc976f8b88a",
+      "description": "Loop shelf label proof for ceramic rings is trimmed to 68 mm with a thin dashed rule; an untrimmed proof is kept on file for reprinting.",
+      "kb_id": "f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+      "tags": [
+        "thin dashed rule",
+        "68 mm"
+      ],
+      "body_sha256": "a709ec175640f75fb24251402d92a8ba45850fa4fa70a3a938d04febf7cd56ba",
+      "auto_index_task_id": "0078f284b5c5",
+      "vector_index": {
+        "collection": "kb_f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Print Desk/Left Column.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:05.742092+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Print Desk/Left Column.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "de41b": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Crossing Note.md",
+      "collection": "c63",
+      "id": "00155d95-1676-4739-a7a1-8a4a1cb6abce",
+      "description": "Rill tile stand is placed at the short-aisle corner in a double-sided black finish, levelled with two low rubber wedges on the tiled floor.",
+      "kb_id": "8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+      "tags": [
+        "black on both sides",
+        "rubber wedges"
+      ],
+      "body_sha256": "8804d53affabf2c06486a08772367c8532f1b89836cadf62bafcb0027ed65464",
+      "auto_index_task_id": "f948fffa7e07",
+      "vector_index": {
+        "collection": "kb_8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Crossing Note.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:05.956225+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Floor Layout/Crossing Note.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "df109": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Cove Bench Standard.md",
+      "collection": "c85",
+      "id": "8bc450d5-e7f0-433c-aac0-f260a94c5530",
+      "description": "Cove swatch box packing card records a trial layout of 24 swatches per box with plain-board separation and two narrow paper bands closing each lid.",
+      "kb_id": "032c9588-3b4a-439b-9689-9f9c1febd8f4",
+      "tags": [
+        "plain board",
+        "24 swatches"
+      ],
+      "body_sha256": "9358b71bd98f8ee957a9962880bf68c4e915aad5aa1cef1d055eb2caca7cdf41",
+      "auto_index_task_id": "d5aa5e6e9214",
+      "vector_index": {
+        "collection": "kb_032c9588-3b4a-439b-9689-9f9c1febd8f4",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Pack Bench/Cove Bench Standard.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:06.169831+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Pack Bench/Cove Bench Standard.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "df3b7": {
+      "path": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Fold Bench Master.md",
+      "collection": "c54",
+      "id": "dcffd65e-e360-4e69-a9ce-78d1130641fb",
+      "description": "Fold fan mockup assembly sheet records 135 gsm stock, scoring from the printed face, and a paper-tab base closure tested against a retained display jig.",
+      "kb_id": "d0141a4d-6a81-408d-8764-da3408690350",
+      "tags": [
+        "135 gsm stock",
+        "paper tab"
+      ],
+      "body_sha256": "142d7eaca83356b918f5f54163be2f85f801b887fbebac4d8bed37a0191c40fb",
+      "auto_index_task_id": "d93507500913",
+      "vector_index": {
+        "collection": "kb_d0141a4d-6a81-408d-8764-da3408690350",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Sample Studio/Paper Notes/Fold Bench Master.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:06.376619+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Sample Studio/Paper Notes/Fold Bench Master.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    },
+    "df62e": {
+      "path": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Kite Floor Guide.md",
+      "collection": "c63",
+      "id": "291ae15a-9eb8-440b-9f94-1b36ed7b2a79",
+      "description": "Kite display layout record shows the rail opened toward the hall with 80 cm clearance from the alcove bench, verified during the first walk-through.",
+      "kb_id": "8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+      "tags": [
+        "80 cm",
+        "narrow rail"
+      ],
+      "body_sha256": "6235d9fdccdd8b2880e97c9ae586043696473a3af846abafff05b0c8ab04466f",
+      "auto_index_task_id": "0082ff7552d4",
+      "vector_index": {
+        "collection": "kb_8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+        "chunk_id_prefix": "hmrs-20261213-final-r2/Show Setup/Floor Layout/Kite Floor Guide.md__chunk_",
+        "total_chunks": 2,
+        "embedding_model": "bge-m3",
+        "indexed_at": "2026-12-12T19:18:06.502701+00:00",
+        "graph_doc_id": "doc::hmrs-20261213-final-r2/Show Setup/Floor Layout/Kite Floor Guide.md"
+      },
+      "receipt_path": "auto_index",
+      "auto_index_task_outcome": {
+        "status": "done",
+        "error": null
+      }
+    }
+  },
+  "model_runs": {
+    "content": {
+      "assignments": {
+        "d09eb": {
+          "collection": "c20",
+          "description": "Bracken exhibit caption strip proof on pale gray stock with a condensed typeface; wide margins are trimmed before the finished strip is mounted at the window.",
+          "tags": [
+            "caption",
+            "proof",
+            "stock"
+          ]
+        },
+        "d13af": {
+          "collection": "c85",
+          "description": "Mica title card transport tray carries cards flat between plain boards separated by print run, with a semicircular finger notch on the top board for easy access.",
+          "tags": [
+            "transport",
+            "board",
+            "run"
+          ]
+        },
+        "d206f": {
+          "collection": "c37",
+          "description": "Rill square tiles pressed from a textured mold receive a side-lamp inspection for satin finish; a glossy reference tile is kept separate from showcase stock.",
+          "tags": [
+            "satin",
+            "inspection",
+            "mold"
+          ]
+        },
+        "d26db": {
+          "collection": "c54",
+          "description": "Mica folded sample blanks are cut with the grain parallel to the hinge; scored sheets are stored flat under plain board to prevent sprung corners.",
+          "tags": [
+            "folded",
+            "grain",
+            "blank"
+          ]
+        },
+        "d350c": {
+          "collection": "c91",
+          "description": "Signed Twill work card for the hanging strip specifies a 14 mm side-edge turn and an unbleached cotton tape loop, approved after the second fitting on 18 May.",
+          "tags": [
+            "hanging",
+            "weave",
+            "cotton"
+          ]
+        },
+        "d3f91": {
+          "collection": "c20",
+          "description": "Press proof for the Mica title cards, accepted 22 May, shows a 9 mm gap below the centered title and an edition mark on the card's reverse.",
+          "tags": [
+            "proof",
+            "title",
+            "margins"
+          ]
+        },
+        "d48d5": {
+          "collection": "c85",
+          "description": "Packing card for Cove cloth swatches fits 18 per shallow square box, with tissue under the lid, a single wide paper band closure, and label kept visible.",
+          "tags": [
+            "Cove",
+            "packing card",
+            "box"
+          ]
+        },
+        "d4be7": {
+          "collection": "c91",
+          "description": "Presentation guide for Cove swatches showing one weave in two directions, hung rib-vertical at display and secured with a removable brass clip at the folded corner.",
+          "tags": [
+            "Cove",
+            "swatches",
+            "display table"
+          ]
+        },
+        "d520e": {
+          "collection": "c85",
+          "description": "Packing instructions for the Spindle loan crate nest winding forms largest-first with split felt rings, keeping spares in a document sleeve and tools in a separate pouch.",
+          "tags": [
+            "Spindle",
+            "winding forms",
+            "felt rings"
+          ]
+        },
+        "d57bd": {
+          "collection": "c54",
+          "description": "Assembly sheet for the Fold fan specifies 160 gsm stock, scoring from the unprinted face, and a linen tab closing the base of each display fan.",
+          "tags": [
+            "Fold fan",
+            "160 gsm",
+            "score"
+          ]
+        },
+        "d62cd": {
+          "collection": "c20",
+          "description": "Press proof for Mica title cards shows a 12 mm gap below the title, an edition mark on the front, and an eye-centered alignment above the caption.",
+          "tags": [
+            "Mica",
+            "title card",
+            "press proof"
+          ]
+        },
+        "d74ea": {
+          "collection": "c37",
+          "description": "Trial finish record for Reed tiles on pale clay body with a shallow ridge, inspected under low-angle light after applying fir-green glaze and a graphite underside mark.",
+          "tags": [
+            "Reed",
+            "fir-green glaze",
+            "trial tray"
+          ]
+        },
+        "d752a": {
+          "collection": "c63",
+          "description": "Tabletop platform layout for open Fold fans with the curved edge facing the aisle, feet aligned before placing samples, set 22 cm back from the table edge.",
+          "tags": [
+            "Fold fan",
+            "tabletop platform",
+            "aisle"
+          ]
+        },
+        "d870d": {
+          "collection": "c91",
+          "description": "Fitting card for the Twill hanging strip using a gray linen tape loop and quiet side edges, recording the first fitting with 10 mm turns.",
+          "tags": [
+            "Twill hanging strip",
+            "gray linen tape",
+            "side edges"
+          ]
+        },
+        "d8cb6": {
+          "collection": "c37",
+          "description": "Inspection procedure for Loop ceramic rings with unglazed inner edges and stamped identification dots on the smallest sizes, checked upright on a soft pad.",
+          "tags": [
+            "Loop ceramic rings",
+            "unglazed",
+            "stamped dot"
+          ]
+        },
+        "d98f1": {
+          "collection": "c91",
+          "description": "Edge finishing notes for Bracken swatches with rolled hems, thread matched to the lighter warp yarn, and one spare left unhemmed for demonstration.",
+          "tags": [
+            "Bracken swatches",
+            "rolled hem",
+            "warp yarn"
+          ]
+        },
+        "da819": {
+          "collection": "c63",
+          "description": "Checked layout for Kite paper models on a narrow rail beside the alcove, leaving 95 cm clearance with the rail's opening at the window end.",
+          "tags": [
+            "Kite paper models",
+            "narrow rail",
+            "alcove bench"
+          ]
+        },
+        "db70c": {
+          "collection": "c37",
+          "description": "Finish record for Reed tiles in mist-blue glaze on pale clay, inspected at a low angle along a shallow ridge and marked underneath with wax pencil.",
+          "tags": [
+            "Reed tiles",
+            "mist-blue glaze",
+            "shallow ridge"
+          ]
+        },
+        "dc164": {
+          "collection": "c54",
+          "description": "Kite paper model assembly notes specify a tracing-paper-reinforced bridge, wheat-pasted tail tab, and loose folds checked in raking light before bringing sides together.",
+          "tags": [
+            "tracing paper",
+            "wheat paste"
+          ]
+        },
+        "dde40": {
+          "collection": "c20",
+          "description": "Loop shelf label proof for ceramic rings is trimmed to 68 mm with a thin dashed rule; an untrimmed proof is kept on file for reprinting.",
+          "tags": [
+            "thin dashed rule",
+            "68 mm"
+          ]
+        },
+        "de41b": {
+          "collection": "c63",
+          "description": "Rill tile stand is placed at the short-aisle corner in a double-sided black finish, levelled with two low rubber wedges on the tiled floor.",
+          "tags": [
+            "black on both sides",
+            "rubber wedges"
+          ]
+        },
+        "df109": {
+          "collection": "c85",
+          "description": "Cove swatch box packing card records a trial layout of 24 swatches per box with plain-board separation and two narrow paper bands closing each lid.",
+          "tags": [
+            "plain board",
+            "24 swatches"
+          ]
+        },
+        "df3b7": {
+          "collection": "c54",
+          "description": "Fold fan mockup assembly sheet records 135 gsm stock, scoring from the printed face, and a paper-tab base closure tested against a retained display jig.",
+          "tags": [
+            "135 gsm stock",
+            "paper tab"
+          ]
+        },
+        "df62e": {
+          "collection": "c63",
+          "description": "Kite display layout record shows the rail opened toward the hall with 80 cm clearance from the alcove bench, verified during the first walk-through.",
+          "tags": [
+            "80 cm",
+            "narrow rail"
+          ]
+        }
+      },
+      "calls": [
+        {
+          "captured_at": "2026-12-12T19:13:53.894469+00:00",
+          "lane": "content",
+          "prompt_sha256": "f4bde55653575a7926016ae27738b991d77baac5ca0d71dd01f82507c4687f34",
+          "document_ids": [
+            "d09eb",
+            "d13af",
+            "d206f",
+            "d26db",
+            "d350c",
+            "d3f91"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1985,
+              "output": 495,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2480,
+              "cost": {
+                "input": 0.005955,
+                "output": 0.007425,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.01338
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d09eb\",\n    \"collection\": \"c20\",\n    \"description\": \"Bracken exhibit caption strip proof on pale gray stock with a condensed typeface; wide margins are trimmed before the finished strip is mounted at the window.\",\n    \"tags\": [\"caption\", \"proof\", \"stock\"]\n  },\n  {\n    \"id\": \"d13af\",\n    \"collection\": \"c85\",\n    \"description\": \"Mica title card transport tray carries cards flat between plain boards separated by print run, with a semicircular finger notch on the top board for easy access.\",\n    \"tags\": [\"transport\", \"board\", \"run\"]\n  },\n  {\n    \"id\": \"d206f\",\n    \"collection\": \"c37\",\n    \"description\": \"Rill square tiles pressed from a textured mold receive a side-lamp inspection for satin finish; a glossy reference tile is kept separate from showcase stock.\",\n    \"tags\": [\"satin\", \"inspection\", \"mold\"]\n  },\n  {\n    \"id\": \"d26db\",\n    \"collection\": \"c54\",\n    \"description\": \"Mica folded sample blanks are cut with the grain parallel to the hinge; scored sheets are stored flat under plain board to prevent sprung corners.\",\n    \"tags\": [\"folded\", \"grain\", \"blank\"]\n  },\n  {\n    \"id\": \"d350c\",\n    \"collection\": \"c91\",\n    \"description\": \"Signed Twill work card for the hanging strip specifies a 14 mm side-edge turn and an unbleached cotton tape loop, approved after the second fitting on 18 May.\",\n    \"tags\": [\"hanging\", \"weave\", \"cotton\"]\n  },\n  {\n    \"id\": \"d3f91\",\n    \"collection\": \"c20\",\n    \"description\": \"Press proof for the Mica title cards, accepted 22 May, shows a 9 mm gap below the centered title and an edition mark on the card's reverse.\",\n    \"tags\": [\"proof\", \"title\", \"margins\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:14:06.787039+00:00",
+          "lane": "content",
+          "prompt_sha256": "98ace6d236583853629b86a912f871cc63776c16f89752b15d5d30377b778c93",
+          "document_ids": [
+            "d48d5",
+            "d4be7",
+            "d520e",
+            "d57bd",
+            "d62cd",
+            "d74ea"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1991,
+              "output": 513,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2504,
+              "cost": {
+                "input": 0.005973,
+                "output": 0.0076950000000000005,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013668
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d48d5\",\n    \"collection\": \"c85\",\n    \"description\": \"Packing card for Cove cloth swatches fits 18 per shallow square box, with tissue under the lid, a single wide paper band closure, and label kept visible.\",\n    \"tags\": [\"Cove\", \"packing card\", \"box\"]\n  },\n  {\n    \"id\": \"d4be7\",\n    \"collection\": \"c91\",\n    \"description\": \"Presentation guide for Cove swatches showing one weave in two directions, hung rib-vertical at display and secured with a removable brass clip at the folded corner.\",\n    \"tags\": [\"Cove\", \"swatches\", \"display table\"]\n  },\n  {\n    \"id\": \"d520e\",\n    \"collection\": \"c85\",\n    \"description\": \"Packing instructions for the Spindle loan crate nest winding forms largest-first with split felt rings, keeping spares in a document sleeve and tools in a separate pouch.\",\n    \"tags\": [\"Spindle\", \"winding forms\", \"felt rings\"]\n  },\n  {\n    \"id\": \"d57bd\",\n    \"collection\": \"c54\",\n    \"description\": \"Assembly sheet for the Fold fan specifies 160 gsm stock, scoring from the unprinted face, and a linen tab closing the base of each display fan.\",\n    \"tags\": [\"Fold fan\", \"160 gsm\", \"score\"]\n  },\n  {\n    \"id\": \"d62cd\",\n    \"collection\": \"c20\",\n    \"description\": \"Press proof for Mica title cards shows a 12 mm gap below the title, an edition mark on the front, and an eye-centered alignment above the caption.\",\n    \"tags\": [\"Mica\", \"title card\", \"press proof\"]\n  },\n  {\n    \"id\": \"d74ea\",\n    \"collection\": \"c37\",\n    \"description\": \"Trial finish record for Reed tiles on pale clay body with a shallow ridge, inspected under low-angle light after applying fir-green glaze and a graphite underside mark.\",\n    \"tags\": [\"Reed\", \"fir-green glaze\", \"trial tray\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:14:27.362864+00:00",
+          "lane": "content",
+          "prompt_sha256": "e5cf296226aa651cf15d761c3efbc20bbc1b8c6b3f58fb836f856911a89468eb",
+          "document_ids": [
+            "d752a",
+            "d870d",
+            "d8cb6",
+            "d98f1",
+            "da819",
+            "db70c"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1979,
+              "output": 516,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2495,
+              "cost": {
+                "input": 0.0059370000000000004,
+                "output": 0.00774,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013677000000000002
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d752a\",\n    \"collection\": \"c63\",\n    \"description\": \"Tabletop platform layout for open Fold fans with the curved edge facing the aisle, feet aligned before placing samples, set 22 cm back from the table edge.\",\n    \"tags\": [\"Fold fan\", \"tabletop platform\", \"aisle\"]\n  },\n  {\n    \"id\": \"d870d\",\n    \"collection\": \"c91\",\n    \"description\": \"Fitting card for the Twill hanging strip using a gray linen tape loop and quiet side edges, recording the first fitting with 10 mm turns.\",\n    \"tags\": [\"Twill hanging strip\", \"gray linen tape\", \"side edges\"]\n  },\n  {\n    \"id\": \"d8cb6\",\n    \"collection\": \"c37\",\n    \"description\": \"Inspection procedure for Loop ceramic rings with unglazed inner edges and stamped identification dots on the smallest sizes, checked upright on a soft pad.\",\n    \"tags\": [\"Loop ceramic rings\", \"unglazed\", \"stamped dot\"]\n  },\n  {\n    \"id\": \"d98f1\",\n    \"collection\": \"c91\",\n    \"description\": \"Edge finishing notes for Bracken swatches with rolled hems, thread matched to the lighter warp yarn, and one spare left unhemmed for demonstration.\",\n    \"tags\": [\"Bracken swatches\", \"rolled hem\", \"warp yarn\"]\n  },\n  {\n    \"id\": \"da819\",\n    \"collection\": \"c63\",\n    \"description\": \"Checked layout for Kite paper models on a narrow rail beside the alcove, leaving 95 cm clearance with the rail's opening at the window end.\",\n    \"tags\": [\"Kite paper models\", \"narrow rail\", \"alcove bench\"]\n  },\n  {\n    \"id\": \"db70c\",\n    \"collection\": \"c37\",\n    \"description\": \"Finish record for Reed tiles in mist-blue glaze on pale clay, inspected at a low angle along a shallow ridge and marked underneath with wax pencil.\",\n    \"tags\": [\"Reed tiles\", \"mist-blue glaze\", \"shallow ridge\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:14:39.755685+00:00",
+          "lane": "content",
+          "prompt_sha256": "ab2454bdcb58e44e7987ba8e6b4967913a89e48cdd08c38698f6e8cd98ef2571",
+          "document_ids": [
+            "dc164",
+            "dde40",
+            "de41b",
+            "df109",
+            "df3b7",
+            "df62e"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1963,
+              "output": 496,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2459,
+              "cost": {
+                "input": 0.005889,
+                "output": 0.00744,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013329
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"dc164\",\n    \"collection\": \"c54\",\n    \"description\": \"Kite paper model assembly notes specify a tracing-paper-reinforced bridge, wheat-pasted tail tab, and loose folds checked in raking light before bringing sides together.\",\n    \"tags\": [\"tracing paper\", \"wheat paste\"]\n  },\n  {\n    \"id\": \"dde40\",\n    \"collection\": \"c20\",\n    \"description\": \"Loop shelf label proof for ceramic rings is trimmed to 68 mm with a thin dashed rule; an untrimmed proof is kept on file for reprinting.\",\n    \"tags\": [\"thin dashed rule\", \"68 mm\"]\n  },\n  {\n    \"id\": \"de41b\",\n    \"collection\": \"c63\",\n    \"description\": \"Rill tile stand is placed at the short-aisle corner in a double-sided black finish, levelled with two low rubber wedges on the tiled floor.\",\n    \"tags\": [\"black on both sides\", \"rubber wedges\"]\n  },\n  {\n    \"id\": \"df109\",\n    \"collection\": \"c85\",\n    \"description\": \"Cove swatch box packing card records a trial layout of 24 swatches per box with plain-board separation and two narrow paper bands closing each lid.\",\n    \"tags\": [\"plain board\", \"24 swatches\"]\n  },\n  {\n    \"id\": \"df3b7\",\n    \"collection\": \"c54\",\n    \"description\": \"Fold fan mockup assembly sheet records 135 gsm stock, scoring from the printed face, and a paper-tab base closure tested against a retained display jig.\",\n    \"tags\": [\"135 gsm stock\", \"paper tab\"]\n  },\n  {\n    \"id\": \"df62e\",\n    \"collection\": \"c63\",\n    \"description\": \"Kite display layout record shows the rail opened toward the hall with 80 cm clearance from the alcove bench, verified during the first walk-through.\",\n    \"tags\": [\"80 cm\", \"narrow rail\"]\n  }\n]\n```"
+          }
+        }
+      ]
+    },
+    "title_only": {
+      "assignments": {
+        "d09eb": {
+          "collection": "c20"
+        },
+        "d13af": {
+          "collection": "c20"
+        },
+        "d206f": {
+          "collection": "c63"
+        },
+        "d26db": {
+          "collection": "c85"
+        },
+        "d350c": {
+          "collection": "c54"
+        },
+        "d3f91": {
+          "collection": "c20"
+        },
+        "d48d5": {
+          "collection": "c85"
+        },
+        "d4be7": {
+          "collection": "c37"
+        },
+        "d520e": {
+          "collection": "c91"
+        },
+        "d57bd": {
+          "collection": "c54"
+        },
+        "d62cd": {
+          "collection": "c20"
+        },
+        "d74ea": {
+          "collection": "c91"
+        },
+        "d752a": {
+          "collection": "c63"
+        },
+        "d870d": {
+          "collection": "c91"
+        },
+        "d8cb6": {
+          "collection": "c37"
+        },
+        "d98f1": {
+          "collection": "c37"
+        },
+        "da819": {
+          "collection": "c63"
+        },
+        "db70c": {
+          "collection": "c85"
+        },
+        "dc164": {
+          "collection": "c63"
+        },
+        "dde40": {
+          "collection": "c63"
+        },
+        "de41b": {
+          "collection": "c85"
+        },
+        "df109": {
+          "collection": "c37"
+        },
+        "df3b7": {
+          "collection": "c54"
+        },
+        "df62e": {
+          "collection": "c63"
+        }
+      },
+      "calls": [
+        {
+          "captured_at": "2026-12-12T19:14:52.785922+00:00",
+          "lane": "title_only",
+          "prompt_sha256": "e277247864ff4a1bbffd6b78fc7726bf3084ef2dae385a8ebd98de0d9f50a228",
+          "document_ids": [
+            "d09eb",
+            "d13af",
+            "d206f",
+            "d26db",
+            "d350c",
+            "d3f91",
+            "d48d5",
+            "d4be7",
+            "d520e",
+            "d57bd",
+            "d62cd",
+            "d74ea",
+            "d752a",
+            "d870d",
+            "d8cb6",
+            "d98f1",
+            "da819",
+            "db70c",
+            "dc164",
+            "dde40",
+            "de41b",
+            "df109",
+            "df3b7",
+            "df62e"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1206,
+              "output": 419,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 1625,
+              "cost": {
+                "input": 0.003618,
+                "output": 0.006285,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.009903
+              }
+            },
+            "text": "Looking at each title and reasoning about what craft-showcase concept it most likely refers to:\n\n```json\n[\n  {\"id\":\"d09eb\",\"collection\":\"c20\"},\n  {\"id\":\"d13af\",\"collection\":\"c20\"},\n  {\"id\":\"d206f\",\"collection\":\"c63\"},\n  {\"id\":\"d26db\",\"collection\":\"c85\"},\n  {\"id\":\"d350c\",\"collection\":\"c54\"},\n  {\"id\":\"d3f91\",\"collection\":\"c20\"},\n  {\"id\":\"d48d5\",\"collection\":\"c85\"},\n  {\"id\":\"d4be7\",\"collection\":\"c37\"},\n  {\"id\":\"d520e\",\"collection\":\"c91\"},\n  {\"id\":\"d57bd\",\"collection\":\"c54\"},\n  {\"id\":\"d62cd\",\"collection\":\"c20\"},\n  {\"id\":\"d74ea\",\"collection\":\"c91\"},\n  {\"id\":\"d752a\",\"collection\":\"c63\"},\n  {\"id\":\"d870d\",\"collection\":\"c91\"},\n  {\"id\":\"d8cb6\",\"collection\":\"c37\"},\n  {\"id\":\"d98f1\",\"collection\":\"c37\"},\n  {\"id\":\"da819\",\"collection\":\"c63\"},\n  {\"id\":\"db70c\",\"collection\":\"c85\"},\n  {\"id\":\"dc164\",\"collection\":\"c63\"},\n  {\"id\":\"dde40\",\"collection\":\"c63\"},\n  {\"id\":\"de41b\",\"collection\":\"c85\"},\n  {\"id\":\"df109\",\"collection\":\"c37\"},\n  {\"id\":\"df3b7\",\"collection\":\"c54\"},\n  {\"id\":\"df62e\",\"collection\":\"c63\"}\n]\n```"
+          }
+        }
+      ]
+    },
+    "content_r2": {
+      "assignments": {
+        "d09eb": {
+          "collection": "c20",
+          "description": "Caption strip proof for the Bracken cloth exhibit, printed in condensed typeface on pale gray stock with wide margins trimmed before mounting.",
+          "tags": [
+            "caption",
+            "proof"
+          ]
+        },
+        "d13af": {
+          "collection": "c85",
+          "description": "Transport tray for Mica title cards stacked flat between boards, with a semicircular finger notch and replaceable liner for safe dispatch between shows.",
+          "tags": [
+            "transport",
+            "boards"
+          ]
+        },
+        "d206f": {
+          "collection": "c37",
+          "description": "Surface inspection of Rill tiles with a satin finish, checked under angled lamp light against a glossy reference tile to verify uniform corner and center coverage.",
+          "tags": [
+            "inspection",
+            "satin"
+          ]
+        },
+        "d26db": {
+          "collection": "c54",
+          "description": "Folded demonstration blanks for the Mica display, cut with grain parallel to the hinge and scored only at the main fold to avoid trial-sheet resistance.",
+          "tags": [
+            "folded",
+            "grain"
+          ]
+        },
+        "d350c": {
+          "collection": "c91",
+          "description": "Signed work card for the Twill hanging strip specifying 14 mm side turns and an unbleached cotton tape loop, approved after the second fitting.",
+          "tags": [
+            "work card",
+            "side edges"
+          ]
+        },
+        "d3f91": {
+          "collection": "c20",
+          "description": "Press proof accepted on 22 May for the Mica title cards, with a 9 mm gap below the centered title and an edition mark printed on the reverse.",
+          "tags": [
+            "press proof",
+            "edition mark"
+          ]
+        },
+        "d48d5": {
+          "collection": "c85",
+          "description": "Packing card for Cove cloth swatches dispatching 18 per shallow square box with tissue under the lid and a single wide paper band closure.",
+          "tags": [
+            "swatches",
+            "box"
+          ]
+        },
+        "d4be7": {
+          "collection": "c91",
+          "description": "Display preparation for Cove woven swatches hung with raised rib vertical and turned corners secured by removable brass clips between demonstrations.",
+          "tags": [
+            "weave",
+            "swatches"
+          ]
+        },
+        "d520e": {
+          "collection": "c85",
+          "description": "Packing recipe for a Spindle loan crate nesting empty winding forms with split felt rings between them and a paper inventory placed on top.",
+          "tags": [
+            "crate",
+            "felt"
+          ]
+        },
+        "d57bd": {
+          "collection": "c54",
+          "description": "Assembly sheet for the Fold fan specifying 160 gsm stock, scoring from the unprinted face, and a linen tab closing the fan base.",
+          "tags": [
+            "fan",
+            "score"
+          ]
+        },
+        "d62cd": {
+          "collection": "c20",
+          "description": "Press proof of the Mica title card with 12 mm gap below the title and an edition mark on the front, reviewed 16 May before production release.",
+          "tags": [
+            "title",
+            "proof"
+          ]
+        },
+        "d74ea": {
+          "collection": "c37",
+          "description": "Finish record for Reed tiles in pale clay with shallow ridge and fir-green glaze, each underside marked with a graphite line before inspection.",
+          "tags": [
+            "tile",
+            "glaze"
+          ]
+        },
+        "d752a": {
+          "collection": "c63",
+          "description": "Tabletop platform setup for an open Fold fan display, with feet marked beneath the surface and the piece positioned 22 cm back from the table edge.",
+          "tags": [
+            "Fold fan",
+            "tabletop platform",
+            "aisle"
+          ]
+        },
+        "d870d": {
+          "collection": "c91",
+          "description": "First-fitting record for a Twill hanging strip shown woven-face outward with a 10 mm side-edge turn and a gray linen tape hanging loop.",
+          "tags": [
+            "Twill hanging strip",
+            "side edges",
+            "diagonal line"
+          ]
+        },
+        "d8cb6": {
+          "collection": "c37",
+          "description": "Upright inspection of Loop ceramic rings on a soft pad, checking rim finish under bright light and identifying the smallest pieces with a stamped dot.",
+          "tags": [
+            "Loop ceramic rings",
+            "unglazed",
+            "stamped dot"
+          ]
+        },
+        "d98f1": {
+          "collection": "c91",
+          "description": "Bracken swatch display notes covering rolled-hem lower edges, thread matched to the lighter warp yarn, and one spare swatch kept flat and unhemmed.",
+          "tags": [
+            "Bracken swatches",
+            "rolled hem",
+            "warp yarn"
+          ]
+        },
+        "da819": {
+          "collection": "c63",
+          "description": "Checked Kite paper model display layout on a narrow rail beside the alcove, leaving 95 cm clear and placing the rail opening at the window end.",
+          "tags": [
+            "Kite paper models",
+            "narrow rail",
+            "alcove bench"
+          ]
+        },
+        "db70c": {
+          "collection": "c37",
+          "description": "Reed tile finish inspection at a low angle on a pale clay body with shallow ridge, using a mist-blue glaze and wax-pencil marks underneath each piece.",
+          "tags": [
+            "Reed set",
+            "mist-blue glaze",
+            "shallow ridge"
+          ]
+        },
+        "dc164": {
+          "collection": "c54",
+          "description": "Kite paper model assembly guides hinged standing forms with tracing-paper bridge reinforcement and wheat-paste tail attachment, leaving scores loose until the joint dries.",
+          "tags": [
+            "Kite paper",
+            "folds",
+            "wheat paste"
+          ]
+        },
+        "dde40": {
+          "collection": "c20",
+          "description": "Loop shelf label proof records a 68 mm trimmed proof with a thin dashed rule, tested on the stand to verify centring and ink rub resistance before batch printing.",
+          "tags": [
+            "Loop shelf label",
+            "proof",
+            "68 mm"
+          ]
+        },
+        "de41b": {
+          "collection": "c63",
+          "description": "Rill tile stand placement at the corner aisle junction uses two rubber wedges for levelling, with a front tab for orientation and wedges stored underneath when moved.",
+          "tags": [
+            "Rill tile stand",
+            "rubber wedges",
+            "side aisle"
+          ]
+        },
+        "df109": {
+          "collection": "c85",
+          "description": "Cove swatch box packing card documents the trial arrangement of 24 sleeves per box with plain board between sleeve and lid, closed by two narrow paper bands.",
+          "tags": [
+            "Cove cloth swatches",
+            "24 swatches",
+            "paper bands"
+          ]
+        },
+        "df3b7": {
+          "collection": "c54",
+          "description": "Fold fan assembly sheet records a 19 May bench mockup using 135 gsm stock, scored from the printed face and closed at the base with a paper tab.",
+          "tags": [
+            "Fold fan",
+            "135 gsm stock",
+            "paper tab"
+          ]
+        },
+        "df62e": {
+          "collection": "c63",
+          "description": "Kite display layout positions the model rail beside the alcove with 80 cm clearance, opening toward the hall and storing spare stands behind the bench.",
+          "tags": [
+            "Kite paper models",
+            "80 cm",
+            "rail"
+          ]
+        }
+      },
+      "calls": [
+        {
+          "captured_at": "2026-12-12T19:15:12.742456+00:00",
+          "lane": "content_r2",
+          "prompt_sha256": "f4bde55653575a7926016ae27738b991d77baac5ca0d71dd01f82507c4687f34",
+          "document_ids": [
+            "d09eb",
+            "d13af",
+            "d206f",
+            "d26db",
+            "d350c",
+            "d3f91"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1984,
+              "output": 462,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2446,
+              "cost": {
+                "input": 0.005952,
+                "output": 0.00693,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.012882000000000001
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d09eb\",\n    \"collection\": \"c20\",\n    \"description\": \"Caption strip proof for the Bracken cloth exhibit, printed in condensed typeface on pale gray stock with wide margins trimmed before mounting.\",\n    \"tags\": [\"caption\", \"proof\"]\n  },\n  {\n    \"id\": \"d13af\",\n    \"collection\": \"c85\",\n    \"description\": \"Transport tray for Mica title cards stacked flat between boards, with a semicircular finger notch and replaceable liner for safe dispatch between shows.\",\n    \"tags\": [\"transport\", \"boards\"]\n  },\n  {\n    \"id\": \"d206f\",\n    \"collection\": \"c37\",\n    \"description\": \"Surface inspection of Rill tiles with a satin finish, checked under angled lamp light against a glossy reference tile to verify uniform corner and center coverage.\",\n    \"tags\": [\"inspection\", \"satin\"]\n  },\n  {\n    \"id\": \"d26db\",\n    \"collection\": \"c54\",\n    \"description\": \"Folded demonstration blanks for the Mica display, cut with grain parallel to the hinge and scored only at the main fold to avoid trial-sheet resistance.\",\n    \"tags\": [\"folded\", \"grain\"]\n  },\n  {\n    \"id\": \"d350c\",\n    \"collection\": \"c91\",\n    \"description\": \"Signed work card for the Twill hanging strip specifying 14 mm side turns and an unbleached cotton tape loop, approved after the second fitting.\",\n    \"tags\": [\"work card\", \"side edges\"]\n  },\n  {\n    \"id\": \"d3f91\",\n    \"collection\": \"c20\",\n    \"description\": \"Press proof accepted on 22 May for the Mica title cards, with a 9 mm gap below the centered title and an edition mark printed on the reverse.\",\n    \"tags\": [\"press proof\", \"edition mark\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:15:23.882430+00:00",
+          "lane": "content_r2",
+          "prompt_sha256": "98ace6d236583853629b86a912f871cc63776c16f89752b15d5d30377b778c93",
+          "document_ids": [
+            "d48d5",
+            "d4be7",
+            "d520e",
+            "d57bd",
+            "d62cd",
+            "d74ea"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1991,
+              "output": 451,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2442,
+              "cost": {
+                "input": 0.005973,
+                "output": 0.006765,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.012738
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d48d5\",\n    \"collection\": \"c85\",\n    \"description\": \"Packing card for Cove cloth swatches dispatching 18 per shallow square box with tissue under the lid and a single wide paper band closure.\",\n    \"tags\": [\"swatches\", \"box\"]\n  },\n  {\n    \"id\": \"d4be7\",\n    \"collection\": \"c91\",\n    \"description\": \"Display preparation for Cove woven swatches hung with raised rib vertical and turned corners secured by removable brass clips between demonstrations.\",\n    \"tags\": [\"weave\", \"swatches\"]\n  },\n  {\n    \"id\": \"d520e\",\n    \"collection\": \"c85\",\n    \"description\": \"Packing recipe for a Spindle loan crate nesting empty winding forms with split felt rings between them and a paper inventory placed on top.\",\n    \"tags\": [\"crate\", \"felt\"]\n  },\n  {\n    \"id\": \"d57bd\",\n    \"collection\": \"c54\",\n    \"description\": \"Assembly sheet for the Fold fan specifying 160 gsm stock, scoring from the unprinted face, and a linen tab closing the fan base.\",\n    \"tags\": [\"fan\", \"score\"]\n  },\n  {\n    \"id\": \"d62cd\",\n    \"collection\": \"c20\",\n    \"description\": \"Press proof of the Mica title card with 12 mm gap below the title and an edition mark on the front, reviewed 16 May before production release.\",\n    \"tags\": [\"title\", \"proof\"]\n  },\n  {\n    \"id\": \"d74ea\",\n    \"collection\": \"c37\",\n    \"description\": \"Finish record for Reed tiles in pale clay with shallow ridge and fir-green glaze, each underside marked with a graphite line before inspection.\",\n    \"tags\": [\"tile\", \"glaze\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:15:33.910615+00:00",
+          "lane": "content_r2",
+          "prompt_sha256": "e5cf296226aa651cf15d761c3efbc20bbc1b8c6b3f58fb836f856911a89468eb",
+          "document_ids": [
+            "d752a",
+            "d870d",
+            "d8cb6",
+            "d98f1",
+            "da819",
+            "db70c"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1979,
+              "output": 518,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2497,
+              "cost": {
+                "input": 0.0059370000000000004,
+                "output": 0.00777,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013707
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d752a\",\n    \"collection\": \"c63\",\n    \"description\": \"Tabletop platform setup for an open Fold fan display, with feet marked beneath the surface and the piece positioned 22 cm back from the table edge.\",\n    \"tags\": [\"Fold fan\", \"tabletop platform\", \"aisle\"]\n  },\n  {\n    \"id\": \"d870d\",\n    \"collection\": \"c91\",\n    \"description\": \"First-fitting record for a Twill hanging strip shown woven-face outward with a 10 mm side-edge turn and a gray linen tape hanging loop.\",\n    \"tags\": [\"Twill hanging strip\", \"side edges\", \"diagonal line\"]\n  },\n  {\n    \"id\": \"d8cb6\",\n    \"collection\": \"c37\",\n    \"description\": \"Upright inspection of Loop ceramic rings on a soft pad, checking rim finish under bright light and identifying the smallest pieces with a stamped dot.\",\n    \"tags\": [\"Loop ceramic rings\", \"unglazed\", \"stamped dot\"]\n  },\n  {\n    \"id\": \"d98f1\",\n    \"collection\": \"c91\",\n    \"description\": \"Bracken swatch display notes covering rolled-hem lower edges, thread matched to the lighter warp yarn, and one spare swatch kept flat and unhemmed.\",\n    \"tags\": [\"Bracken swatches\", \"rolled hem\", \"warp yarn\"]\n  },\n  {\n    \"id\": \"da819\",\n    \"collection\": \"c63\",\n    \"description\": \"Checked Kite paper model display layout on a narrow rail beside the alcove, leaving 95 cm clear and placing the rail opening at the window end.\",\n    \"tags\": [\"Kite paper models\", \"narrow rail\", \"alcove bench\"]\n  },\n  {\n    \"id\": \"db70c\",\n    \"collection\": \"c37\",\n    \"description\": \"Reed tile finish inspection at a low angle on a pale clay body with shallow ridge, using a mist-blue glaze and wax-pencil marks underneath each piece.\",\n    \"tags\": [\"Reed set\", \"mist-blue glaze\", \"shallow ridge\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:15:52.027648+00:00",
+          "lane": "content_r2",
+          "prompt_sha256": "ab2454bdcb58e44e7987ba8e6b4967913a89e48cdd08c38698f6e8cd98ef2571",
+          "document_ids": [
+            "dc164",
+            "dde40",
+            "de41b",
+            "df109",
+            "df3b7",
+            "df62e"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1964,
+              "output": 525,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2489,
+              "cost": {
+                "input": 0.0058920000000000005,
+                "output": 0.007875,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013767000000000001
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"dc164\",\n    \"collection\": \"c54\",\n    \"description\": \"Kite paper model assembly guides hinged standing forms with tracing-paper bridge reinforcement and wheat-paste tail attachment, leaving scores loose until the joint dries.\",\n    \"tags\": [\"Kite paper\", \"folds\", \"wheat paste\"]\n  },\n  {\n    \"id\": \"dde40\",\n    \"collection\": \"c20\",\n    \"description\": \"Loop shelf label proof records a 68 mm trimmed proof with a thin dashed rule, tested on the stand to verify centring and ink rub resistance before batch printing.\",\n    \"tags\": [\"Loop shelf label\", \"proof\", \"68 mm\"]\n  },\n  {\n    \"id\": \"de41b\",\n    \"collection\": \"c63\",\n    \"description\": \"Rill tile stand placement at the corner aisle junction uses two rubber wedges for levelling, with a front tab for orientation and wedges stored underneath when moved.\",\n    \"tags\": [\"Rill tile stand\", \"rubber wedges\", \"side aisle\"]\n  },\n  {\n    \"id\": \"df109\",\n    \"collection\": \"c85\",\n    \"description\": \"Cove swatch box packing card documents the trial arrangement of 24 sleeves per box with plain board between sleeve and lid, closed by two narrow paper bands.\",\n    \"tags\": [\"Cove cloth swatches\", \"24 swatches\", \"paper bands\"]\n  },\n  {\n    \"id\": \"df3b7\",\n    \"collection\": \"c54\",\n    \"description\": \"Fold fan assembly sheet records a 19 May bench mockup using 135 gsm stock, scored from the printed face and closed at the base with a paper tab.\",\n    \"tags\": [\"Fold fan\", \"135 gsm stock\", \"paper tab\"]\n  },\n  {\n    \"id\": \"df62e\",\n    \"collection\": \"c63\",\n    \"description\": \"Kite display layout positions the model rail beside the alcove with 80 cm clearance, opening toward the hall and storing spare stands behind the bench.\",\n    \"tags\": [\"Kite paper models\", \"80 cm\", \"rail\"]\n  }\n]\n```"
+          }
+        }
+      ]
+    },
+    "title_only_r2": {
+      "assignments": {
+        "d09eb": {
+          "collection": "c20"
+        },
+        "d13af": {
+          "collection": "c20"
+        },
+        "d206f": {
+          "collection": "c63"
+        },
+        "d26db": {
+          "collection": "c85"
+        },
+        "d350c": {
+          "collection": "c54"
+        },
+        "d3f91": {
+          "collection": "c20"
+        },
+        "d48d5": {
+          "collection": "c85"
+        },
+        "d4be7": {
+          "collection": "c63"
+        },
+        "d520e": {
+          "collection": "c91"
+        },
+        "d57bd": {
+          "collection": "c54"
+        },
+        "d62cd": {
+          "collection": "c20"
+        },
+        "d74ea": {
+          "collection": "c91"
+        },
+        "d752a": {
+          "collection": "c63"
+        },
+        "d870d": {
+          "collection": "c91"
+        },
+        "d8cb6": {
+          "collection": "c37"
+        },
+        "d98f1": {
+          "collection": "c63"
+        },
+        "da819": {
+          "collection": "c20"
+        },
+        "db70c": {
+          "collection": "c85"
+        },
+        "dc164": {
+          "collection": "c63"
+        },
+        "dde40": {
+          "collection": "c63"
+        },
+        "de41b": {
+          "collection": "c63"
+        },
+        "df109": {
+          "collection": "c37"
+        },
+        "df3b7": {
+          "collection": "c54"
+        },
+        "df62e": {
+          "collection": "c63"
+        }
+      },
+      "calls": [
+        {
+          "captured_at": "2026-12-12T19:16:06.785460+00:00",
+          "lane": "title_only_r2",
+          "prompt_sha256": "e277247864ff4a1bbffd6b78fc7726bf3084ef2dae385a8ebd98de0d9f50a228",
+          "document_ids": [
+            "d09eb",
+            "d13af",
+            "d206f",
+            "d26db",
+            "d350c",
+            "d3f91",
+            "d48d5",
+            "d4be7",
+            "d520e",
+            "d57bd",
+            "d62cd",
+            "d74ea",
+            "d752a",
+            "d870d",
+            "d8cb6",
+            "d98f1",
+            "da819",
+            "db70c",
+            "dc164",
+            "dde40",
+            "de41b",
+            "df109",
+            "df3b7",
+            "df62e"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1206,
+              "output": 400,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 1606,
+              "cost": {
+                "input": 0.003618,
+                "output": 0.006,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.009618
+              }
+            },
+            "text": "```json\n[\n  {\"id\":\"d09eb\",\"collection\":\"c20\"},\n  {\"id\":\"d13af\",\"collection\":\"c20\"},\n  {\"id\":\"d206f\",\"collection\":\"c63\"},\n  {\"id\":\"d26db\",\"collection\":\"c85\"},\n  {\"id\":\"d350c\",\"collection\":\"c54\"},\n  {\"id\":\"d3f91\",\"collection\":\"c20\"},\n  {\"id\":\"d48d5\",\"collection\":\"c85\"},\n  {\"id\":\"d4be7\",\"collection\":\"c63\"},\n  {\"id\":\"d520e\",\"collection\":\"c91\"},\n  {\"id\":\"d57bd\",\"collection\":\"c54\"},\n  {\"id\":\"d62cd\",\"collection\":\"c20\"},\n  {\"id\":\"d74ea\",\"collection\":\"c91\"},\n  {\"id\":\"d752a\",\"collection\":\"c63\"},\n  {\"id\":\"d870d\",\"collection\":\"c91\"},\n  {\"id\":\"d8cb6\",\"collection\":\"c37\"},\n  {\"id\":\"d98f1\",\"collection\":\"c63\"},\n  {\"id\":\"da819\",\"collection\":\"c20\"},\n  {\"id\":\"db70c\",\"collection\":\"c85\"},\n  {\"id\":\"dc164\",\"collection\":\"c63\"},\n  {\"id\":\"dde40\",\"collection\":\"c63\"},\n  {\"id\":\"de41b\",\"collection\":\"c63\"},\n  {\"id\":\"df109\",\"collection\":\"c37\"},\n  {\"id\":\"df3b7\",\"collection\":\"c54\"},\n  {\"id\":\"df62e\",\"collection\":\"c63\"}\n]\n```"
+          }
+        }
+      ]
+    },
+    "content_r3": {
+      "assignments": {
+        "d09eb": {
+          "collection": "c20",
+          "description": "Caption strip proof for the Bracken cloth exhibit, printed on pale gray stock with a condensed typeface and a wide white margin trimmed before mounting.",
+          "tags": [
+            "Bracken",
+            "caption",
+            "proof"
+          ]
+        },
+        "d13af": {
+          "collection": "c85",
+          "description": "Transport tray for Mica title cards, separating older proofs by envelope, using flat board sheets and a semicircular finger notch oriented toward the tray label end.",
+          "tags": [
+            "Mica",
+            "transport",
+            "board"
+          ]
+        },
+        "d206f": {
+          "collection": "c37",
+          "description": "Surface inspection of Rill display tiles with a satin finish, checked under side lighting against a glossy reference tile pressed from a lightly textured mold.",
+          "tags": [
+            "Rill",
+            "satin",
+            "glaze"
+          ]
+        },
+        "d26db": {
+          "collection": "c54",
+          "description": "Folded sample blanks for the Mica display, cut with the grain parallel to the main hinge and stored flat under board to prevent sprung corners.",
+          "tags": [
+            "Mica",
+            "folded",
+            "grain"
+          ]
+        },
+        "d350c": {
+          "collection": "c91",
+          "description": "Signed work card for the Twill hanging strip specifying 14 mm side-edge turns and an unbleached cotton tape loop, approved after the second fitting on 18 May.",
+          "tags": [
+            "Twill",
+            "work card",
+            "hanging"
+          ]
+        },
+        "d3f91": {
+          "collection": "c20",
+          "description": "Accepted press proof for Mica title cards with a 9 mm gap below the title, edition mark on the back, and title centered by eye above the caption.",
+          "tags": [
+            "Mica",
+            "title card",
+            "proof"
+          ]
+        },
+        "d48d5": {
+          "collection": "c85",
+          "description": "Packing card for Cove cloth swatches allows 18 sleeves per shallow box, lined with smooth tissue between sleeve and lid, closed by a single wide paper band.",
+          "tags": [
+            "swatches",
+            "packing card",
+            "tissue"
+          ]
+        },
+        "d4be7": {
+          "collection": "c91",
+          "description": "Cove cloth swatch display shows the same weave from two directions, hung rib vertical and secured by a removable brass clip at the folded corner.",
+          "tags": [
+            "weave",
+            "brass clip",
+            "rib"
+          ]
+        },
+        "d520e": {
+          "collection": "c85",
+          "description": "Spindle loan crate nests winding forms largest-first using split felt rings for separation, with a paper inventory placed above the stack for return checking.",
+          "tags": [
+            "winding forms",
+            "felt rings",
+            "crate"
+          ]
+        },
+        "d57bd": {
+          "collection": "c54",
+          "description": "Assembly sheet for display Fold fans specifies 160 gsm stock scored from the unprinted face, with each fan base closed by a linen tab.",
+          "tags": [
+            "Fold fan",
+            "scoring",
+            "linen tab"
+          ]
+        },
+        "d62cd": {
+          "collection": "c20",
+          "description": "Press proof for Mica title cards, reviewed 16 May, shows a 12 mm gap below the centered title and an edition mark on the front.",
+          "tags": [
+            "title card",
+            "press proof",
+            "edition mark"
+          ]
+        },
+        "d74ea": {
+          "collection": "c37",
+          "description": "Finish record for Reed tiles on pale clay with a shallow face ridge, glazed fir-green and marked underneath with a graphite inspection line.",
+          "tags": [
+            "fir-green glaze",
+            "graphite line",
+            "tile"
+          ]
+        },
+        "d752a": {
+          "collection": "c63",
+          "description": "Tabletop platform layout for the Fold fan display, aligned 22 cm back with feet marks and a left-side tray of loose comparison pieces.",
+          "tags": [
+            "tabletop platform",
+            "Fold fan",
+            "aisle"
+          ]
+        },
+        "d870d": {
+          "collection": "c91",
+          "description": "First fitting card for the Twill hanging strip, recording 10 mm side turns, gray linen tape loop, and quiet edges without contrasting border.",
+          "tags": [
+            "diagonal line",
+            "side edges",
+            "hanging loop"
+          ]
+        },
+        "d8cb6": {
+          "collection": "c37",
+          "description": "Inspection notes for Loop ceramic rings checked upright on a soft pad, with unglazed inside edges and stamped dots identifying the smallest rings.",
+          "tags": [
+            "Loop ceramic rings",
+            "reference ring",
+            "unglazed"
+          ]
+        },
+        "d98f1": {
+          "collection": "c91",
+          "description": "Swatch preparation notes for the Bracken cloth display, specifying rolled-hem lower edges, warp-matched thread, and one spare swatch left unhemmed for demonstration.",
+          "tags": [
+            "rolled hem",
+            "warp yarn",
+            "spare swatch"
+          ]
+        },
+        "da819": {
+          "collection": "c63",
+          "description": "Approved Kite paper model layout leaving 95 cm clearance with the rail opening at the window end and spare stands stored under the low side table.",
+          "tags": [
+            "narrow rail",
+            "95 cm clear",
+            "spare Kite stands"
+          ]
+        },
+        "db70c": {
+          "collection": "c37",
+          "description": "Finish record for the Reed tile set in mist-blue glaze over pale clay with a shallow ridge, wax-pencil underside marks, and an accepted comparison chip.",
+          "tags": [
+            "pale clay body",
+            "shallow ridge",
+            "mist-blue glaze"
+          ]
+        },
+        "dc164": {
+          "collection": "c54",
+          "description": "Kite paper model assembly uses wheat paste on the tail tab and a tracing-paper bridge reinforcement, keeping adjacent scores free so the model flattens.",
+          "tags": [
+            "paper",
+            "folds",
+            "wheat paste"
+          ]
+        },
+        "dde40": {
+          "collection": "c20",
+          "description": "Loop shelf label proof for ceramic ring display is trimmed to 68 mm with a dashed rule beneath the caption and a small-print setup notice.",
+          "tags": [
+            "label",
+            "caption",
+            "ink"
+          ]
+        },
+        "de41b": {
+          "collection": "c63",
+          "description": "Rill tile stand is placed at the corner where the short aisle opens into the larger room, levelled on two low rubber wedges.",
+          "tags": [
+            "stand",
+            "aisle",
+            "rubber wedges"
+          ]
+        },
+        "df109": {
+          "collection": "c85",
+          "description": "Cove swatch box packing card documents twenty-four cloth swatches per shallow square box, using a plain board between sleeve and lid.",
+          "tags": [
+            "packing",
+            "swatches",
+            "box"
+          ]
+        },
+        "df3b7": {
+          "collection": "c54",
+          "description": "Fold fan assembly sheet records the 19 May bench mockup scored from the printed face of 135 gsm stock and closed with a paper tab base.",
+          "tags": [
+            "score",
+            "fan",
+            "stock"
+          ]
+        },
+        "df62e": {
+          "collection": "c63",
+          "description": "Kite display layout record leaves 80 cm clear between the narrow rail and the alcove bench, with spare stands stored behind the bench.",
+          "tags": [
+            "rail",
+            "clearance",
+            "alcove"
+          ]
+        }
+      },
+      "calls": [
+        {
+          "captured_at": "2026-12-12T19:16:42.710889+00:00",
+          "lane": "content_r3",
+          "prompt_sha256": "f4bde55653575a7926016ae27738b991d77baac5ca0d71dd01f82507c4687f34",
+          "document_ids": [
+            "d09eb",
+            "d13af",
+            "d206f",
+            "d26db",
+            "d350c",
+            "d3f91"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1984,
+              "output": 495,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2479,
+              "cost": {
+                "input": 0.005952,
+                "output": 0.007425,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013377
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d09eb\",\n    \"collection\": \"c20\",\n    \"description\": \"Caption strip proof for the Bracken cloth exhibit, printed on pale gray stock with a condensed typeface and a wide white margin trimmed before mounting.\",\n    \"tags\": [\"Bracken\", \"caption\", \"proof\"]\n  },\n  {\n    \"id\": \"d13af\",\n    \"collection\": \"c85\",\n    \"description\": \"Transport tray for Mica title cards, separating older proofs by envelope, using flat board sheets and a semicircular finger notch oriented toward the tray label end.\",\n    \"tags\": [\"Mica\", \"transport\", \"board\"]\n  },\n  {\n    \"id\": \"d206f\",\n    \"collection\": \"c37\",\n    \"description\": \"Surface inspection of Rill display tiles with a satin finish, checked under side lighting against a glossy reference tile pressed from a lightly textured mold.\",\n    \"tags\": [\"Rill\", \"satin\", \"glaze\"]\n  },\n  {\n    \"id\": \"d26db\",\n    \"collection\": \"c54\",\n    \"description\": \"Folded sample blanks for the Mica display, cut with the grain parallel to the main hinge and stored flat under board to prevent sprung corners.\",\n    \"tags\": [\"Mica\", \"folded\", \"grain\"]\n  },\n  {\n    \"id\": \"d350c\",\n    \"collection\": \"c91\",\n    \"description\": \"Signed work card for the Twill hanging strip specifying 14 mm side-edge turns and an unbleached cotton tape loop, approved after the second fitting on 18 May.\",\n    \"tags\": [\"Twill\", \"work card\", \"hanging\"]\n  },\n  {\n    \"id\": \"d3f91\",\n    \"collection\": \"c20\",\n    \"description\": \"Accepted press proof for Mica title cards with a 9 mm gap below the title, edition mark on the back, and title centered by eye above the caption.\",\n    \"tags\": [\"Mica\", \"title card\", \"proof\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:17:05.112198+00:00",
+          "lane": "content_r3",
+          "prompt_sha256": "98ace6d236583853629b86a912f871cc63776c16f89752b15d5d30377b778c93",
+          "document_ids": [
+            "d48d5",
+            "d4be7",
+            "d520e",
+            "d57bd",
+            "d62cd",
+            "d74ea"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1991,
+              "output": 495,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2486,
+              "cost": {
+                "input": 0.005973,
+                "output": 0.007425,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013398
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d48d5\",\n    \"collection\": \"c85\",\n    \"description\": \"Packing card for Cove cloth swatches allows 18 sleeves per shallow box, lined with smooth tissue between sleeve and lid, closed by a single wide paper band.\",\n    \"tags\": [\"swatches\", \"packing card\", \"tissue\"]\n  },\n  {\n    \"id\": \"d4be7\",\n    \"collection\": \"c91\",\n    \"description\": \"Cove cloth swatch display shows the same weave from two directions, hung rib vertical and secured by a removable brass clip at the folded corner.\",\n    \"tags\": [\"weave\", \"brass clip\", \"rib\"]\n  },\n  {\n    \"id\": \"d520e\",\n    \"collection\": \"c85\",\n    \"description\": \"Spindle loan crate nests winding forms largest-first using split felt rings for separation, with a paper inventory placed above the stack for return checking.\",\n    \"tags\": [\"winding forms\", \"felt rings\", \"crate\"]\n  },\n  {\n    \"id\": \"d57bd\",\n    \"collection\": \"c54\",\n    \"description\": \"Assembly sheet for display Fold fans specifies 160 gsm stock scored from the unprinted face, with each fan base closed by a linen tab.\",\n    \"tags\": [\"Fold fan\", \"scoring\", \"linen tab\"]\n  },\n  {\n    \"id\": \"d62cd\",\n    \"collection\": \"c20\",\n    \"description\": \"Press proof for Mica title cards, reviewed 16 May, shows a 12 mm gap below the centered title and an edition mark on the front.\",\n    \"tags\": [\"title card\", \"press proof\", \"edition mark\"]\n  },\n  {\n    \"id\": \"d74ea\",\n    \"collection\": \"c37\",\n    \"description\": \"Finish record for Reed tiles on pale clay with a shallow face ridge, glazed fir-green and marked underneath with a graphite inspection line.\",\n    \"tags\": [\"fir-green glaze\", \"graphite line\", \"tile\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:17:20.681326+00:00",
+          "lane": "content_r3",
+          "prompt_sha256": "e5cf296226aa651cf15d761c3efbc20bbc1b8c6b3f58fb836f856911a89468eb",
+          "document_ids": [
+            "d752a",
+            "d870d",
+            "d8cb6",
+            "d98f1",
+            "da819",
+            "db70c"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1982,
+              "output": 514,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2496,
+              "cost": {
+                "input": 0.005946,
+                "output": 0.00771,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013656
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"d752a\",\n    \"collection\": \"c63\",\n    \"description\": \"Tabletop platform layout for the Fold fan display, aligned 22 cm back with feet marks and a left-side tray of loose comparison pieces.\",\n    \"tags\": [\"tabletop platform\", \"Fold fan\", \"aisle\"]\n  },\n  {\n    \"id\": \"d870d\",\n    \"collection\": \"c91\",\n    \"description\": \"First fitting card for the Twill hanging strip, recording 10 mm side turns, gray linen tape loop, and quiet edges without contrasting border.\",\n    \"tags\": [\"diagonal line\", \"side edges\", \"hanging loop\"]\n  },\n  {\n    \"id\": \"d8cb6\",\n    \"collection\": \"c37\",\n    \"description\": \"Inspection notes for Loop ceramic rings checked upright on a soft pad, with unglazed inside edges and stamped dots identifying the smallest rings.\",\n    \"tags\": [\"Loop ceramic rings\", \"reference ring\", \"unglazed\"]\n  },\n  {\n    \"id\": \"d98f1\",\n    \"collection\": \"c91\",\n    \"description\": \"Swatch preparation notes for the Bracken cloth display, specifying rolled-hem lower edges, warp-matched thread, and one spare swatch left unhemmed for demonstration.\",\n    \"tags\": [\"rolled hem\", \"warp yarn\", \"spare swatch\"]\n  },\n  {\n    \"id\": \"da819\",\n    \"collection\": \"c63\",\n    \"description\": \"Approved Kite paper model layout leaving 95 cm clearance with the rail opening at the window end and spare stands stored under the low side table.\",\n    \"tags\": [\"narrow rail\", \"95 cm clear\", \"spare Kite stands\"]\n  },\n  {\n    \"id\": \"db70c\",\n    \"collection\": \"c37\",\n    \"description\": \"Finish record for the Reed tile set in mist-blue glaze over pale clay with a shallow ridge, wax-pencil underside marks, and an accepted comparison chip.\",\n    \"tags\": [\"pale clay body\", \"shallow ridge\", \"mist-blue glaze\"]\n  }\n]\n```"
+          }
+        },
+        {
+          "captured_at": "2026-12-12T19:17:31.461572+00:00",
+          "lane": "content_r3",
+          "prompt_sha256": "ab2454bdcb58e44e7987ba8e6b4967913a89e48cdd08c38698f6e8cd98ef2571",
+          "document_ids": [
+            "dc164",
+            "dde40",
+            "de41b",
+            "df109",
+            "df3b7",
+            "df62e"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1966,
+              "output": 476,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 2442,
+              "cost": {
+                "input": 0.0058980000000000005,
+                "output": 0.0071400000000000005,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.013038000000000001
+              }
+            },
+            "text": "```json\n[\n  {\n    \"id\": \"dc164\",\n    \"collection\": \"c54\",\n    \"description\": \"Kite paper model assembly uses wheat paste on the tail tab and a tracing-paper bridge reinforcement, keeping adjacent scores free so the model flattens.\",\n    \"tags\": [\"paper\", \"folds\", \"wheat paste\"]\n  },\n  {\n    \"id\": \"dde40\",\n    \"collection\": \"c20\",\n    \"description\": \"Loop shelf label proof for ceramic ring display is trimmed to 68 mm with a dashed rule beneath the caption and a small-print setup notice.\",\n    \"tags\": [\"label\", \"caption\", \"ink\"]\n  },\n  {\n    \"id\": \"de41b\",\n    \"collection\": \"c63\",\n    \"description\": \"Rill tile stand is placed at the corner where the short aisle opens into the larger room, levelled on two low rubber wedges.\",\n    \"tags\": [\"stand\", \"aisle\", \"rubber wedges\"]\n  },\n  {\n    \"id\": \"df109\",\n    \"collection\": \"c85\",\n    \"description\": \"Cove swatch box packing card documents twenty-four cloth swatches per shallow square box, using a plain board between sleeve and lid.\",\n    \"tags\": [\"packing\", \"swatches\", \"box\"]\n  },\n  {\n    \"id\": \"df3b7\",\n    \"collection\": \"c54\",\n    \"description\": \"Fold fan assembly sheet records the 19 May bench mockup scored from the printed face of 135 gsm stock and closed with a paper tab base.\",\n    \"tags\": [\"score\", \"fan\", \"stock\"]\n  },\n  {\n    \"id\": \"df62e\",\n    \"collection\": \"c63\",\n    \"description\": \"Kite display layout record leaves 80 cm clear between the narrow rail and the alcove bench, with spare stands stored behind the bench.\",\n    \"tags\": [\"rail\", \"clearance\", \"alcove\"]\n  }\n]\n```"
+          }
+        }
+      ]
+    },
+    "title_only_r3": {
+      "assignments": {
+        "d09eb": {
+          "collection": "c20"
+        },
+        "d13af": {
+          "collection": "c20"
+        },
+        "d206f": {
+          "collection": "c63"
+        },
+        "d26db": {
+          "collection": "c85"
+        },
+        "d350c": {
+          "collection": "c54"
+        },
+        "d3f91": {
+          "collection": "c20"
+        },
+        "d48d5": {
+          "collection": "c85"
+        },
+        "d4be7": {
+          "collection": "c63"
+        },
+        "d520e": {
+          "collection": "c91"
+        },
+        "d57bd": {
+          "collection": "c54"
+        },
+        "d62cd": {
+          "collection": "c20"
+        },
+        "d74ea": {
+          "collection": "c91"
+        },
+        "d752a": {
+          "collection": "c63"
+        },
+        "d870d": {
+          "collection": "c91"
+        },
+        "d8cb6": {
+          "collection": "c37"
+        },
+        "d98f1": {
+          "collection": "c37"
+        },
+        "da819": {
+          "collection": "c20"
+        },
+        "db70c": {
+          "collection": "c85"
+        },
+        "dc164": {
+          "collection": "c63"
+        },
+        "dde40": {
+          "collection": "c63"
+        },
+        "de41b": {
+          "collection": "c63"
+        },
+        "df109": {
+          "collection": "c63"
+        },
+        "df3b7": {
+          "collection": "c54"
+        },
+        "df62e": {
+          "collection": "c63"
+        }
+      },
+      "calls": [
+        {
+          "captured_at": "2026-12-12T19:17:41.619944+00:00",
+          "lane": "title_only_r3",
+          "prompt_sha256": "e277247864ff4a1bbffd6b78fc7726bf3084ef2dae385a8ebd98de0d9f50a228",
+          "document_ids": [
+            "d09eb",
+            "d13af",
+            "d206f",
+            "d26db",
+            "d350c",
+            "d3f91",
+            "d48d5",
+            "d4be7",
+            "d520e",
+            "d57bd",
+            "d62cd",
+            "d74ea",
+            "d752a",
+            "d870d",
+            "d8cb6",
+            "d98f1",
+            "da819",
+            "db70c",
+            "dc164",
+            "dde40",
+            "de41b",
+            "df109",
+            "df3b7",
+            "df62e"
+          ],
+          "message_end": {
+            "provider": "ustc",
+            "model": "qwen-flash",
+            "stopReason": "stop",
+            "api": "openai-completions",
+            "usage": {
+              "input": 1208,
+              "output": 432,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 1640,
+              "cost": {
+                "input": 0.003624,
+                "output": 0.0064800000000000005,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.010104
+              }
+            },
+            "text": "Looking at each title and matching it to the most fitting collection based on keywords related to room setup, printing, packing, ceramics, paper, and textiles.\n\n```json\n[\n  {\"id\":\"d09eb\",\"collection\":\"c20\"},\n  {\"id\":\"d13af\",\"collection\":\"c20\"},\n  {\"id\":\"d206f\",\"collection\":\"c63\"},\n  {\"id\":\"d26db\",\"collection\":\"c85\"},\n  {\"id\":\"d350c\",\"collection\":\"c54\"},\n  {\"id\":\"d3f91\",\"collection\":\"c20\"},\n  {\"id\":\"d48d5\",\"collection\":\"c85\"},\n  {\"id\":\"d4be7\",\"collection\":\"c63\"},\n  {\"id\":\"d520e\",\"collection\":\"c91\"},\n  {\"id\":\"d57bd\",\"collection\":\"c54\"},\n  {\"id\":\"d62cd\",\"collection\":\"c20\"},\n  {\"id\":\"d74ea\",\"collection\":\"c91\"},\n  {\"id\":\"d752a\",\"collection\":\"c63\"},\n  {\"id\":\"d870d\",\"collection\":\"c91\"},\n  {\"id\":\"d8cb6\",\"collection\":\"c37\"},\n  {\"id\":\"d98f1\",\"collection\":\"c37\"},\n  {\"id\":\"da819\",\"collection\":\"c20\"},\n  {\"id\":\"db70c\",\"collection\":\"c85\"},\n  {\"id\":\"dc164\",\"collection\":\"c63\"},\n  {\"id\":\"dde40\",\"collection\":\"c63\"},\n  {\"id\":\"de41b\",\"collection\":\"c63\"},\n  {\"id\":\"df109\",\"collection\":\"c63\"},\n  {\"id\":\"df3b7\",\"collection\":\"c54\"},\n  {\"id\":\"df62e\",\"collection\":\"c63\"}\n]\n```"
+          }
+        }
+      ]
+    }
+  },
+  "catalog": {
+    "root": {
+      "kb_id": "b344412d-4d11-4935-b129-9b97cb4531a6",
+      "name": "hmrs-20261213-final-r2",
+      "description": "Synthetic craft-showcase retrieval benchmark. Show Setup covers floor layout, printing and transport; Sample Studio covers ceramic, paper and cloth samples.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2",
+      "parent_id": null
+    },
+    "p17": {
+      "kb_id": "4d531bc1-fe83-44bd-a514-b8d33c7d0de4",
+      "name": "Show Setup",
+      "description": "Operational records for staging the craft showcase, from room arrangement through printed signs and transport.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Show Setup",
+      "parent_id": "b344412d-4d11-4935-b129-9b97cb4531a6"
+    },
+    "p42": {
+      "kb_id": "cfb8df9b-9bc3-4d45-89db-938a53133d52",
+      "name": "Sample Studio",
+      "description": "Workshop records for preparing ceramic, paper, and textile samples shown at the craft showcase.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Sample Studio",
+      "parent_id": "b344412d-4d11-4935-b129-9b97cb4531a6"
+    },
+    "c63": {
+      "kb_id": "8f6c1cfb-cd2b-4fa5-925f-6c589a16fdaa",
+      "name": "Floor Layout",
+      "description": "Room plans, fixture positions, access clearances, and physical details for setting out exhibits.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Show Setup\\Floor Layout",
+      "parent_id": "4d531bc1-fe83-44bd-a514-b8d33c7d0de4"
+    },
+    "c20": {
+      "kb_id": "f11f4e81-2ea6-47c3-bec2-1fb1978d2456",
+      "name": "Print Desk",
+      "description": "Proof and production notes for signs, captions, printed identifiers, and visitor directions.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Show Setup\\Print Desk",
+      "parent_id": "4d531bc1-fe83-44bd-a514-b8d33c7d0de4"
+    },
+    "c85": {
+      "kb_id": "032c9588-3b4a-439b-9689-9f9c1febd8f4",
+      "name": "Pack Bench",
+      "description": "Packing recipes, container assignments, protective materials, and handling at dispatch.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Show Setup\\Pack Bench",
+      "parent_id": "4d531bc1-fe83-44bd-a514-b8d33c7d0de4"
+    },
+    "c37": {
+      "kb_id": "6dffe76c-988e-4e11-833f-da9b0bbe870f",
+      "name": "Glaze Notes",
+      "description": "Ceramic sample records covering surface finish, tile marking, glaze trials, and inspection.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Sample Studio\\Glaze Notes",
+      "parent_id": "cfb8df9b-9bc3-4d45-89db-938a53133d52"
+    },
+    "c54": {
+      "kb_id": "d0141a4d-6a81-408d-8764-da3408690350",
+      "name": "Paper Notes",
+      "description": "Paper sample records covering stock, folding, grain direction, and assembly of demonstration pieces.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Sample Studio\\Paper Notes",
+      "parent_id": "cfb8df9b-9bc3-4d45-89db-938a53133d52"
+    },
+    "c91": {
+      "kb_id": "cc04f377-c404-481d-8d0c-b0202bbba17a",
+      "name": "Cloth Notes",
+      "description": "Textile sample records covering seams, edges, weave orientation, and display preparation.",
+      "doc_count": 0,
+      "path": "hmrs-20261213-final-r2\\Sample Studio\\Cloth Notes",
+      "parent_id": "cfb8df9b-9bc3-4d45-89db-938a53133d52"
+    }
+  },
+  "fixture_sha256": "63e02fdbc8bf8455c41589dce513b1fcb8ba7138868f22984db29e31646804fc",
+  "prefix": "hmrs-20261213-final-r2",
+  "transport": "http://127.0.0.1:8000/sse",
+  "engine": "OMP",
+  "requested_model": "ustc/qwen-flash",
+  "omp_flags": [
+    "--model=ustc/qwen-flash",
+    "--mode=json",
+    "--thinking=off",
+    "--no-tools",
+    "--no-skills",
+    "--no-context-files",
+    "--no-extensions",
+    "--no-session",
+    "--system-prompt=You classify synthetic craft-showcase records. You have no tools. Use only the supplied data and reply directly with the requested JSON.",
+    "--max-time=90s",
+    "-p"
+  ],
+  "rejected_model_responses": [
+    {
+      "captured_at": "2026-12-12T19:16:28.450499+00:00",
+      "lane": "content_r3",
+      "prompt_sha256": "f4bde55653575a7926016ae27738b991d77baac5ca0d71dd01f82507c4687f34",
+      "document_ids": [
+        "d09eb",
+        "d13af",
+        "d206f",
+        "d26db",
+        "d350c",
+        "d3f91"
+      ],
+      "message_end": {
+        "provider": "ustc",
+        "model": "qwen-flash",
+        "stopReason": "stop",
+        "api": "openai-completions",
+        "usage": {
+          "input": 1987,
+          "output": 494,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2481,
+          "cost": {
+            "input": 0.005961,
+            "output": 0.00741,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0.013371000000000001
+          }
+        },
+        "text": "```json\n[\n  {\n    \"id\": \"d09eb\",\n    \"collection\": \"c20\",\n    \"description\": \"Bracken exhibit caption strip on pale gray stock, printed with a condensed typeface and wide trim margin, read from the visitor approach side.\",\n    \"tags\": [\"pale gray stock\", \"condensed typeface\", \"wide white margin\"]\n  },\n  {\n    \"id\": \"d13af\",\n    \"collection\": \"c85\",\n    \"description\": \"Mica title cards travel flat between plain boards with a semicircular finger notch, sorted by print run and separated from older proofs.\",\n    \"tags\": [\"semicircular finger notch\", \"separate envelope\", \"tray liner\"]\n  },\n  {\n    \"id\": \"d206f\",\n    \"collection\": \"c37\",\n    \"description\": \"Rill square tiles inspected under side lighting for satin finish, with a glossy reference tile used for comparison during surface checks.\",\n    \"tags\": [\"satin finish\", \"lightly textured mold\", \"side lighting\"]\n  },\n  {\n    \"id\": \"d26db\",\n    \"collection\": \"c54\",\n    \"description\": \"Mica folded sample blanks scored on the main hinge with grain parallel to it, stored flat under board to prevent sprung corners.\",\n    \"tags\": [\"grain parallel\", \"score the main hinge\", \"trial pile\"]\n  },\n  {\n    \"id\": \"d350c\",\n    \"collection\": \"c91\",\n    \"description\": \"Signed Twill work card specifies 14 mm side-edge turns and an unbleached cotton tape loop for the hanging strip display.\",\n    \"tags\": [\"14 mm turn\", \"diagonal line\", \"unbleached cotton tape\"]\n  },\n  {\n    \"id\": \"d3f91\",\n    \"collection\": \"c20\",\n    \"description\": \"Approved Mica title card press proof with a 9 mm gap below the title, edition mark on the back, checked before releasing remaining bundles.\",\n    \"tags\": [\"9 mm gap\", \"printing mark\", \"production proof\"]\n  }\n]\n```"
+      },
+      "reason": "d206f: non-literal or duplicate tags: ['satin finish', 'lightly textured mold', 'side lighting']"
+    },
+    {
+      "captured_at": "2026-12-12T19:16:55.195911+00:00",
+      "lane": "content_r3",
+      "prompt_sha256": "98ace6d236583853629b86a912f871cc63776c16f89752b15d5d30377b778c93",
+      "document_ids": [
+        "d48d5",
+        "d4be7",
+        "d520e",
+        "d57bd",
+        "d62cd",
+        "d74ea"
+      ],
+      "message_end": {
+        "provider": "ustc",
+        "model": "qwen-flash",
+        "stopReason": "stop",
+        "api": "openai-completions",
+        "usage": {
+          "input": 1990,
+          "output": 519,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2509,
+          "cost": {
+            "input": 0.0059700000000000005,
+            "output": 0.007785,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0.013755
+          }
+        },
+        "text": "```json\n[\n  {\n    \"id\": \"d48d5\",\n    \"collection\": \"c85\",\n    \"description\": \"Cove cloth swatch packing card allowing 18 sleeves per shallow square box, with smooth tissue between sleeve and lid and a single wide paper band closure.\",\n    \"tags\": [\"Cove box\", \"smooth tissue\", \"sleeve position\"]\n  },\n  {\n    \"id\": \"d4be7\",\n    \"collection\": \"c91\",\n    \"description\": \"Cove cloth swatch display instructions for hanging the raised rib vertically, with folded corners held by removable brass clips and turned corners kept unflattened.\",\n    \"tags\": [\"raised rib\", \"removable brass clip\", \"turn corners\"]\n  },\n  {\n    \"id\": \"d520e\",\n    \"collection\": \"c85\",\n    \"description\": \"Spindle loan crate packing guide using split felt rings between nested winding forms, sized so each lifts free without rubbing the rim below.\",\n    \"tags\": [\"winding forms\", \"felt rings\", \"paper inventory\"]\n  },\n  {\n    \"id\": \"d57bd\",\n    \"collection\": \"c54\",\n    \"description\": \"Fold fan assembly sheet specifying 160 gsm stock, scoring from the unprinted face, and closing each fan base with a linen tab for the display batch.\",\n    \"tags\": [\"160 gsm\", \"scoring order\", \"linen tab\"]\n  },\n  {\n    \"id\": \"d62cd\",\n    \"collection\": \"c20\",\n    \"description\": \"Mica title card press proof from 16 May, showing the edition mark on the front, a 12 mm gap below the title, and centered text above the caption.\",\n    \"tags\": [\"edition mark\", \"line breaks\", \"white margins\"]\n  },\n  {\n    \"id\": \"d74ea\",\n    \"collection\": \"c37\",\n    \"description\": \"Reed tile finish record from the 10 May trial tray, specifying fir-green glaze on pale clay with a graphite underside line and a shallow ridge inspection.\",\n    \"tags\": [\"fir-green glaze\", \"shallow ridge\", \"graphite line\"]\n  }\n]\n```"
+      },
+      "reason": "d4be7: non-literal or duplicate tags: ['raised rib', 'removable brass clip', 'turn corners']"
+    }
+  ],
+  "mcp_preflight": {
+    "tool": "kb_project_status",
+    "at": "2026-12-12T19:17:56.192297+00:00"
+  },
+  "assignment_comparison": {
+    "content": {
+      "correct": 24,
+      "total": 24,
+      "documents": {
+        "d09eb": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d13af": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d206f": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d26db": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d350c": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d3f91": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d48d5": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d4be7": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d520e": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d57bd": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d62cd": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d74ea": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d752a": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "d870d": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d8cb6": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d98f1": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "da819": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "db70c": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "dc164": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "dde40": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "de41b": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "df109": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "df3b7": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "df62e": {
+          "gold": "c63",
+          "assigned": "c63"
+        }
+      }
+    },
+    "title_only": {
+      "correct": 11,
+      "total": 24,
+      "documents": {
+        "d09eb": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d13af": {
+          "gold": "c85",
+          "assigned": "c20"
+        },
+        "d206f": {
+          "gold": "c37",
+          "assigned": "c63"
+        },
+        "d26db": {
+          "gold": "c54",
+          "assigned": "c85"
+        },
+        "d350c": {
+          "gold": "c91",
+          "assigned": "c54"
+        },
+        "d3f91": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d48d5": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d4be7": {
+          "gold": "c91",
+          "assigned": "c37"
+        },
+        "d520e": {
+          "gold": "c85",
+          "assigned": "c91"
+        },
+        "d57bd": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d62cd": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d74ea": {
+          "gold": "c37",
+          "assigned": "c91"
+        },
+        "d752a": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "d870d": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d8cb6": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d98f1": {
+          "gold": "c91",
+          "assigned": "c37"
+        },
+        "da819": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "db70c": {
+          "gold": "c37",
+          "assigned": "c85"
+        },
+        "dc164": {
+          "gold": "c54",
+          "assigned": "c63"
+        },
+        "dde40": {
+          "gold": "c20",
+          "assigned": "c63"
+        },
+        "de41b": {
+          "gold": "c63",
+          "assigned": "c85"
+        },
+        "df109": {
+          "gold": "c85",
+          "assigned": "c37"
+        },
+        "df3b7": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "df62e": {
+          "gold": "c63",
+          "assigned": "c63"
+        }
+      }
+    },
+    "content_r2": {
+      "correct": 24,
+      "total": 24,
+      "documents": {
+        "d09eb": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d13af": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d206f": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d26db": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d350c": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d3f91": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d48d5": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d4be7": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d520e": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d57bd": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d62cd": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d74ea": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d752a": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "d870d": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d8cb6": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d98f1": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "da819": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "db70c": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "dc164": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "dde40": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "de41b": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "df109": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "df3b7": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "df62e": {
+          "gold": "c63",
+          "assigned": "c63"
+        }
+      }
+    },
+    "title_only_r2": {
+      "correct": 11,
+      "total": 24,
+      "documents": {
+        "d09eb": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d13af": {
+          "gold": "c85",
+          "assigned": "c20"
+        },
+        "d206f": {
+          "gold": "c37",
+          "assigned": "c63"
+        },
+        "d26db": {
+          "gold": "c54",
+          "assigned": "c85"
+        },
+        "d350c": {
+          "gold": "c91",
+          "assigned": "c54"
+        },
+        "d3f91": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d48d5": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d4be7": {
+          "gold": "c91",
+          "assigned": "c63"
+        },
+        "d520e": {
+          "gold": "c85",
+          "assigned": "c91"
+        },
+        "d57bd": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d62cd": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d74ea": {
+          "gold": "c37",
+          "assigned": "c91"
+        },
+        "d752a": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "d870d": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d8cb6": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d98f1": {
+          "gold": "c91",
+          "assigned": "c63"
+        },
+        "da819": {
+          "gold": "c63",
+          "assigned": "c20"
+        },
+        "db70c": {
+          "gold": "c37",
+          "assigned": "c85"
+        },
+        "dc164": {
+          "gold": "c54",
+          "assigned": "c63"
+        },
+        "dde40": {
+          "gold": "c20",
+          "assigned": "c63"
+        },
+        "de41b": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "df109": {
+          "gold": "c85",
+          "assigned": "c37"
+        },
+        "df3b7": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "df62e": {
+          "gold": "c63",
+          "assigned": "c63"
+        }
+      }
+    },
+    "content_r3": {
+      "correct": 24,
+      "total": 24,
+      "documents": {
+        "d09eb": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d13af": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d206f": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d26db": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d350c": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d3f91": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d48d5": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d4be7": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d520e": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d57bd": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d62cd": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d74ea": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d752a": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "d870d": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d8cb6": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d98f1": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "da819": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "db70c": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "dc164": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "dde40": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "de41b": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "df109": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "df3b7": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "df62e": {
+          "gold": "c63",
+          "assigned": "c63"
+        }
+      }
+    },
+    "title_only_r3": {
+      "correct": 11,
+      "total": 24,
+      "documents": {
+        "d09eb": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d13af": {
+          "gold": "c85",
+          "assigned": "c20"
+        },
+        "d206f": {
+          "gold": "c37",
+          "assigned": "c63"
+        },
+        "d26db": {
+          "gold": "c54",
+          "assigned": "c85"
+        },
+        "d350c": {
+          "gold": "c91",
+          "assigned": "c54"
+        },
+        "d3f91": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d48d5": {
+          "gold": "c85",
+          "assigned": "c85"
+        },
+        "d4be7": {
+          "gold": "c91",
+          "assigned": "c63"
+        },
+        "d520e": {
+          "gold": "c85",
+          "assigned": "c91"
+        },
+        "d57bd": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "d62cd": {
+          "gold": "c20",
+          "assigned": "c20"
+        },
+        "d74ea": {
+          "gold": "c37",
+          "assigned": "c91"
+        },
+        "d752a": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "d870d": {
+          "gold": "c91",
+          "assigned": "c91"
+        },
+        "d8cb6": {
+          "gold": "c37",
+          "assigned": "c37"
+        },
+        "d98f1": {
+          "gold": "c91",
+          "assigned": "c37"
+        },
+        "da819": {
+          "gold": "c63",
+          "assigned": "c20"
+        },
+        "db70c": {
+          "gold": "c37",
+          "assigned": "c85"
+        },
+        "dc164": {
+          "gold": "c54",
+          "assigned": "c63"
+        },
+        "dde40": {
+          "gold": "c20",
+          "assigned": "c63"
+        },
+        "de41b": {
+          "gold": "c63",
+          "assigned": "c63"
+        },
+        "df109": {
+          "gold": "c85",
+          "assigned": "c63"
+        },
+        "df3b7": {
+          "gold": "c54",
+          "assigned": "c54"
+        },
+        "df62e": {
+          "gold": "c63",
+          "assigned": "c63"
+        }
+      }
+    }
+  },
+  "verified_at": "2026-12-12T19:18:07.728562+00:00",
+  "receipt_paths": {
+    "auto_index": 24
+  }
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "stage": "shelf_fallback",
+    "ids": [
+      "q24",
+      "q29"
+    ],
+    "attempt": 1,
+    "seconds": 2.772813999967184,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 1118,
+      "output": 57,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 1175,
+      "cost": {
+        "input": 0.003354,
+        "output": 0.0008550000000000001,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.004209
+      }
+    },
+    "prompt_chars": 3184,
+    "error_type": null
+  },
+  {
+    "stage": "shelf_fallback",
+    "ids": [
+      "q04",
+      "q07",
+      "q09",
+      "q14",
+      "q19"
+    ],
+    "attempt": 1,
+    "seconds": 4.6690314000006765,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 2005,
+      "output": 102,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2107,
+      "cost": {
+        "input": 0.006015,
+        "output": 0.0015300000000000001,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.0075450000000000005
+      }
+    },
+    "prompt_chars": 6939,
+    "error_type": null
+  },
+  {
+    "stage": "answer_fallback",
+    "ids": [
+      "q04",
+      "q07",
+      "q09",
+      "q14"
+    ],
+    "attempt": 1,
+    "seconds": 5.467294899979606,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 2854,
+      "output": 100,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2954,
+      "cost": {
+        "input": 0.008562,
+        "output": 0.0015,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.010062
+      }
+    },
+    "prompt_chars": 11312,
+    "error_type": null
+  },
+  {
+    "stage": "answer_fallback",
+    "ids": [
+      "q19",
+      "q24",
+      "q29"
+    ],
+    "attempt": 1,
+    "seconds": 9.680882499960717,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 2278,
+      "output": 87,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2365,
+      "cost": {
+        "input": 0.006834,
+        "output": 0.001305,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.008139
+      }
+    },
+    "prompt_chars": 8678,
+    "error_type": null
+  }
+]

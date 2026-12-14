@@ -1,0 +1,40 @@
+\subsection{RQ3: where evidence is lost}
+\input{recorded-results}
+\HMRSwide{fig_scope_attribution}{Coverage of the annotated source leaves for the 18 unrestricted answerable questions. Each panel shows coverage after parent selection, after catalogue-first leaf selection and under direct flat-facet selection, from left to right. Left: primary run; right: independent re-execution. Circles and diamonds denote the first and second replicates respectively; horizontal offsets separate coincident counts.}{fig:scope}
+
+The primary first replicate covered 15/18 questions at the parent stage and the same 15 at the leaf stage; flat facets covered all 18. In the primary second replicate, one question was lost at the parent decision and one at the leaf decision (17 to 16, versus 18 for flat facets). The re-execution recorded parent/leaf/facet counts of 14/13/18 and 14/13/17 (Fig.~\ref{fig:scope}). Thus, the loss precedes ranking on several questions in every replicate, but scope agreement alone does not ensure recovery. In the last replicate the hierarchy still covered 13 questions while only eight were answered exactly (Table~\ref{tab:matched}); ten hierarchical rows across all 30 items ended in explicit errors. Counting leaf coverage and exact answers separately exposes this gap.
+
+The primary first replicate distinguishes three outcomes of parent-stage loss. On q08 the route failed before any source read; on q22 a read supported only part of the answer. On q11, the question asked what prevents nested winding forms from rubbing. The output quoted the annotated sentence naming felt rings and marked the answer \texttt{complete}, although neither the named document nor its passage appeared in the read or pack trace. The deterministic rubric rejects that response. A different scope miss (q06) returned \texttt{complete} in the second primary replicate. In the independent execution, no catalogue-first scope miss was labelled \texttt{complete}; q06 was labelled \texttt{not\_found} in both repeats. These observations reject the prediction that answer status always signals scope loss without implying a stable rate for this failure mode.
+
+\subsection{Verification and matched alternatives}
+\HMRSwide{fig_frontier}{Exact answers out of 18 versus cumulative source characters per question (thousands, with read reuse). Panels in reading order show the two primary replicates and then the two re-execution replicates. Open circles: catalogue-first; filled circles: flat facets; diamonds: targeted verification; squares: BM25; triangles: dense--BM25 fusion. Unbudgeted reading (15.941 thousand characters) lies outside the horizontal range.}{fig:frontier}
+
+\begin{HMRStable}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Primary replicate trace for selected policies and the unbudgeted control. Pack counts named passages; All counts correct responses; Errors counts terminal error rows. Characters give mean cumulative source text per question with read reuse.}
+\label{tab:trace-cost}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Pack & All & Errors & Chars. \\
+\midrule
+Catalogue-first & 27 & 25 & 2 & 1,546 \\
+Flat facets & 30 & 30 & 0 & 1,972 \\
+Targeted verification & 29 & 28 & 0 & 1,865 \\
+Flat BM25 & 30 & 29 & 0 & 1,834 \\
+Dense--BM25 RRF & 25 & 22 & 5 & 1,776 \\
+Unbudgeted reading & 30 & 28 & 0 & 15,941 \\
+\bottomrule
+\end{tabular}
+\end{HMRStable}
+
+Targeted verification attempted a second pass on eight primary questions: six absent-fact questions and two answerable misses. It recovered both answerable items (q08 and q22) after reading the missing sources, from 15/18 to 17/18 (paired 2--0, $p=0.500$). It did not run for q11, whose first pass had declared completion. The mean text in the reads underlying the returned result rose from 1,546 to 1,813 characters. Counting both passes instead, averaged over all 30 questions, gives 1,865 characters with read reuse or 2,102 when rereads are charged (21\% or 36\% above catalogue-first). Exact recovery in the other three replicates rose by one, five and nine answers. Cumulative reading with reuse increased by 10\%, 18\% and 58\% in those replicates, respectively. Targeted and all-eligible widening scored equally in three replicates; the targeted union led by one in the other. Its cumulative read cost was not always lower (Fig.~\ref{fig:frontier}; full records in the companion).
+
+Flat facets and all-eligible dense search outscored catalogue-first on exact recovery in all four replicates. Flat facets reached 13/18 in the last replicate, not 18/18. BM25 scored 18, 17, 18 and 18 out of 18, at lower cumulative reading volume than targeted verification in each replicate (Table~\ref{tab:trace-cost}; Fig.~\ref{fig:frontier}). RRF reached 18/18 in three replicates but scored 15/18 in the first primary replicate, which recorded five selection parse failures across 30 items; these failures are counted. The comparison therefore measures complete retrieval policies under a common interface, not just ranker quality. Unbudgeted reading consumed 15,941 characters per question and scored 17--18/18, rather than consistently improving accuracy. On restricted questions it scored four and five out of six in the primary replicates, versus six in each with ungated shortest-first packing. The verification policy did not expand restricted scopes and returned all six absent-fact abstentions in each replicate. This does not imply all policies abstain: in the last re-execution replicate, all-eligible dense retrieval answered an absent supplier question (q14) with a sentence about packaging, which did not identify any supplier.
+
+\subsection{Ablations and evidence-only replays}
+\HMRSwide{fig_gate_packing}{Passage-admission replay on fixed catalogue-first read pools. Left: primary run; right: independent re-execution. Circles on solid lines and diamonds on dashed lines denote the first and second replicates. The axes give the admission threshold and number of named passages retained out of 30. The replay does not regenerate answers.}{fig:gate-pack}
+
+Keeping only the first parent reduced exact recovery from 15 to 8 and 16 to 9 in the primary run (both paired 7--0, $p=0.016$), but tied catalogue-first at eight in the last re-execution replicate. Removing description-based document selection increased reading from 1,546 to 2,242 characters in the first primary replicate without changing the exact count. In the last re-execution replicate it increased both reading and exact recovery (1,605 to 2,396 characters; 8 to 13 exact). Descriptions thus reduced reading in these comparisons but did not reliably preserve recovery.
+
+On identical read pools, threshold 0.5 reduced packed gold from 27 to 20 and 28 to 20 in the primary replicates, and from 25 to 17 and 16 to 10 in the re-execution (Fig.~\ref{fig:gate-pack}). With shortest-first packing held constant, exact answers decreased from 14 to 12 in the first primary replicate and from 13 to 10 in the first re-execution replicate. The coverage replay isolates the gate's effect; differences in generated answers also include response variability. In a separate replay with a common candidate pool, dense and RRF ordering placed a gold document in the top three on all 18 answerable questions; verifier ordering did so on 12. Mean gold-document rank was 1.11 for dense ordering and 3.17 for verifier ordering. Document ranking and passage admission consequently require separate validation under a three-read limit.

@@ -1,0 +1,454 @@
+{
+  "phase": "after",
+  "utc": "2026-12-13T06:08:42+00:00",
+  "listeners": {
+    "web": {
+      "port": 6789,
+      "processes": [
+        {
+          "pid": 124704,
+          "ppid": 96492,
+          "created": "2026-12-13T06:07:59.6004900Z",
+          "cmd": "C:\\nvm4w\\nodejs\\node.exe D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\web\\node_modules\\nuxt\\bin\\nuxt.mjs dev --host 0.0.0.0 --port 6789",
+          "parent_cmd": "C:\\nvm4w\\nodejs\\node.exe start.mjs"
+        }
+      ]
+    },
+    "backend": {
+      "port": 8770,
+      "processes": [
+        {
+          "pid": 82300,
+          "ppid": 110200,
+          "created": "2026-12-13T06:07:58.1451711Z",
+          "cmd": "\"D:\\anaconda3\\python.exe\" main.py",
+          "parent_cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.venv\\Scripts\\python.exe main.py"
+        }
+      ]
+    },
+    "mcp": {
+      "port": 8000,
+      "processes": [
+        {
+          "pid": 110716,
+          "ppid": 114272,
+          "created": "2026-12-13T06:08:27.1719448Z",
+          "cmd": "\"D:\\anaconda3\\python.exe\" -X utf8 kb-mcp/server.py --http",
+          "parent_cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\kb-mcp\\.venv\\Scripts\\python.exe -X utf8 kb-mcp/server.py --http"
+        }
+      ]
+    },
+    "neo4j": {
+      "port": 7687,
+      "processes": [
+        {
+          "pid": 91352,
+          "ppid": 122060,
+          "created": "2026-12-13T06:08:15.0310631Z",
+          "cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\jdk-17.0.20+8-jre\\bin\\java.exe -cp D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\\plugins\\*;D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\\conf\\*;D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\\lib\\* -Dfile.encoding=UTF-8 -Xms1048576",
+          "parent_cmd": "\"D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\jdk-17.0.20+8-jre\\bin\\java.exe\" -cp \"D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0/lib/*\" -Dbasedir=\"D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.neo4j\\neo4j-community-5.20.0\" org.neo4j.server.startup.Neo4jCommand \"console\""
+        }
+      ]
+    },
+    "laya": {
+      "port": 8791,
+      "processes": [
+        {
+          "pid": 111892,
+          "ppid": 115104,
+          "created": "2026-12-13T06:08:35.4782076Z",
+          "cmd": "\"D:\\anaconda3\\python.exe\" D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\kb-mcp\\laya_worker.py",
+          "parent_cmd": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\.venv\\Scripts\\python.exe D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\kb-mcp\\laya_worker.py"
+        }
+      ]
+    }
+  },
+  "catalog": {
+    "success": true,
+    "collections": 53,
+    "sha256": "5864a1774d8d44f636b47acd124d11352ee82383884b0331209dd282570a49fe"
+  },
+  "project_status": {
+    "ok": true,
+    "seconds": 2.04,
+    "ready": true,
+    "status": null,
+    "services": {
+      "backend": {
+        "port": 8770,
+        "port_listening": true,
+        "http_ok": true,
+        "detail": "HTTP 200",
+        "pid": 82300,
+        "url": "http://localhost:8770",
+        "log_path": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\backend\\logs\\desktop-stdout.log"
+      },
+      "web": {
+        "port": 6789,
+        "port_listening": true,
+        "http_ok": true,
+        "detail": "HTTP 200",
+        "pid": 124704,
+        "url": "http://127.0.0.1:6789",
+        "log_path": "D:\\codes\\ClaudeGPT\\rag_project\\rag-knowledge\\web\\logs\\desktop-stdout.log"
+      },
+      "neo4j": {
+        "bolt_port": 7687,
+        "bolt_listening": true,
+        "http_port": 7474,
+        "http_listening": true,
+        "log_path": "(docker-managed)"
+      },
+      "mineru": {
+        "available": true,
+        "detail": "HTTP 200"
+      }
+    }
+  },
+  "backend_status": {
+    "ok": true,
+    "seconds": 0.92,
+    "status": "healthy",
+    "vector": {
+      "ready": true,
+      "embedding_available": true
+    },
+    "health_keys": [
+      "keyword_index",
+      "status",
+      "vector"
+    ],
+    "keyword_index": {
+      "ready": false,
+      "building": true
+    }
+  },
+  "warmup": {
+    "keyword_build_wait_seconds": 102.0,
+    "keyword_index_state_at_gate": {
+      "ready": true,
+      "building": false
+    },
+    "embedding_search_attempts": [
+      {
+        "seconds": 23.6,
+        "success": true,
+        "status": "completed",
+        "count": 1,
+        "degraded": false
+      }
+    ],
+    "first_embedding_search_seconds": 23.6,
+    "embedding_warm_seconds": 23.6,
+    "observed_utc": "2026-12-13T06:11:03+00:00"
+  },
+  "http": {
+    "backend_health": {
+      "status": 200,
+      "body": "{\"status\":\"healthy\"}"
+    },
+    "web_root": {
+      "status": 200,
+      "body": "<!DOCTYPE html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>RAG Knowledge Base — Intelligent Document Management</title>\n<link rel=\"modulepreload\" as=\"script\" crossorigin href=\"/_nuxt/D:/codes/ClaudeGPT/rag_project/rag-knowledge/web"
+    }
+  },
+  "http_utc": "2026-12-13T06:11:03+00:00",
+  "model": {
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop": "stop",
+    "exit_code": 0,
+    "seconds": 12.0,
+    "usage": {
+      "input": 2743,
+      "output": 2,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2745,
+      "cost": {
+        "input": 0.008229,
+        "output": 3e-05,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.008259
+      }
+    },
+    "pass": true
+  },
+  "canary": {
+    "name": "hmrs-20261213-canary-r3",
+    "pass": true,
+    "failed_steps": [],
+    "steps": [
+      {
+        "step": "create_root",
+        "tool": "kb_create",
+        "ok": true,
+        "seconds": 0.36,
+        "success": true,
+        "detail": {
+          "id": "57f817d6-54a7-4f69-bc08-c75a9914c367"
+        }
+      },
+      {
+        "step": "create_child",
+        "tool": "kb_create",
+        "ok": true,
+        "seconds": 0.27,
+        "success": true,
+        "detail": {
+          "id": "7f10116d-3ee1-417a-9d58-073baed5de2e"
+        }
+      },
+      {
+        "step": "create_document",
+        "tool": "kb_doc_create",
+        "ok": true,
+        "seconds": 0.31,
+        "success": true,
+        "detail": {
+          "id": "3c1d415e-846a-46bf-9459-21a9243396ed",
+          "path": "hmrs-20261213-canary-r3/hmrs-20261213-canary-r3-child/canary.md",
+          "task": "1dbc525f8c6b"
+        }
+      },
+      {
+        "step": "auto_index",
+        "tool": "kb_task_status",
+        "ok": true,
+        "detail": {
+          "status": "done",
+          "chunks": 1
+        }
+      },
+      {
+        "step": "read_back",
+        "tool": "kb_doc_read",
+        "ok": true,
+        "seconds": 0.22,
+        "success": true,
+        "detail": {
+          "equal": true
+        }
+      },
+      {
+        "step": "scoped_vector",
+        "tool": "kb_search_vector",
+        "ok": true,
+        "seconds": 0.33,
+        "success": true,
+        "detail": {
+          "hits": 1
+        }
+      },
+      {
+        "step": "list_shelf",
+        "tool": "kb_get_documents",
+        "ok": true,
+        "seconds": 0.22,
+        "success": true,
+        "detail": {
+          "count": 1
+        }
+      },
+      {
+        "step": "batch_auto_index",
+        "tool": "kb_task_status",
+        "ok": true,
+        "detail": {
+          "documents": 24,
+          "by_status": {
+            "done": 24
+          },
+          "unsettled": 0,
+          "errors": []
+        }
+      },
+      {
+        "step": "rename",
+        "tool": "kb_doc_update_meta",
+        "ok": true,
+        "seconds": 5.4,
+        "success": true,
+        "detail": {
+          "path": "hmrs-20261213-canary-r3/hmrs-20261213-canary-r3-child/canary-renamed.md"
+        }
+      },
+      {
+        "step": "move_child_to_parent",
+        "tool": "kb_doc_move",
+        "ok": true,
+        "seconds": 2.92,
+        "success": true,
+        "detail": {
+          "path": "hmrs-20261213-canary-r3/canary-renamed.md",
+          "reported_moved": null,
+          "changed_folder": true
+        }
+      },
+      {
+        "step": "move_parent_to_child",
+        "tool": "kb_doc_move",
+        "ok": true,
+        "seconds": 5.15,
+        "success": true,
+        "detail": {
+          "path": "hmrs-20261213-canary-r3/hmrs-20261213-canary-r3-child/canary-renamed.md",
+          "reported_moved": null,
+          "changed_folder": true
+        }
+      },
+      {
+        "step": "same_kb_move_is_noop",
+        "tool": "kb_doc_move",
+        "ok": true,
+        "seconds": 0.21,
+        "success": true,
+        "detail": {
+          "path": "hmrs-20261213-canary-r3/hmrs-20261213-canary-r3-child/canary-renamed.md",
+          "reported_moved": false,
+          "changed_folder": false
+        }
+      },
+      {
+        "step": "forced_reindex",
+        "tool": "kb_reindex",
+        "ok": true,
+        "seconds": 0.19,
+        "success": true,
+        "detail": {
+          "task": "26c3c233c242"
+        }
+      },
+      {
+        "step": "forced_reindex_settled",
+        "tool": "kb_task_status",
+        "ok": true,
+        "detail": {
+          "status": "done",
+          "chunks": null
+        }
+      },
+      {
+        "step": "unscoped_search_concurrent",
+        "tool": "kb_search_vector",
+        "ok": true,
+        "detail": {
+          "outcomes": [
+            {
+              "seconds": 4.2,
+              "success": true,
+              "status": "completed",
+              "count": 1,
+              "degraded": false
+            },
+            {
+              "seconds": 4.2,
+              "success": true,
+              "status": "completed",
+              "count": 1,
+              "degraded": false
+            }
+          ]
+        }
+      },
+      {
+        "step": "stats",
+        "tool": "kb_search_stats",
+        "ok": true,
+        "seconds": 0.18,
+        "success": true,
+        "detail": {
+          "has_stats": true
+        }
+      },
+      {
+        "step": "stale_check",
+        "tool": "experience_check_stale",
+        "ok": true,
+        "seconds": 0.25,
+        "success": true,
+        "detail": {}
+      },
+      {
+        "step": "laya_engine",
+        "tool": "kb_laya_judge",
+        "ok": true,
+        "seconds": 3.77,
+        "success": null,
+        "detail": {
+          "real_engine": true,
+          "scored": 1
+        }
+      },
+      {
+        "step": "keyword_index_ready",
+        "tool": "backend_status",
+        "ok": true,
+        "detail": {
+          "already_ready": true
+        }
+      },
+      {
+        "step": "two_stage",
+        "tool": "kb_search_two_stage",
+        "ok": true,
+        "seconds": 1.01,
+        "success": true,
+        "detail": {
+          "count": null
+        }
+      },
+      {
+        "step": "delete_document",
+        "tool": "kb_doc_delete",
+        "ok": true,
+        "seconds": 0.26,
+        "success": true,
+        "detail": {}
+      },
+      {
+        "step": "delete_collection",
+        "tool": "kb_delete",
+        "ok": true,
+        "seconds": 0.63,
+        "success": true,
+        "detail": {}
+      },
+      {
+        "step": "cascade_settled",
+        "tool": "kb_list",
+        "ok": true,
+        "detail": {
+          "waited_seconds": 0
+        }
+      }
+    ],
+    "seconds": 21.7
+  },
+  "catalog_after_canary": {
+    "collections": 53,
+    "sha256": "5864a1774d8d44f636b47acd124d11352ee82383884b0331209dd282570a49fe"
+  },
+  "keyword_index_after_canary": {
+    "ready": false,
+    "building": false
+  },
+  "checks": {
+    "all_ports_listening": {
+      "web": true,
+      "backend": true,
+      "mcp": true,
+      "neo4j": true,
+      "laya": true
+    },
+    "backend_healthy": true,
+    "web_serving": true,
+    "mcp_ready": true,
+    "vector_ready": true,
+    "model_is_qwen_flash": true,
+    "warm_before_canary": true,
+    "canary": true
+  },
+  "pass": true
+}

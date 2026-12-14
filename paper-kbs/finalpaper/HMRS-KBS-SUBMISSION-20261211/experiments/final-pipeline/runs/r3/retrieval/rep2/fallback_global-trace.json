@@ -1,0 +1,667 @@
+{
+  "model": "ustc/qwen-flash",
+  "seconds": 49.0,
+  "model_invocations": 9,
+  "questions": {
+    "q01": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c63",
+        "c85",
+        "c20"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "de41b",
+        "d206f",
+        "db70c"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "de41b",
+        "d206f",
+        "db70c"
+      ],
+      "added_source_chars": 2375,
+      "added_tool_calls": 9
+    },
+    "q02": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "de41b",
+        "d206f",
+        "db70c"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "de41b",
+        "d206f",
+        "db70c"
+      ],
+      "added_source_chars": 2375,
+      "added_tool_calls": 13
+    },
+    "q03": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "da819",
+        "df62e",
+        "d752a"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "da819",
+        "df62e",
+        "d752a"
+      ],
+      "added_source_chars": 2429,
+      "added_tool_calls": 13
+    },
+    "q04": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c85"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d520e",
+        "df109",
+        "d26db"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d520e",
+        "df109",
+        "d26db"
+      ],
+      "added_source_chars": 2384,
+      "added_tool_calls": 13
+    },
+    "q05": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q06": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c54",
+        "c37"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d3f91",
+        "d62cd",
+        "d13af"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d3f91",
+        "d62cd",
+        "d13af"
+      ],
+      "added_source_chars": 2398,
+      "added_tool_calls": 11
+    },
+    "q07": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c54",
+        "c91",
+        "c63"
+      ],
+      "expanded": true,
+      "second_pass_status": "partial",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c20",
+        "c85",
+        "c37"
+      ],
+      "second_pass_picks": [
+        "d09eb",
+        "d98f1",
+        "d870d"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d09eb"
+      ],
+      "added_source_chars": 842,
+      "added_tool_calls": 7
+    },
+    "q08": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d3f91",
+        "d62cd"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d3f91",
+        "d62cd"
+      ],
+      "added_source_chars": 1595,
+      "added_tool_calls": 12
+    },
+    "q09": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d09eb",
+        "d98f1",
+        "d870d"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d09eb",
+        "d98f1",
+        "d870d"
+      ],
+      "added_source_chars": 2458,
+      "added_tool_calls": 13
+    },
+    "q10": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": false
+    },
+    "q11": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c85",
+        "c63"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c20",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d520e"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d520e"
+      ],
+      "added_source_chars": 809,
+      "added_tool_calls": 9
+    },
+    "q12": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c85",
+        "c91"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c37",
+        "c54"
+      ],
+      "second_pass_picks": [
+        "d48d5",
+        "d4be7",
+        "df109"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d48d5",
+        "d4be7",
+        "df109"
+      ],
+      "added_source_chars": 2401,
+      "added_tool_calls": 11
+    },
+    "q13": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c85"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "df109",
+        "d48d5",
+        "d870d"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "df109",
+        "d48d5",
+        "d870d"
+      ],
+      "added_source_chars": 2356,
+      "added_tool_calls": 13
+    },
+    "q14": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c85"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d48d5",
+        "df109",
+        "d4be7"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d48d5",
+        "df109",
+        "d4be7"
+      ],
+      "added_source_chars": 2401,
+      "added_tool_calls": 13
+    },
+    "q15": {
+      "first_pass_status": "error",
+      "first_pass_scope": [
+        "c20"
+      ],
+      "expanded": false
+    },
+    "q16": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": false
+    },
+    "q17": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c63",
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q18": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": false
+    },
+    "q19": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "db70c",
+        "d74ea",
+        "d206f"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [],
+      "added_source_chars": 0,
+      "added_tool_calls": 10
+    },
+    "q20": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c91"
+      ],
+      "expanded": false
+    },
+    "q21": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q22": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c37"
+      ],
+      "expanded": true,
+      "second_pass_status": "complete",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "dde40",
+        "d8cb6",
+        "d13af"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "dde40",
+        "d13af"
+      ],
+      "added_source_chars": 1540,
+      "added_tool_calls": 12
+    },
+    "q23": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q24": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c63"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "second_pass_picks": [
+        "d57bd",
+        "df3b7",
+        "d752a"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d57bd",
+        "df3b7"
+      ],
+      "added_source_chars": 1573,
+      "added_tool_calls": 12
+    },
+    "q25": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c20"
+      ],
+      "expanded": false
+    },
+    "q26": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c91",
+        "c85"
+      ],
+      "expanded": false
+    },
+    "q27": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c63",
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q28": {
+      "first_pass_status": "complete",
+      "first_pass_scope": [
+        "c91",
+        "c54"
+      ],
+      "expanded": false
+    },
+    "q29": {
+      "first_pass_status": "not_found",
+      "first_pass_scope": [
+        "c91"
+      ],
+      "expanded": true,
+      "second_pass_status": "not_found",
+      "second_pass_scope": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54",
+        "c91"
+      ],
+      "added_leaves": [
+        "c63",
+        "c20",
+        "c85",
+        "c37",
+        "c54"
+      ],
+      "second_pass_picks": [
+        "d57bd"
+      ],
+      "second_pass_abstained": false,
+      "new_documents": [
+        "d57bd"
+      ],
+      "added_source_chars": 783,
+      "added_tool_calls": 11
+    },
+    "q30": {
+      "first_pass_status": "partial",
+      "first_pass_scope": [
+        "c91"
+      ],
+      "expanded": false
+    }
+  }
+}

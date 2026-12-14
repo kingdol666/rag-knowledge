@@ -1,0 +1,99 @@
+% Compile manuscript.tex for two columns or manuscript-review.tex for review.
+\ifdefined\HMRSReviewLayout
+  \documentclass[review,11pt,a4paper,times,nopreprintline]{elsarticle}
+  \usepackage[margin=1in]{geometry}
+  \usepackage{setspace}
+\else
+  \documentclass[final,5p,times,twocolumn]{elsarticle}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage{graphicx,caption}
+\usepackage{placeins}
+\ifdefined\HMRSReviewLayout\else
+  \usepackage{stfloats,flushend}
+\fi
+\usepackage{algorithm,algpseudocode}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}}
+\urlstyle{same}
+\DeclareUrlCommand\path{\urlstyle{same}}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figs/}}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setcounter{dbltopnumber}{2}
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\dbltopfraction}{.88}
+\renewcommand{\textfraction}{.08}
+\hyphenation{HMRS Laya Figure Figures Table Tables}
+
+\ifdefined\HMRSReviewLayout
+\newenvironment{HMRStable}{\begin{table}[!htbp]\singlespacing}{\end{table}}
+\newcommand{\HMRSProtocolTableFont}{\small}
+\renewcommand{\floatpagefraction}{.72}
+\AddToHook{env/algorithmic/begin}{\singlespacing}
+\AddToHook{env/tabular/begin}{\singlespacing}
+% Use ordinary single-column floats rather than the fixed two-column plates.
+\newcommand{\HMRSreviewfigure}[4]{%
+  \begin{figure}[!htbp]\centering
+  \includegraphics[width=#1,height=.56\textheight,keepaspectratio]{#2}%
+  \caption{#3}\label{#4}\end{figure}}
+\newcommand{\HMRSfigure}[3]{\HMRSreviewfigure{.68\linewidth}{#1}{#2}{#3}}
+\newcommand{\HMRSwide}[3]{\HMRSreviewfigure{\linewidth}{#1}{#2}{#3}}
+\else
+\newenvironment{HMRStable}{\begin{table}[!t]}{\end{table}}
+\newcommand{\HMRSProtocolTableFont}{\scriptsize}
+% Keep the full-width plates at the top of a double-column page.
+\newcommand{\HMRSfigure}[3]{%
+  \begin{figure}[!t]\centering
+  \includegraphics[width=\linewidth]{#1}%
+  \caption{#2}\label{#3}\end{figure}}
+\newcommand{\HMRSwide}[3]{%
+  \begin{figure*}[t]\centering
+  \includegraphics[width=\linewidth]{#1}%
+  \caption{#2}\label{#3}\end{figure*}}
+\fi
+
+\journal{Knowledge-Based Systems}
+\begin{document}
+\begin{frontmatter}
+\title{Tracing evidence loss in maintained document hierarchies: The HMRS knowledge base}
+\author[inst1]{Haozheng Zhang}
+\author[inst1]{Jungen Chen}
+\author[inst2]{Bo Fu}
+\author[inst2]{Liangbin Li\corref{cor1}}
+\ead{lbli@ustc.edu.cn}
+\cortext[cor1]{Corresponding author.}
+\affiliation[inst1]{organization={Institute of Advanced Technology, University of Science and Technology of China},city={Hefei, Anhui},postcode={230031},country={China}}
+\affiliation[inst2]{organization={National Synchrotron Radiation Laboratory, University of Science and Technology of China},city={Hefei, Anhui},postcode={230029},country={China}}
+\begin{abstract}
+\ifdefined\HMRSReviewLayout\doublespacing\fi
+In a maintained knowledge base, a retrieval failure may originate in document placement, index visibility, collection selection or passage admission. The final answer does not distinguish these causes. The Hierarchical Management Retrieval System (HMRS) records these stages separately and can widen an unrestricted search after an incomplete answer. We evaluate the design on a live installation with 24 synthetic documents and 30 annotated questions, using a prespecified primary run and a separate re-execution with the same model and harness. The body-informed workflow matched all 24 reference shelves in each of six passes, compared with 10--11 matches for the title-only workflow. Both runs passed all 90 managed-record checks and 120 vector-visibility probes per run. Among 13 retrieval policies, catalogue-first selection covered the annotated leaves for 13--16 of 18 unrestricted answerable questions across four replicates, versus 17--18 for flat facets. In each primary replicate, one scope miss received a complete status despite missing annotated evidence. The conditional second-pass policy raised exact recovery from 15 to 17 in the first primary replicate at a 21\% increase in source characters with read reuse, but did not run on silent completion. Flat BM25 matched or exceeded widening in all four replicates. The findings support stage-level tracing as a way to diagnose evidence loss, rather than hierarchical selection as a means to improve accuracy.
+\end{abstract}
+\begin{keyword}
+Document management \sep Collection selection \sep Agentic retrieval \sep Search scope \sep Evidence tracing \sep Model Context Protocol
+\end{keyword}
+\end{frontmatter}
+\ifdefined\HMRSReviewLayout\doublespacing\fi
+
+\input{system}
+\input{evaluation}
+\FloatBarrier
+\input{discussion}
+\FloatBarrier
+\input{declarations}
+
+{\ifdefined\HMRSReviewLayout
+\setlength{\bibsep}{2pt plus 0.3pt minus 0.3pt}
+\else
+\footnotesize
+\setlength{\bibsep}{5pt plus 0.3pt minus 0.3pt}\fi
+\bibliographystyle{elsarticle-num}
+\bibliography{references}}
+\end{document}

@@ -1,0 +1,436 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+\usepackage{stfloats}\usepackage{graphicx}\usepackage{booktabs}\usepackage{array}\usepackage{amsmath}\usepackage{amssymb}\usepackage{caption}\usepackage{url}\usepackage{xurl}\urlstyle{same}\usepackage[all]{nowidow}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\companion}{\path{experiments/final-pipeline}}
+\newcommand{\yes}{\checkmark}\newcommand{\no}{--}
+\graphicspath{{figs/}}\journal{Knowledge-Based Systems}
+% The supplement consists largely of full-width floats.
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.55}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@fpsep}{12pt}
+\setlength{\@dblfpsep}{12pt}
+\makeatother
+\begin{document}
+\setcounter{figure}{8}\setcounter{table}{3}\renewcommand{\thefigure}{S\arabic{figure}}\renewcommand{\thetable}{S\arabic{table}}
+\twocolumn[{%
+\begin{minipage}{\textwidth}
+{\centering
+\section*{Supplementary Material}
+}
+
+\noindent\textbf{Reading the supplementary material.} Everything here comes
+from the one protocol specified before the reported retrieval outcomes and
+amended before those calls:
+a full restart of the running system, a readiness gate and canary, three
+blind filing passes, three live lifecycle trials, and thirteen retrieval
+policies in two independent replicates, all with \texttt{ustc/qwen-flash}
+for model decisions. Section~S1 states the protocols and what was withheld
+from the model. Tables~S4--S5 give the lifecycle checks per stage and the
+thirteen policy designs. Table~S6 is the per-question trace of the
+answer-conditioned verification pass. Tables~S7--S8 record the gate-threshold
+replay and the filing passes. Section~S2 states the seven specified expectations and how each fared. Section~S3 is the evidence crosswalk into
+the companion directory, and Section~S4 records what was superseded and
+removed when the final run replaced the earlier experiment set.
+
+\medskip
+{\centering\small
+\setlength{\fboxsep}{6pt}
+\fbox{\parbox{0.61\textwidth}{\centering\textbf{Question: can a later search still reach what filing just placed?}}}\par
+\vspace{4pt}$\downarrow$\par
+\fbox{\parbox{0.61\textwidth}{\centering Check the managed record and the searchable representation as two separate facts.}}\par
+\vspace{4pt}$\swarrow\hspace{0.51\textwidth}\searrow$\par
+\vspace{4pt}
+\fbox{\parbox[t]{0.38\textwidth}{\textbf{Record checks.}\par Disk, tree and collection metadata, pagination, statistics, write receipts and UUID resolution at every checkpoint.}}\par
+\hfill
+\fbox{\parbox[t]{0.38\textwidth}{\textbf{Visibility probes.}\par Scoped vector searches at the source, target and parent scopes, plus a global probe, compared with the expected answer at the same checkpoints.}}\par}
+\end{minipage}
+\vspace{12pt}
+}]
+
+\section{Protocols}
+\label{sec:supp-protocols}
+
+\paragraph{Fixture.} \path{experiments/retrieval/fixture.json} defines 24
+synthetic documents about a craft showcase, six leaf collections under two
+parent subjects, and 30 questions: six each with single-shelf evidence,
+cross-shelf answers, near-duplicate source versions, absent facts and
+restricted access. Each answerable question carries named-source reference
+sentences (document identifier and exact quotation). The six restricted
+questions carry an explicit access exclusion that the harness, not the
+server, enforces; the model receives the access flag and the verification
+pass never expands them. The fixture digest is recorded in the run manifest
+and re-checked at every stage start.
+
+\paragraph{Filing (RQ1).} For each document the filing script asked the same
+model to choose a leaf under two conditions --- recovered text plus title, or
+title alone --- with identical collection descriptions, withholding the
+reference labels and the retrieval questions. The content-based decisions
+determined the actual storage locations; the title-only control wrote
+nothing. Each condition ran three times blind. Rejected model responses
+(non-literal tags) are recorded with their retries. Every stored body was
+read back and compared with its source hash, and every document required an
+automatic indexing receipt before the stage could end.
+
+\paragraph{Lifecycle (RQ2).} Three trials each created a disposable root with
+source, target and control collections, saved one focal source, renamed it
+twice (a native rename and a forced reindex), moved it twice, deleted it
+twice, and took a checkpoint after every step: empty, save return, save
+settled, save explicit, rename native, rename forced, move native, move
+forced, delete native, delete forced. Each checkpoint records the disk tree,
+the tree-file-system state and the collection metadata (three-source
+record agreement), pagination and statistics for the source, target and root
+scopes, a UUID read (expecting found before deletion and not found after),
+write receipts, and vector visibility probes --- scoped searches at the
+source, target and parent scopes plus one global probe, each with an
+expected answer derived from the writings the trial had performed up to that
+point.
+
+\paragraph{Retrieval (RQ3).} Thirteen policies ran on the same recorded
+searches and reads: at most eight dense candidates for document selection,
+three source reads, and 2{,}600 source characters per question presented to
+the answer model, with answers batched up to four questions per model call.
+The catalogue-first policy selects parent collections from descriptions,
+then leaves, then documents; the flat-faceted policy exposes leaves and
+parents together; the all-shelf policy searches every eligible leaf. The
+gate policies replay Laya admission at 0.5 over the catalogue-first read
+pools in read order and shortest-first order. The added arms commit to the
+first parent, widen to all shelves only after verification, run BM25 and
+dense-plus-BM25 fusion over all shelves (the BM25 lane builds a local
+keyword index over the frozen corpus with the backend's own analyser), and
+read all eligible documents as an unbudgeted reference. The scope-verification pass
+reuses the recorded seven-arm inputs, triggers when a first-pass status is
+not \texttt{complete} on an unrestricted question, expands the scope to the
+union of the catalogue-first and facet selections, and re-runs selection,
+reading and answering. Replicate 2 repeated the whole retrieval stage with
+the same fixture and protocol on the same installation.
+
+\paragraph{Replays.} The gate-threshold replay re-scores the recorded pools
+at six thresholds (0.0--0.7) and checks that survivors match the recorded
+run. The packing replay re-packs the same pools at four budgets (900,
+1{,}200, 1{,}800 and 2{,}600 characters) crossed with both admission
+settings and both orders, without regenerating answers. The verifier-order
+diagnostic recomputes, for each of the 18 unrestricted answerable questions,
+the read order under dense rank, reciprocal-rank fusion and Laya verifier
+score over the same searched leaves.
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Lifecycle checks per stage, all three trials pooled (30 checkpoints,
+145 checks). Every family passed at every stage: record (disk, tree and
+collection metadata) 9/9 per stage, pagination 9/9, statistics 9/9,
+visibility probes 3/3 per scope per stage (source, target, parent and
+global), and UUID resolution 3/3 at the eight stages after the first save.
+Write receipts are recorded at the six write stages (3/3 each). The
+specified expectation of at least one failed visibility probe was not
+met; the run records agreement everywhere.}
+\label{tab:lifecycle-stages}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Stage & Record & Pagination & Statistics & UUID & Vis.\ source & Vis.\ target & Vis.\ parent & Vis.\ global \\
+\midrule
+Empty & 9/9 & 9/9 & 9/9 & -- & 3/3 & 3/3 & 3/3 & 3/3 \\
+Save returned & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Save settled & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Save explicit & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Rename native & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Rename forced & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Move native & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Move forced & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Delete native & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+Delete forced & 9/9 & 9/9 & 9/9 & 3/3 & 3/3 & 3/3 & 3/3 & 3/3 \\
+\midrule
+Total & 90/90 & 90/90 & 90/90 & 27/27 & 30/30 & 30/30 & 30/30 & 30/30 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{The thirteen retrieval policies. Scope rule is what restricts the
+searched collections; selection is how documents are picked for reading;
+reads and characters are per-question means in replicate 1; the recorded
+arms share searches, reads and gate traces. Tool calls are the modelled
+operation counts, not measured traffic.}
+\label{tab:policy-design}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.155\textwidth}>{\raggedright\arraybackslash}p{0.215\textwidth}>{\raggedright\arraybackslash}p{0.235\textwidth}cc@{}}
+\toprule
+Policy & Scope rule & Selection & Reads (chars) & Tool calls \\
+\midrule
+Catalogue-first & parents then leaves, from descriptions & model, over dense candidates & 1{,}546 & 6.43 \\
+Flat faceted & leaves and facets together & model, over dense candidates & 1{,}972 & 6.00 \\
+All eligible shelves & every eligible leaf & model, over dense candidates & 1{,}944 & 12.43 \\
+No shelf selection & leaf listing, no descriptions & first dense candidates & 2{,}242 & 6.03 \\
+Shortest first & catalogue-first & model; shortest-first packing & 1{,}546 & 6.43 \\
+Gate, read order & catalogue-first & Laya $\geq 0.5$, read order & 1{,}546 & 7.37 \\
+Gate, shortest first & catalogue-first & Laya $\geq 0.5$, shortest-first packing & 1{,}546 & 7.37 \\
+Commit to first parent & first parent only & model, over dense candidates & 1{,}808 & 6.07 \\
+Catalogue-first + verification & union of catalogue and facets on trigger & model, two passes & 1{,}813 & 7.37 \\
+Widen to all shelves after verification & union, then all shelves & model, two passes & 1{,}869 & 9.63 \\
+BM25 over all shelves & every eligible leaf & model, over BM25 candidates & 1{,}834 & 8.30 \\
+Dense + BM25 fusion & every eligible leaf & model, over fused candidates & 1{,}776 & 13.23 \\
+All allowed documents (unbudgeted control) & none: all 24 documents & direct, no selection & 15{,}941 & 25.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{The eight questions for which the answer-conditioned scope
+verification pass fired in replicate 1. The pass triggers only when the
+first-pass status is not \texttt{complete} and the question carries no
+access exclusion. Added leaves entered the scope only in the second pass;
+new documents are documents selected in the second pass that the first pass
+did not read. q11 --- the third catalogue-first coverage loss --- is absent
+by construction: its first pass answered \texttt{complete}, so nothing
+triggers, and the scope and pack traces allow attribution against the fixture annotations. Source
+characters are counted once per read.}
+\label{tab:verification-trace}
+\begin{tabular}{@{}llllrrrr@{}}
+\toprule
+Question & First-pass status & First-pass scope & Added leaves & New documents
+         & Added source characters & Added tool calls & Second-pass status \\
+\midrule
+q04 & \texttt{not\_found} & c85 & -- & 1 & 803 & 2 & \texttt{not\_found} \\
+q08 & \texttt{error} & -- & c20 & 3 & 2{,}437 & 6 & \texttt{complete} \\
+q09 & \texttt{error} & -- & c20 & 3 & 2{,}374 & 6 & \texttt{not\_found} \\
+q14 & \texttt{not\_found} & c85 & -- & 1 & 803 & 2 & \texttt{not\_found} \\
+q19 & \texttt{not\_found} & c37 & -- & 2 & 1{,}599 & 3 & \texttt{not\_found} \\
+q22 & \texttt{partial} & c37, c54 & c20 & 1 & 737 & 4 & \texttt{complete} \\
+q24 & \texttt{not\_found} & c54 & -- & 1 & 809 & 2 & \texttt{not\_found} \\
+q29 & \texttt{not\_found} & c91 & c63 & 0 & 0 & 3 & \texttt{not\_found} \\
+\midrule
+\multicolumn{3}{@{}l}{Total over the eight expanded questions} & 4 leaves & 12 & 9{,}562 & 28 & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering\footnotesize
+\caption{Gate-threshold replay and packing sensitivity over the
+catalogue-first read pools (replicate 1). Left: named gold passages retained
+and surviving spans at six admission thresholds; the recorded run at 0.5
+matches the replay. Right: named gold passages retained at four evidence
+budgets for both admission settings and both packing orders; the live
+2{,}600-character cap did not bind. Answers were not regenerated in either
+replay.}
+\label{tab:gate-sweep}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Admission threshold}} \\
+Threshold & 0.0 & 0.3 & 0.4 & 0.5 (recorded) & 0.6 & 0.7 \\
+Gold passages retained & 27 & 23 & 22 & 20 & 16 & 9 \\
+Surviving spans (of 58) & 58 & 44 & 42 & 38 & 30 & 16 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Packing (budget $\times$ admission $\times$ order)}} \\
+Budget & \multicolumn{2}{c}{No gate} & \multicolumn{2}{c}{Gate 0.5} & & \\
+ & Read order & Shortest & Read order & Shortest & & \\
+900 & 21 & 17 & 15 & 12 & & \\
+1{,}200 & 23 & 19 & 17 & 14 & & \\
+1{,}800 & 26 & 24 & 19 & 18 & & \\
+2{,}600 & 27 & 27 & 20 & 20 & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Filing passes (RQ1). Each condition ran three times blind against
+the same fixture; the title-only control never wrote. Correct is agreement
+with the reference shelf. Every cross-pass content-versus-title comparison
+is 13--0 with exact McNemar $p=0.000244$. Usage is tokens and cost per pass;
+the two rejected responses in the third content pass proposed non-literal
+tags and were retried.}
+\label{tab:filing-passes}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Condition & Pass & Correct & Misfiled & Tokens (in / out) & Cost (USD) \\
+\midrule
+Content-based & 1 & 24/24 & 0 & 7{,}918 / 2{,}020 & 0.054 \\
+Content-based & 2 & 24/24 & 0 & 7{,}918 / 1{,}956 & 0.053 \\
+Content-based & 3 & 24/24 & 0 & 7{,}923 / 1{,}980 & 0.054 \\
+Title-only & 1 & 11/24 & 13 & 1{,}206 / 419 & 0.010 \\
+Title-only & 2 & 11/24 & 13 & 1{,}206 / 400 & 0.010 \\
+Title-only & 3 & 11/24 & 13 & 1{,}208 / 432 & 0.010 \\
+\midrule
+Total & 6 passes & -- & -- & 27{,}379 / 7{,}207 & 0.190 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Specified expectations}
+\label{sec:supp-expectations}
+
+Seven expectations were specified before the reported retrieval outcomes,
+using observations from earlier exploratory runs. The dated amendment log in
+\path{PIPELINE.md} documents engineering changes before retrieval; we do not
+claim an externally registered protocol. Five expectations held in the primary run: (1) content-based filing beats title-only filing
+with zero reversals (24/24 vs 11/24, $p=0.000244$); (3) the scope funnel
+requires a loss at the parent or leaf stage that flat facets avoid; (4) flat facets and the all-shelf policy are
+never below catalogue-first on exact recovery; (6) verification improves
+catalogue-first without turning any absent-fact question into a positive
+answer; and (7) gate admission at 0.5 loses named-source coverage on the
+same read pools (27/30 to 20/30). Two did not hold, and both are reported in
+the main text as the contradictions they are:
+
+\begin{itemize}
+\item \textbf{Expectation 2 (record--visibility divergence) was not met.} We
+expected at least one visibility probe to disagree with the managed record at
+some checkpoint; all 120 probes matched. The repairs listed in the main text
+(vector-read self-healing, indexing backpressure, the move guard) and the
+readiness gate are the difference between this run and the informal
+observation that motivated the expectation. The contribution that survives
+is the protocol: the record and the visibility probe are separate checks,
+and the trials demonstrate their agreement at every stage.
+\item \textbf{Expectation 5 (every coverage loss visible in the answer) was
+not met.} We expected each catalogue-first loss to produce an explicit
+failure state. Two did (a selection failure with zero reads and a partial
+answer); the third answered \texttt{complete} over a pack that never
+contained the annotated passage. This occurred in both primary-run
+replicates, but not in the two replicates of the independent re-execution.
+\end{itemize}
+
+\section{Evidence crosswalk}
+\label{sec:supp-crosswalk}
+
+The companion directory \companion{} contains the pipeline, its ledger and
+every artefact. \path{PIPELINE.md} documents the protocol and its dated
+amendment log; \path{runs/r2/} holds the run manifest (fixture, protocol and
+script digests), the preflight snapshots with the canary steps, the per-stage
+ledgers, and \path{report/summary.json} with the arm tables and paired
+tests. An independent verifier (\path{verify_report.py}) recomputes the arm
+tables from raw rows, the filing lanes from the ledger, and the lifecycle
+families from the raw trace; its output is \texttt{VERIFY OK} for this run.
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption*{\textbf{Evidence crosswalk.} Paths are relative to the companion
+directory \companion{} unless marked otherwise.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.77\textwidth}@{}}
+\toprule
+Paper item & Evidence \\
+\midrule
+Restart, gate, canary & \path{runs/r2/preflight-before.json} and
+\path{preflight-after.json}: component restart flags, the 90.3\,s keyword-index
+wait, the 17.0\,s probe embedding search, the 22 canary steps (including two
+concurrent unscoped searches), and the user-catalogue digest
+(53 collections, byte-identical before and after). Kept failure snapshots of
+earlier restarts are shipped beside them. \\
+Filing (RQ1; Table~S8) & \path{runs/r2/filing/ingestion.json}: per-document
+predicted and reference shelves for all six passes, rejected responses with
+retries, body hashes, storage identifiers and the 24 automatic indexing
+receipts (48 chunks). The installed copy is
+\path{experiments/retrieval/ingestion.json}. \\
+Lifecycle (RQ2; Table~S4) & \path{runs/r2/lifecycle/run-f46e6781d7/}:
+\path{raw.jsonl} (602 MCP calls, 30 checkpoints, write receipts, dry runs)
+and \path{summary.csv}. The installed copy is
+\path{experiments/management/run-f46e6781d7/}. \\
+Parse--save--retrieve probe & \path{experiments/management/parse-1140f2b485/}
+(the synthetic PDF, its parse trace and the MinerU task) and
+\path{parsed-save-494d8a9d32/} (save receipt, scoped vector hit on the new
+path, exact source read, hash match). \\
+Retrieval (RQ3; Tables~1--2) & \path{runs/r2/retrieval/rep1/} and
+\path{rep2/}: \path{routes.json} and \path{searches.json} (recorded routing
+and shared scoped searches), \path{candidates.json} and
+\path{source_reads.json} (selection and reads), \path{trials.json} and
+\path{trials-fallback.json} (evidence packs and answers),
+\path{fallback-trace.json} (Table~S6), \path{gate_traces.json} (Table~S7),
+\path{verifier-order.json}, and \path{model_calls.json} (provider, model,
+stop reason and usage for every call, including the two failed-and-retried
+calls and the five selection-parse failures of the fusion arm). \\
+Lexical lane & \path{runs/r2/bm25/bm25_candidates.json}: the backend
+keyword-index service over the frozen corpus, scoped searches for the six
+restricted questions, with the service digest. \\
+Independent recomputation & \path{verify_report.py} (\texttt{VERIFY OK}),
+\path{paper_numbers.py} (every number the manuscript quotes, from the
+artefacts) and \path{latex_tables.py} (the table fragments and macros). \\
+Figures & \path{experiments/render_kbs_results.py} draws the four
+result figures from the installed records; no figure value is entered by
+hand. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Independent re-execution}
+\label{sec:supp-replication}
+
+After the recorded run was accepted, every fixture collection of every run
+was deleted (the user catalogue returned to its 53 collections,
+byte-identical digest), the earlier superseded records were removed, and the
+whole pipeline was executed again from scratch on a fresh restart of all five
+components (run \path{runs/r3/}). Its preflight passed the same gate (a
+102.0~s keyword-index wait and a 23.6~s probe embedding search) and the same
+22-step canary against the unchanged catalogue. One transient harness
+artifact (two \texttt{message\_end} frames in a single OMP stream) aborted
+the first filing attempt; the stage was re-run unchanged and completed, and
+both attempts remain in the ledger.
+
+Filing again matched 24/24 in all three content passes against 10/11/11 for
+title-only filing, every cross-pass comparison 13--0 or 14--0 with exact
+McNemar $p\leq0.000244$. The lifecycle trials again passed every check ---
+record 90/90 and all 120 visibility probes --- so expectation~2 was
+falsified a second time. In the first replicate of the re-execution, the scope funnel
+covered 14 questions at the parent stage, 13 at the catalogue-first leaf stage and 18 with flat facets;
+catalogue-first lost five questions, all answer-visible (four partial, one
+\texttt{not\_found}), and verification recovered all five to 18/18 exact and
+30/30 -- its ceiling on this fixture. The deterministic diagnostics
+reproduced bit-for-bit: the verifier-order replay again placed all annotated
+documents in the dense top three (mean rank 1.11) against 12/18 under
+verifier order (exact $p=0.031$), and the gate replay again showed admission
+at 0.5 costing coverage (25 to 17 named gold passages, exact 13 to 10). The
+lexical baselines again matched the dense policies on the unrestricted
+questions (BM25 18/18, dense-plus-BM25 fusion 18/18), the full-context unbudgeted control again answered all 18 at 15{,}941 characters per question while
+answering the restricted questions correctly least often (4 of 6), and the
+absent-fact questions drew no fabricated answer in the primary replicate.
+One over-claim occurred in this run's degraded second replicate: the
+unscoped dense arm answered one absent question \texttt{complete} over a
+related but non-answer-bearing passage, and the named-source quotation makes
+the over-claim checkable -- the cited sentence does not answer the question.
+The backend log again
+shows the self-healing vector reads exercising throughout (129 reopens,
+zero error-level lines), and all 376 model calls name
+\texttt{ustc/qwen-flash} (US\$3.92).
+
+The run's second replicate drew an extreme routing sample: the catalogue
+route collapsed to 8/18 with 55 explicit no-usable-selection states across
+the scope-narrowing arms, while BM25 and fusion still scored 18/18 and
+verification recovered to 17/18. Every ordering the paper defends held in
+that replicate as well: flat faceted (13) and all shelves (14) above
+catalogue-first (8), verification (17) above catalogue-first, both gated
+policies (6/6) below shortest-first packing (8), and the two lexical
+baselines (18/18) at ceiling. One coverage difference is honest variance,
+not a contradiction: in this replicate flat facets lost one question
+(17/18), so the claim that facets cover everything holds for the recorded
+run and its within-run replicates, not universally. Run r3 ships beside the
+primary run; the manuscript reports both runs separately, and this
+execution is the whole-pipeline replication evidence.
+
+\section{Superseded records}
+\label{sec:supp-superseded}
+
+An earlier experiment set (recorded 10~December~2026) exercised the same
+fixture and protocols on a build that still had six defects the preflight of
+this run found and repaired. Its records --- the seven-arm retrieval run, its
+rebuild probes, the earlier lifecycle trials, the earlier parse probes and
+the November frozen campaigns --- supported the previous draft of this paper
+and were withdrawn when the final run replaced them: every number in the
+current main text comes from the final pipeline. The earlier records and
+their fixtures were then deleted outright, and are not cited by any claim
+here. The positioning table of the previous supplement
+(related-work strands) is carried in the main text's related-work section.
+
+\FloatBarrier
+\end{document}
