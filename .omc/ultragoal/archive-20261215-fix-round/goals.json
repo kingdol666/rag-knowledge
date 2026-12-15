@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-14T16:56:57.957Z",
+  "updatedAt": "2026-12-14T18:28:15.697Z",
+  "briefPath": ".omc/ultragoal/brief.md",
+  "goalsPath": ".omc/ultragoal/goals.json",
+  "ledgerPath": ".omc/ultragoal/ledger.jsonl",
+  "claudeGoalMode": "aggregate",
+  "goals": [
+    {
+      "id": "G001-scope-fix",
+      "title": "Scope-fix",
+      "objective": "Fix _resolve_hierarchical_collections so sub-KB vector/hybrid search does not add the parent KB collection; add regression test",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-14T16:56:57.957Z",
+      "updatedAt": "2026-12-14T17:04:17.615Z",
+      "startedAt": "2026-12-14T16:57:11.869Z",
+      "completedAt": "2026-12-14T17:04:17.615Z",
+      "evidence": "vector_service._resolve_hierarchical_collections guard fixed (canonical UUID compare instead of split('-')[0]); 3 new regression tests TestSubKbScopeDoesNotLeakParentCollection pass; live in-process check: sub-KB resolves to [kb_8c43af52...] only; parent resolves to both; test_fix_regressions.py 21/21 pass"
+    },
+    {
+      "id": "G002-ensure-fix",
+      "title": "Ensure-fix",
+      "objective": "Make ensure_stack vector probe robust to cold Chroma reopen (longer default wait budget / retry)",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-14T16:56:57.957Z",
+      "updatedAt": "2026-12-14T17:04:59.621Z",
+      "startedAt": "2026-12-14T17:04:29.204Z",
+      "completedAt": "2026-12-14T17:04:59.621Z",
+      "evidence": "scripts/ensure_stack.py probe now sends wait_budget_ms=120000 with 3 attempts + 5s pause; compile ok; live run STACK-READY (e2e_vector_search=True)"
+    },
+    {
+      "id": "G003-container-fix",
+      "title": "Container-fix",
+      "objective": "Sync parent KB yaml sub-KB container entry name+path on folder rename/update",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-14T16:56:57.957Z",
+      "updatedAt": "2026-12-14T17:13:15.276Z",
+      "startedAt": "2026-12-14T17:12:58.515Z",
+      "completedAt": "2026-12-14T17:13:15.276Z",
+      "evidence": "tree-file-system-service.updateFolder now syncs parent KB yaml sub-KB container entry name+path on rename; live test: rename to -test and back shows container name/path updated and restored; disk/tree-fs/yaml consistent"
+    },
+    {
+      "id": "G004-retest",
+      "title": "Retest",
+      "objective": "Restart stack; re-run full live acceptance: parse->split->save->tags->index->A6V->A3c-R->hybrid retrieval; confirm sub-KB scope isolation and tiered retrieval",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-14T16:56:57.957Z",
+      "updatedAt": "2026-12-14T17:52:21.101Z",
+      "startedAt": "2026-12-14T17:13:23.885Z",
+      "completedAt": "2026-12-14T17:52:21.101Z",
+      "evidence": "Live retest 2026-12-15: HyDE+raptor2 parsed (MinerU), raptor split agent_semantic 2 parts, saved to RAG sub-KB via save-parsed-files, reindex 9 docs/878 chunks/7 rel/0 errors, tags 0 dropped, A6-V graph 9/9 + C1/C8 ok, A3c-R dual-channel hit with clean scope, hybrid search kept sub-KB only, librarian L0-L4 flow ok; plus PARSE_TIMEOUT 300->900s and wait_budget/HTTP-timeout wiring fix; BM25 window 32000->65536 (>60000 max_chars); 2 stale backend tests updated to fail-closed contract"
+    },
+    {
+      "id": "G005-verify",
+      "title": "Verify",
+      "objective": "Run existing unit/acceptance tests; check API contract; confirm no regressions",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-14T16:56:57.957Z",
+      "updatedAt": "2026-12-14T18:10:08.298Z",
+      "startedAt": "2026-12-14T17:52:31.845Z",
+      "completedAt": "2026-12-14T18:10:08.298Z",
+      "evidence": "backend tests 471 passed 1 skipped (98.7s); kb-mcp pytest 52+25 passed & test_server 16/16 PASSED; scripts tests 6 passed; live after restart: STACK-READY, sub-KB vector 10/10 in-scope, hybrid kept all sub-KB, BM25 tail probe over 32K hits (window 65536 active), two-stage ok"
+    },
+    {
+      "id": "G006-submit",
+      "title": "Submit",
+      "objective": "Commit and push changes",
+      "status": "complete",
+      "attempt": 1,
+      "createdAt": "2026-12-14T16:56:57.957Z",
+      "updatedAt": "2026-12-14T18:28:15.697Z",
+      "startedAt": "2026-12-14T18:10:09.255Z",
+      "evidence": "3 commits pushed to origin/paper/hmrs-final-polish-20261127: d0c17639 fix(kb), 9d2fe91b test(live), 3913f8b5 chore(paper); LFS 15/15; remote == local HEAD; tests 471+52+25+6+16/16 green; mimosa security scan completed seal sha256:8c503b53 (62 findings all pre-existing legacy)",
+      "completedAt": "2026-12-14T18:28:15.697Z"
+    }
+  ],
+  "claudeObjective": "Complete all ultragoal stories in .omc/ultragoal/goals.json: G001-scope-fix Scope-fix; G002-ensure-fix Ensure-fix; G003-container-fix Container-fix; G004-retest Retest; G005-verify Verify; G006-submit Submit"
+}

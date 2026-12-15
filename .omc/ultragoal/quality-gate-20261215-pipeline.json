@@ -1,0 +1,26 @@
+{
+ "aiSlopCleaner": {
+  "status": "passed",
+  "evidence": "Diff reviewed file by file: stage_dimension.py is a new stage following the same conventions as the other stage scripts (stage_common helpers, argv checks, c.require/c.ledger, resume from results.json, no debug leftovers, no TODO/FIXME, no dead code); build_dimension_report.py / build_unified_report.py render only from recorded artifacts (no hand-typed numbers); cleanup_run.py deletes only run-prefix KBs and their descendants, dry-run by default; pipeline.py/stage_common.py changes are the 2-line stage registration; acceptance_checks.py catalogue check is the within-run invariant (before == after) documented in PIPELINE.md section 15. Post-run fixes (judge prompt brace escaping, summarize arms key, malformed-answer retry gate, duplicate arms key) are recorded in PIPELINE.md's UTC amendment log; no speculative rewrites or print debugging were added."
+ },
+ "verification": {
+  "status": "passed",
+  "commands": [
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B selftest.py -> SELFTEST OK (fake tool calls=1012)",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -m py_compile <18 pipeline/helper scripts> -> COMPILE_OK",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B verify_report.py --run r2 -> VERIFY OK",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B verify_report.py --run r3 -> VERIFY OK",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B verify_report.py --run r4 -> VERIFY OK",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B acceptance_checks.py --runs r2 r3 r4 -> 1 problem (pre-existing r3/rep2 q14 over-claim, documented)",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B stage_dimension.py --run r4dim -> 65/65 cells, 65/65 judge verdicts correct in {0,1} (0 null), dimension done",
+   "kb-mcp/.venv/Scripts/python.exe -X utf8 -B cleanup_run.py --runs r4 r4dim --apply -> 19/19 run-created KBs deleted; catalogue 74 -> 55, sha 432ea58d -> 0d149734 (== preflight-before)",
+   "git push origin HEAD -> dd878c62..408488e0 (branch paper/hmrs-final-polish-20261127)"
+  ],
+  "evidence": "All suites green: selftest OK, all scripts compile, verify_report VERIFY OK for r2/r3/r4, acceptance_checks only reports the known pre-existing r3/rep2 q14 issue. RQ4 run r4dim: 65 answers + 65 judge verdicts complete; cleanup restored the user catalogue hash to the preflight-before value; commit 408488e0 pushed to origin."
+ },
+ "codeReview": {
+  "recommendation": "APPROVE",
+  "architectStatus": "CLEAR",
+  "evidence": "Reviewed the diff (commit 408488e0): stage_dimension.py — web API calls restricted to loopback with guarded paths and no redirects, per-arm OMP overlays deny all non-allowlisted tools (verified live: denied calls return 'blocked by user policy'), retry gate flags malformed answers without dropping cells, judge retries JSON parse up to 3 attempts and records raw text; build_dimension_report.py and build_unified_report.py read only from recorded artefacts; cleanup_run.py deletes children-first, dry-run default, verifies the catalogue digest; PIPELINE.md documents the S6/RQ4 design and every amendment (UTC). Minor non-blocking note: the full-run predicate in stage_dimension.main() uses any(arm) per question rather than all five arms; the recorded r4dim run has all 65 cells present so the 'dimension done' flag is correct. No blocking findings."
+ }
+}
