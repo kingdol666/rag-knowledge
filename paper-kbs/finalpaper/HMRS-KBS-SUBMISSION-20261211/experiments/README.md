@@ -81,6 +81,26 @@ notes in `final-pipeline/PIPELINE.md` §11 (cold-start window, run script
 list, per-stage venvs). The scripts check the frozen fixture and protocol
 digests before every stage and refuse to run against a changed snapshot.
 
+## 2026-12-15 re-run, question-dimension experiment and Laya A/B
+
+- `final-pipeline/runs/r4/` — the frozen pipeline S1–S5 re-run on the
+  December-15 build (2 replicates); `runs/UNIFIED-REPORT-20261215.md` is the
+  unified report (r2, r3, r4 + r4dim).
+- `final-pipeline/runs/r4dim/` — S6 / RQ4 question-dimension experiment on a
+  fresh 84,105-char document (GraphQL Specification §3, direct-ingest A2.5
+  split gate) with 13 questions × 6 dimensions × 5 retrieval arms; report at
+  `runs/r4dim/dimension/REPORT.md`.
+- `final-pipeline/runs/r7/` — S9 / RQ5 Laya gate A/B on the same document and
+  13 questions: paired `hybrid_laya`/`hybrid_nolaya` and
+  `librarian_laya`/`librarian_nolaya` arms plus the no-Laya `two_stage` anchor
+  (65 OMP `ustc/qwen-flash` cells); report at `runs/r7/laya-ab/REPORT.md`.
+  `runs/r6/` is the aborted first attempt (overlay allowlist control check,
+  kept in the audit trail). `stage_laya_ab.py` + `build_laya_ab_report.py`
+  are the stage and report builder; `PIPELINE.md` §16 records the design.
+- `final-pipeline/runs/HIERARCHICAL-RETRIEVAL-OPTIMIZATION-20261215.md` —
+  diagnosis and system optimization plan for making hierarchical /
+  catalogue-first / HMRS retrieval genuinely reliable.
+
 ## What was superseded
 
 An earlier experiment set (recorded 10 December 2026) ran the same fixture

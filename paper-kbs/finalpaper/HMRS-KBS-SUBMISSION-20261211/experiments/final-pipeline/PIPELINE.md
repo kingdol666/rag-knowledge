@@ -353,3 +353,65 @@ the dimension run (`prefix hmrs-20261213-final-r4dim`).
 | 09:49 | Data-collection restart after a provider failure window: 13 cells (D10 catalog; D11 hybrid/vector/librarian/catalog; D12 hybrid/librarian/catalog; D13 all five) had ended with OMP exit code 1 in ~0.8 s and empty text (no stderr). Their entries (results, judge verdicts, judge-progress) were removed and the same stage re-ran them in the same run `r4dim`. | The same OMP prompt succeeded when re-run by hand minutes later and the 13 cells produced normal answers/judges on the re-run (0 cells `answer_malformed_after_retries` at completion). A cell with exit_code != 0 and no text is not a measured answer. |
 | 10:01 | Dimension run complete: 65/65 cells recorded, 65/65 judge verdicts with `correct` in {0,1} (0 `None`). | The earlier judge pass had 9 `None` verdicts (same transient window); they were re-judged in the same run before completion. |
 | 10:04 | `stage_dimension.summarize`: removed the duplicate `arms` key (a later `"arms": per_arm` overwrote the arm-name list). `dimension.json` regenerated from the recorded `results.json`, `judge.json`, `ingest.json` with the fixed function (no model calls); all numbers unchanged. | Cosmetic JSON-shape bug found while rendering the report after the run: `dimension.json["arms"]` was a dict of per-arm details instead of the list of arm names. |
+
+## 16. S9 — Laya gate A/B (run `r6`, 2026-12-15)
+
+S6 left the Laya question open: the two Laya-using arms (`hybrid`, `librarian`) did
+not beat the no-Laya `two_stage` arm, and S4 already showed that Laya admission at
+0.5 lowers gold coverage in the recorded synthetic pipeline (`gate_rank`/`gate_short`
+vs `ungated_short`). S9 turns this into a paired live test on the same frozen
+GraphQL document and 13-question set.
+
+**Question.** With everything else fixed, does the Laya admission gate help or
+harm retrieval-and-answer? What is the result of a Laya-free design?
+
+**Frozen inputs.** `../dimension/docs/graphql-spec-section3.md` (sha `f1f46612…`)
+and `../dimension/questions.json`, unchanged from S6. Ingest is the same
+`POST /api/kb/documents/create {agentPlan}` A2.5 path into `<prefix>-dimension`
+(`r6` prefix `hmrs-20261213-final-r6`).
+
+**Arms** (per-arm OMP `ustc/qwen-flash` in-band tool session; overlay denies every
+built-in tool and every kb-mcp tool outside the allowlist):
+
+| Arm | Allowed kb-mcp tools | Laya gate | Retrieval policy |
+|---|---|---|---|
+| `hybrid_laya` | kb_hybrid_search, kb_doc_read | on (default `enable_judge=true`) | dual-lane merge → Laya judge → doc-level cut → top reads |
+| `hybrid_nolaya` | kb_hybrid_search, kb_doc_read | off (`enable_judge=false`) | same dual-lane merge; agent reads the merged candidate documents itself |
+| `librarian_laya` | kb_list, kb_get_documents, kb_laya_judge, kb_doc_read | on (threshold 0.5) | tiered catalogue → descriptions → Laya survivors |
+| `librarian_nolaya` | kb_list, kb_get_documents, kb_doc_read | off | same tiered catalogue → descriptions; agent selects and reads candidates itself |
+| `two_stage` | kb_search_two_stage, kb_doc_read | off | BM25+graph coarse docs → vector fine chunks (anchor) |
+
+The two pairs (`hybrid_laya` vs `hybrid_nolaya`, `librarian_laya` vs
+`librarian_nolaya`) differ only in the Laya gate; document, questions, output
+contract, model, judge and retry budget are identical. `kb_list` is not allowed in
+the hybrid arms (the target KB id is given in the prompt), which removes the S6
+`kb_list` count-confusion degenerate answers from that pair.
+
+**Endpoints.** Per-arm judge `correct` (0/1) and `quality` (0–5) against the frozen
+key; in-document (11) and off-topic abstention (2) split; exact McNemar on paired
+per-question outcomes; tool-call count and wall time; L1 keyword/abstention
+signals. S4's recorded gate controls (`gate_short` vs `ungated_short`, `gate_rank`
+vs `hierarchical`, gate-threshold sweep, verifier-order pools) are cross-referenced,
+not re-run.
+
+**Run.**
+
+```sh
+PY=kb-mcp/.venv/Scripts/python.exe
+$PY -X utf8 pipeline.py --run r7 init
+$PY -X utf8 pipeline.py --run r7 laya-ab
+```
+
+(`r6` was initialised and aborted after 5 cells when the control check found the
+overlay was not an exhaustive allowlist; see §16.1. `r7` is the reported run.)
+
+### 16.1 Amendment log — Laya A/B (`r6`)
+
+| UTC (2026-12-15) | Change | Reason |
+|---|---|---|
+| 11:50 | Added `stage_laya_ab.py` and registered `laya-ab` in `pipeline.py` / `stage_common.RUN_SCRIPTS`; run `r6` starts from the frozen S6 inputs | The Laya gate must be isolated from the dual-lane merge and from the tiered catalogue flow by paired on/off arms under the same OMP harness and judge; run `r6` is separate because the executed script set changed after `r4`/`r4dim`. |
+| 12:02 | Control check before data collection: OMP leaves unlisted MCP tools callable under `--auto-approve` (a probe calling `kb_project_status` succeeded while the 8 listed kb tools were denied; `two_stage` in the partial `r6` had already called `backend_status`). `stage_laya_ab._overlay` now denies all 98 kb-mcp tools from `scripts/mcp_call.py --tools` outside the arm allowlist, adds built-in denies `ask/debug/checkpoint/github/gitlab`, and OMP runs with `--only-mcp=kb-mcp`. `r6` is kept as an aborted attempt (5 cells, KB deleted); run `r7` starts fresh with the fixed script. | The arm overlay must be an exhaustive allowlist or an arm can call other retrieval/system tools, breaking the controlled comparison. |
+| 15:25 | First completion of `r7`. Integrity check found the kb-mcp server had been unavailable for part of the resumed collection: 13 cells (D11 librarian_laya/librarian_nolaya/two_stage; D12 all five; D13 all five) had no kb-mcp tool exposed and therefore only aborted/denied built-in calls (D12/hybrid_laya also exited 1 with "MCP server kb-mcp not ready"). | A cell with no retrieval tool exposed is not a measured retrieval result, even when the answer is an accidental abstention that the judge scores correct. |
+| 15:31 | Removed those 13 cells' results and judge verdicts; restarted backend/web/kb-mcp with `scripts/ensure_stack.py` (STACK-READY); re-ran the same stage in the same run `r7` for the 13 cells only (52 cached cells untouched). All 13 new cells have real allowed kb-mcp calls and exit 0. | Preserve the measured cells; re-collect only the infrastructure-invalidated cells; keep the ledger's `reopened` event and the removed cells' story explicit. |
+| 15:44 | `r7` complete: 65/65 cells, 65/65 judge verdicts with `correct` in {0,1}. | All cells now have real retrieval tool calls; no malformed/empty answers. |
+| 15:47 | D13/librarian_nolaya judge replied non-JSON `OK` on the original template (6 attempts, including manual probes). Same model, rubric, question, ground truth and answer were re-judged with a format-only prefix (`Return only the requested JSON object; no other text.`) and returned `correct=1, quality=5`; the verdict carries `judge_prompt_note` and the summary was regenerated. | The judge model has a prompt-specific non-JSON response quirk on this cell; a format-only constraint restores the protocol's JSON output without changing the rubric. |

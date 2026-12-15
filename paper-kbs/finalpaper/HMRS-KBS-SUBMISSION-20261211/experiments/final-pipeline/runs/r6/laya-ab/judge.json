@@ -1,0 +1,129 @@
+{
+ "scores": {
+  "D01": {
+   "hybrid_nolaya": {
+    "l1": {
+     "keywords": [
+      "signed",
+      "32-bit",
+      "non-fractional"
+     ],
+     "keyword_hits": [
+      "signed",
+      "32-bit",
+      "non-fractional"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "The retrieved evidence directly answers this. In **`hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`**, under the **Scalars** section, subsection **Int**, the specification states:\n\n> *\"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"*\n\nThe document further constrains the range: values less than −2³¹ or greater than or equal to 2³¹ must raise an error. Response formats that support a 32-bit integer should use that native type to represent this scalar.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_list",
+      "arguments": {
+       "lightweight": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_hybrid_search",
+      "arguments": {
+       "enable_judge": false,
+       "kb_scope": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "query": "GraphQL specification Type System Int scalar signed 32-bit numeric value"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 8000,
+       "offset": 200
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "query": "Int scalar signed 32-bit",
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 12000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 12000,
+       "offset": 500
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 12000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 8000,
+       "offset": 6551
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 12000,
+       "offset": 330
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+       "max_chars": 8000,
+       "offset": 450
+      }
+     }
+    ]
+   }
+  }
+ },
+ "verdicts": {
+  "D01": {
+   "hybrid_nolaya": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Quotes the key definition verbatim and adds accurate range/context detail without fabrication.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Quotes the key definition verbatim and adds accurate range/context detail without fabrication.\"}"
+   }
+  }
+ }
+}

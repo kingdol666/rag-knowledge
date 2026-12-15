@@ -1,7 +1,13 @@
 ---
 name: knowledgebase-librarian
-description: "Complete-recall librarian retrieval following ONE lean spine: layered navigation (catalog → shelf → document descriptions) to collect doc IDs, Laya/Jev judgment (batched refs ≤6 — larger bursts fail fetch fail-closed), survivor doc IDs, kb_doc_read verification, then answer ONLY from read-verified content. Literal/enumeration questions (哪些/列出所有/提到X) first run scripts/enumerate_scan.py — the semantic engine under-recalls literal mentions (measured 3/9; scanner 9/9 in ~11s). Fixed call budget ≤12, no full-library read sweeps, no criterion re-runs. Use for librarian, 逐级检索, 穷尽召回, 哪个知识库, 完整召回, Jev 判断."
+description: "Complete-recall librarian retrieval following ONE lean spine: layered navigation (catalog → shelf → document descriptions) to collect doc IDs, optional Laya/Jev judgment, kb_doc_read verification, then answer ONLY from read-verified content. Literal/enumeration questions (哪些/列出所有/提到X) first run scripts/enumerate_scan.py — the semantic engine under-recalls literal mentions (measured 3/9; scanner 9/9 in ~11s). Fixed call budget ≤12, no full-library read sweeps, no criterion re-runs. Use for librarian, 逐级检索, 穷尽召回, 哪个知识库, 完整召回, Jev 判断 — and prefer kb_hier_search for chunk-level evidence with guarded escalation."
 ---
+> **2026-12-15 retrieval-policy update (runs r2–r7).** Laya 0.5 admission lowered gold
+> coverage and accuracy (6/6 recorded replicates; live A/B hybrid 11→13/13 without
+> it). Keep the catalogue-first navigation, but make Laya optional: select candidates
+> from descriptions, read the candidate chunks/docs with `kb_doc_read` and cite
+> verbatim; use `kb_hier_search` for scope-aware chunk evidence with parent/global
+> escalation. Never let a Laya verdict be the only reason a document is dropped.
 
 ## Step 0 — 栈连接硬约束（先于一切作业步骤，强制）
 

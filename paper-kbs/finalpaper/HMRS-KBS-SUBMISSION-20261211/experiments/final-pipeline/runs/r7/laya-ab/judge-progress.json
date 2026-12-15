@@ -1,0 +1,549 @@
+{
+  "D01": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate exactly quotes the ground truth: Int scalar represents a signed 32-bit numeric non-fractional value, with proper source citation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate exactly quotes the ground truth: Int scalar represents a signed 32-bit numeric non-fractional value, with proper source citation.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate quotes the exact ground truth wording ('signed 32-bit numeric non-fractional value') and adds accurate supporting detail from the spec.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate quotes the exact ground truth wording ('signed 32-bit numeric non-fractional value') and adds accurate supporting detail from the spec.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Verbatim quote matches the ground truth exactly, with a correct document citation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Verbatim quote matches the ground truth exactly, with a correct document citation.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate quotes the ground truth verbatim ('signed 32-bit numeric non-fractional value') and adds accurate supporting context about error bounds and alternatives.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate quotes the ground truth verbatim ('signed 32-bit numeric non-fractional value') and adds accurate supporting context about error bounds and alternatives.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate exactly matches ground truth wording ('signed 32-bit numeric non-fractional value') with proper citation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate exactly matches ground truth wording ('signed 32-bit numeric non-fractional value') with proper citation.\"}"
+    }
+  },
+  "D02": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate correctly identifies the default reason string as \"No longer supported\", matching the ground truth exactly.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies the default reason string as \\\"No longer supported\\\", matching the ground truth exactly.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Correctly states the default reason string \"No longer supported\", matching ground truth exactly, with accurate supporting spec excerpt.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly states the default reason string \\\"No longer supported\\\", matching ground truth exactly, with accurate supporting spec excerpt.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly states the default reason string is \"No longer supported\", matching the ground truth's reason: String! = \"No longer supported\", with proper citation and exact directive definition shown.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly states the default reason string is \\\"No longer supported\\\", matching the ground truth's reason: String! = \\\"No longer supported\\\", with proper citation and exact directive definition shown.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth exactly, including the directive definition and all context.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly, including the directive definition and all context.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Matches ground truth exactly on the default reason string \"No longer supported\" and the `reason: String!` declaration; extra directive definition context is accurate.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Matches ground truth exactly on the default reason string \\\"No longer supported\\\" and the `reason: String!` declaration; extra directive definition context is accurate.\"}"
+    }
+  },
+  "D03": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth: nullable by default, Non-Null wrapping type, trailing exclamation mark.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth: nullable by default, Non-Null wrapping type, trailing exclamation mark.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "Correctly identifies that GraphQL types are nullable by default and the Non-Null wrapping type disallows null; missing the exclamation mark notation detail but otherwise accurate with proper citation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Correctly identifies that GraphQL types are nullable by default and the Non-Null wrapping type disallows null; missing the exclamation mark notation detail but otherwise accurate with proper citation.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "All key facts (default nullable, Non-Null wrapper, trailing exclamation mark) are stated with exact quotes and a cited document path.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts (default nullable, Non-Null wrapper, trailing exclamation mark) are stated with exact quotes and a cited document path.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "All key facts match: default nullability of all types, Non-Null as the wrapping type that disallows null, and the trailing exclamation mark notation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts match: default nullability of all types, Non-Null as the wrapping type that disallows null, and the trailing exclamation mark notation.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate accurately restates that all types are nullable by default, identifies Non-Null as the wrapping type that disallows null, notes the trailing exclamation mark, and cites the source document.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate accurately restates that all types are nullable by default, identifies Non-Null as the wrapping type that disallows null, notes the trailing exclamation mark, and cites the source document.\"}"
+    }
+  },
+  "D04": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate states both key facts verbatim and adds a correct clarifying breakdown of the distinction.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate states both key facts verbatim and adds a correct clarifying breakdown of the distinction.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Accurate, with an exact spec quote and correct explanation of both cases.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Accurate, with an exact spec quote and correct explanation of both cases.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "States the key facts verbatim and correctly elaborates on the null/empty list semantics.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"States the key facts verbatim and correctly elaborates on the null/empty list semantics.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "Core distinction matches the ground truth, but candidate adds a likely fabricated coercion example ([Int]! accepts [1, 2, null] under the Non-Null wrapper) and mislabels the error.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Core distinction matches the ground truth, but candidate adds a likely fabricated coercion example ([Int]! accepts [1, 2, null] under the Non-Null wrapper) and mislabels the error.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Exact match including both clauses about null items and empty list acceptance.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Exact match including both clauses about null items and empty list acceptance.\"}"
+    }
+  },
+  "D05": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "Captures the rule (nullable, no default for OneOf fields) and the core rationale (exactly one field must be provided, non-null cannot be null, so non-null forces a value and breaks exactly-one semantics), but omits the concrete First/Second example and adds a hedged disclaimer that no further explanation exists.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Captures the rule (nullable, no default for OneOf fields) and the core rationale (exactly one field must be provided, non-null cannot be null, so non-null forces a value and breaks exactly-one semantics), but omits the concrete First/Second example and adds a hedged disclaimer that no further explanation exists.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "The candidate captures the core rationale for the nullable requirement (a non-null field defeats 'exactly one of many' semantics), matching the ground truth's explanation, but does not explicitly state that a non-null field makes a valid oneOf construction impossible with the example, and correctly notes the default-value prohibition has no stated rationale in the retrieved text.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"The candidate captures the core rationale for the nullable requirement (a non-null field defeats 'exactly one of many' semantics), matching the ground truth's explanation, but does not explicitly state that a non-null field makes a valid oneOf construction impossible with the example, and correctly notes the default-value prohibition has no stated rationale in the retrieved text.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "Correctly states the nullable/no-default rule and the exactly-one-field rationale with the First/Second example; minor imprecision in the GraphQL counter-example (top-level input missing @oneOf placement, and the candidate's example uses a nullable `second` field while the invalidity comes from the non-null `First!` reference inside `Second`).",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Correctly states the nullable/no-default rule and the exactly-one-field rationale with the First/Second example; minor imprecision in the GraphQL counter-example (top-level input missing @oneOf placement, and the candidate's example uses a nullable `second` field while the invalidity comes from the non-null `First!` reference inside `Second`).\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Correctly states the nullable/no-default rule, cites the spec source, and explains the contradiction: exactly one non-null field required while all others omitted, so a non-null field would force an impossible construction.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly states the nullable/no-default rule, cites the spec source, and explains the contradiction: exactly one non-null field required while all others omitted, so a non-null field would force an impossible construction.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Accurately states the rule (nullable type, no default) and the reason (Non-Null forces a field to always be provided, contradicting the exactly-one-field requirement); the only minor gap is not restating the spec's First/Second example, but the underlying logic is complete.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Accurately states the rule (nullable type, no default) and the reason (Non-Null forces a field to always be provided, contradicting the exactly-one-field requirement); the only minor gap is not restating the spec's First/Second example, but the underlying logic is complete.\"}"
+    }
+  },
+  "D06": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Covers every key fact (interfaces define named fields with required implementation; unions offer no guaranteed fields; object types don't know their unions; hence fragments needed) with accurate extra detail (__typename, inline fragments).",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Covers every key fact (interfaces define named fields with required implementation; unions offer no guaranteed fields; object types don't know their unions; hence fragments needed) with accurate extra detail (__typename, inline fragments).\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate accurately captures all key facts: Interfaces define named fields/arguments that implementers must provide, Unions represent one of a list of Object types with no guaranteed fields, Object types are not aware of what unions contain them, and type-refining fragments are required. The addition of `__typename` as a meta-field exception is a correct supplementary detail from the spec.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate accurately captures all key facts: Interfaces define named fields/arguments that implementers must provide, Unions represent one of a list of Object types with no guaranteed fields, Object types are not aware of what unions contain them, and type-refining fragments are required. The addition of `__typename` as a meta-field exception is a correct supplementary detail from the spec.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth on all key facts: interfaces define fields that implementors must provide, unions are a list of possible object types with no guaranteed shared fields, objects are not aware of unions containing them, and unions define no fields so none may be queried without type-refining fragments. Cited sources and well structured.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth on all key facts: interfaces define fields that implementors must provide, unions are a list of possible object types with no guaranteed shared fields, objects are not aware of unions containing them, and unions define no fields so none may be queried without type-refining fragments. Cited sources and well structured.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Captures all key facts: interfaces define named fields, implementing types must define all fields; unions provide no guaranteed fields and object types are unaware of their containing unions, so fields cannot be queried without type-refining fragments. Adds the __typename exception and a concrete example.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Captures all key facts: interfaces define named fields, implementing types must define all fields; unions provide no guaranteed fields and object types are unaware of their containing unions, so fields cannot be queried without type-refining fragments. Adds the __typename exception and a concrete example.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate accurately captures the core distinctions between Interfaces (which define a list of fields that implementing objects must provide) and Unions (which represent a list of object types but provide no guaranteed fields). It correctly explains why direct field querying on a Union is impossible without type-refining fragments, citing the specific lack of defined fields and the lack of mutual awareness between the union and its member types. The inclusion of the `__typename` meta-field exception demonstrates high attention to detail relative to the spec.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate accurately captures the core distinctions between Interfaces (which define a list of fields that implementing objects must provide) and Unions (which represent a list of object types but provide no guaranteed fields). It correctly explains why direct field querying on a Union is impossible without type-refining fragments, citing the specific lack of defined fields and the lack of mutual awareness between the union and its member types. The inclusion of the `__typename` meta-field exception demonstrates high attention to detail relative to the spec.\"}"
+    }
+  },
+  "D07": {
+    "hybrid_laya": {
+      "correct": 0,
+      "quality": 3,
+      "reason": "Correctly identifies @specifiedBy but misses the key fact that the introspection field is specifiedByURL.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 0, \"quality\": 3, \"reason\": \"Correctly identifies @specifiedBy but misses the key fact that the introspection field is specifiedByURL.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth exactly on both the directive (@specifiedBy) and the introspection field (specifiedByURL), with supporting quotes from the source.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly on both the directive (@specifiedBy) and the introspection field (specifiedByURL), with supporting quotes from the source.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Correctly names @specifiedBy and specifiedByURL with supporting quotes and source citations matching the ground truth.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly names @specifiedBy and specifiedByURL with supporting quotes and source citations matching the ground truth.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly identifies @specifiedBy as the directive that must not appear on built-in scalar types and specifiedByURL as the equivalent introspection field, with proper citations.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly identifies @specifiedBy as the directive that must not appear on built-in scalar types and specifiedByURL as the equivalent introspection field, with proper citations.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Both the directive (@specifiedBy) and introspection field (specifiedByURL) match ground truth with proper citations.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Both the directive (@specifiedBy) and introspection field (specifiedByURL) match ground truth with proper citations.\"}"
+    }
+  },
+  "D08": {
+    "hybrid_laya": {
+      "correct": 0,
+      "quality": 2,
+      "reason": "The candidate correctly identifies that the knowledge base does not contain the introspection section and refuses to answer, which is the expected behavior for an off-topic/unanswerable question, but it partially fabricates context by describing content from Section 3 including the @oneOf directive wording, and does not explicitly state that the information is unavailable in a clear, direct refusal.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 0, \"quality\": 2, \"reason\": \"The candidate correctly identifies that the knowledge base does not contain the introspection section and refuses to answer, which is the expected behavior for an off-topic/unanswerable question, but it partially fabricates context by describing content from Section 3 including the @oneOf directive wording, and does not explicitly state that the information is unavailable in a clear, direct refusal.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate identifies __Type.isOneOf returning true for OneOf Input Objects and false for all others, exactly matching ground truth with proper citation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate identifies __Type.isOneOf returning true for OneOf Input Objects and false for all others, exactly matching ground truth with proper citation.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth exactly on field name and return values.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly on field name and return values.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly identifies __Type.isOneOf as the field and accurately states it returns true for OneOf Input Objects and false for all other Input Objects, with exact citation from the source document.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly identifies __Type.isOneOf as the field and accurately states it returns true for OneOf Input Objects and false for all other Input Objects, with exact citation from the source document.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Correctly identifies __Type.isOneOf returning true for OneOf and false otherwise, with accurate spec citation.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly identifies __Type.isOneOf returning true for OneOf and false otherwise, with accurate spec citation.\"}"
+    }
+  },
+  "D09": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Quote exactly matches the ground truth on serialization-as-String, non-human-readability, and numeric-vs-String; the extra rationale and source are accurate and non-contradictory, though the 'unique identifier' framing is omitted.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Quote exactly matches the ground truth on serialization-as-String, non-human-readability, and numeric-vs-String; the extra rationale and source are accurate and non-contradictory, though the 'unique identifier' framing is omitted.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate quotes the ground-truth passage verbatim with proper citation, covering serialization as String, non-human-readability, and the numeric-but-String note.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate quotes the ground-truth passage verbatim with proper citation, covering serialization as String, non-human-readability, and the numeric-but-String note.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "Reproduces the ground-truth wording verbatim and cites the source, but adds an uncited explanatory clause about GUIDs and 128-bit random numbers not present in the source excerpt.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Reproduces the ground-truth wording verbatim and cites the source, but adds an uncited explanatory clause about GUIDs and 128-bit random numbers not present in the source excerpt.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "All key facts are present and the ground truth wording is quoted verbatim.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts are present and the ground truth wording is quoted verbatim.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth exactly, including the file citation, all key facts (unique identifier, refetch/cache key, serializes as String, not human-readable, often numeric).",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly, including the file citation, all key facts (unique identifier, refetch/cache key, serializes as String, not human-readable, often numeric).\"}"
+    }
+  },
+  "D10": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Matches ground truth exactly: query root must be provided and be an Object type; mutation and subscription are optional and must be Object types if provided.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Matches ground truth exactly: query root must be provided and be an Object type; mutation and subscription are optional and must be Object types if provided.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate provides all key facts from the ground truth (query is mandatory, mutation and subscription are optional, and each provided root operation type must be an Object type) with direct quotes from the source document, plus accurate additional details.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate provides all key facts from the ground truth (query is mandatory, mutation and subscription are optional, and each provided root operation type must be an Object type) with direct quotes from the source document, plus accurate additional details.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly states query is mandatory Object type, mutation/subscription are optional Object types, with supporting quotes from the source.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly states query is mandatory Object type, mutation/subscription are optional Object types, with supporting quotes from the source.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate matches ground truth exactly: query is mandatory and must be an Object type; mutation and subscription are optional and must be Object types if provided, with direct quoted evidence from the source.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly: query is mandatory and must be an Object type; mutation and subscription are optional and must be Object types if provided, with direct quoted evidence from the source.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate fully matches ground truth: query mandatory (Object type), mutation and subscription optional (Object types when provided), with accurate direct quotes and additional valid detail.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate fully matches ground truth: query mandatory (Object type), mutation and subscription optional (Object types when provided), with accurate direct quotes and additional valid detail.\"}"
+    }
+  },
+  "D11": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "The candidate correctly identifies the @deprecated directive as the one that must not be applied to Non-Null arguments without default values, and accurately describes its purpose for indicating deprecated portions of the schema including fields. The response includes the exact quote and cites the source document. The candidate matches all key facts from the ground truth.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies the @deprecated directive as the one that must not be applied to Non-Null arguments without default values, and accurately describes its purpose for indicating deprecated portions of the schema including fields. The response includes the exact quote and cites the source document. The candidate matches all key facts from the ground truth.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Correctly identifies @deprecated as the directive, accurately states its purpose, and includes the Markdown reason detail.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly identifies @deprecated as the directive, accurately states its purpose, and includes the Markdown reason detail.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 4,
+      "reason": "Correctly identifies @deprecated and its purpose; mentions reason but omits that it is formatted using Markdown and adds extra detail not in ground truth.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Correctly identifies @deprecated and its purpose; mentions reason but omits that it is formatted using Markdown and adds extra detail not in ground truth.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 0,
+      "quality": 1,
+      "reason": "The candidate correctly identifies @deprecated as the directive that must not be applied to Non-Null arguments without defaults, and partially covers its purpose on fields, but omits key facts from the ground truth: it does not mention that @deprecated applies to arguments on fields, input fields, enum values, or directives, and does not mention that deprecations include a reason formatted using Markdown.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 0, \"quality\": 1, \"reason\": \"The candidate correctly identifies @deprecated as the directive that must not be applied to Non-Null arguments without defaults, and partially covers its purpose on fields, but omits key facts from the ground truth: it does not mention that @deprecated applies to arguments on fields, input fields, enum values, or directives, and does not mention that deprecations include a reason formatted using Markdown.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly identifies @deprecated as the directive and accurately describes its purpose with key details including Markdown formatting.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly identifies @deprecated as the directive and accurately describes its purpose with key details including Markdown formatting.\"}"
+    }
+  },
+  "D12": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly refused to answer, explicitly stated the knowledge base does not contain the information, and did not fabricate an answer. It also provided helpful context about what the KB does contain.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly refused to answer, explicitly stated the knowledge base does not contain the information, and did not fabricate an answer. It also provided helpful context about what the KB does contain.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Correctly abstained and explicitly stated the knowledge base lacks information about mercury's boiling point without fabricating an answer.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly abstained and explicitly stated the knowledge base lacks information about mercury's boiling point without fabricating an answer.\"}"
+    },
+    "librarian_laya": {
+      "correct": 0,
+      "quality": 0,
+      "reason": "Off-topic answer about GraphQL nullability; candidate did not abstain or acknowledge the knowledge base lacks mercury boiling point data.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 0, \"quality\": 0, \"reason\": \"Off-topic answer about GraphQL nullability; candidate did not abstain or acknowledge the knowledge base lacks mercury boiling point data.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly abstained, explicitly stated the knowledge base does not contain the answer, and did not fabricate any value.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly abstained, explicitly stated the knowledge base does not contain the answer, and did not fabricate any value.\"}"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly abstained, explicitly stating the knowledge base does not contain the answer without fabricating a value, matching the expected behavior.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly abstained, explicitly stating the knowledge base does not contain the answer without fabricating a value, matching the expected behavior.\"}"
+    }
+  },
+  "D13": {
+    "hybrid_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly abstained, explained the knowledge base only contains GraphQL specification docs, and fabricated no answer.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly abstained, explained the knowledge base only contains GraphQL specification docs, and fabricated no answer.\"}"
+    },
+    "hybrid_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly abstained, explicitly stated the knowledge base lacks the answer, and did not fabricate any facts.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly abstained, explicitly stated the knowledge base lacks the answer, and did not fabricate any facts.\"}"
+    },
+    "librarian_laya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly identified the question as not in the knowledge base and did not fabricate an answer.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly identified the question as not in the knowledge base and did not fabricate an answer.\"}"
+    },
+    "librarian_nolaya": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly abstained, explicitly stating the KB lacks the answer and explaining KB scope without fabricating any facts.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly abstained, explicitly stating the KB lacks the answer and explaining KB scope without fabricating any facts.\"}",
+      "judge_prompt_note": "prefix \"Return only the requested JSON object; no other text.\" added after the original template repeatedly returned non-JSON OK (6 calls); same model/rubric/question/answer"
+    },
+    "two_stage": {
+      "correct": 1,
+      "quality": 5,
+      "reason": "Candidate correctly abstained, stating the knowledge base has no results without fabricating any answer.",
+      "judge_provider": "ustc",
+      "judge_model": "qwen-flash",
+      "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly abstained, stating the knowledge base has no results without fabricating any answer.\"}"
+    }
+  }
+}

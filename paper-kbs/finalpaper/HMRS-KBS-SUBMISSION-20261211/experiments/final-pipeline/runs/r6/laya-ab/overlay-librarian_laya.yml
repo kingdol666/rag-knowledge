@@ -1,0 +1,22 @@
+tools:
+  commands: false
+  approval:
+    bash: deny
+    read: deny
+    edit: deny
+    write: deny
+    grep: deny
+    glob: deny
+    find: deny
+    eval: deny
+    task: deny
+    wait: deny
+    todo: deny
+    web_search: deny
+    lsp: deny
+    ast_grep: deny
+    ast_edit: deny
+    mcp__kb_mcp_kb_search: deny
+    mcp__kb_mcp_kb_search_vector: deny
+    mcp__kb_mcp_kb_search_two_stage: deny
+    mcp__kb_mcp_kb_hybrid_search: deny

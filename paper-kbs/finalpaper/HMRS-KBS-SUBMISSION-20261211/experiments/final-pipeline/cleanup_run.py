@@ -50,6 +50,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--apply", action="store_true", help="actually delete (default: dry run)")
+    ap.add_argument("--out", default="", help="report path (default runs/cleanup-20261215.json)")
     args = ap.parse_args()
 
     prefixes = [c.manifest(r)["prefix"] for r in args.runs]
@@ -104,7 +105,7 @@ def main() -> int:
     report["all_deleted"] = all(r["success"] for r in removed) and len(removed) == len(targets)
     report["leftover"] = [{"kb_id": x["kb_id"], "name": x.get("name")} for x in after
                           if x["kb_id"] in targets]
-    out = c.HERE / "runs" / "cleanup-20261215.json"
+    out = (Path(args.out) if args.out else c.HERE / "runs" / "cleanup-20261215.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print("written", out)
     print("before", report["catalog_before"], "after", report["catalog_after"],

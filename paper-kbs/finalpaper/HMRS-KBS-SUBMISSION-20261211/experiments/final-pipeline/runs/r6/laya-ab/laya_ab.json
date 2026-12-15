@@ -1,0 +1,68 @@
+{
+ "stage": "laya-ab",
+ "utc": "2026-12-15T11:52:18+00:00",
+ "model": "ustc/qwen-flash",
+ "document": {
+  "title": "GraphQL Specification, Section 3: Type System",
+  "chars": 84105,
+  "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+  "split": true,
+  "part_count": 3,
+  "strategy": "agent_semantic",
+  "planner": "agent"
+ },
+ "questions": 13,
+ "arms": [
+  "hybrid_nolaya"
+ ],
+ "pairs": [
+  [
+   "hybrid_laya",
+   "hybrid_nolaya"
+  ],
+  [
+   "librarian_laya",
+   "librarian_nolaya"
+  ],
+  [
+   "hybrid_nolaya",
+   "two_stage"
+  ],
+  [
+   "librarian_nolaya",
+   "two_stage"
+  ]
+ ],
+ "per_arm": {
+  "hybrid_nolaya": {
+   "n": 1,
+   "correct": 1,
+   "correct_in_doc": 1,
+   "n_in_doc": 1,
+   "abstention_correct": 0,
+   "n_off": 0,
+   "mean_quality": 5.0,
+   "mean_quality_in_doc": 5.0,
+   "mean_seconds": 59.3,
+   "mean_tool_calls": 11.0,
+   "retried_cells": 0,
+   "malformed_after_retries": 0,
+   "none_verdicts": 0
+  }
+ },
+ "by_dimension": {
+  "cross_section_synthesis": {},
+  "deep_reasoning": {},
+  "doc_only_detail": {},
+  "numeric_table": {},
+  "off_topic_abstention": {},
+  "simple_lookup": {
+   "hybrid_nolaya": {
+    "correct": 1,
+    "n": 1,
+    "quality": 5.0
+   }
+  }
+ },
+ "paired_tests": {}
+}

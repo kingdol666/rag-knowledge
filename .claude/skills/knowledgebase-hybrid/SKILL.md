@@ -1,7 +1,15 @@
 ---
 name: knowledgebase-hybrid
-description: "Hybrid retrieval in ONE orchestrated MCP call: kb_hybrid_search runs both lanes server-side (vector wide-net + every-shelf catalog), merges on (kb_id, doc_path), caps candidates (both-lane first, vector top8, catalog top4), judges through the REAL Laya engine gate (batched ≤6, fail-closed), applies the doc-level cut with cross-domain anchor guard, reads the top kept docs, and returns the full evidence structure — the agent only synthesizes the cited answer. Use for 混合检索, hybrid retrieval, dual-lane retrieval, vector and catalog, when vector recall alone is not trusted and the complete-recall scan alone is too slow."
+description: "Hybrid and guarded hierarchical retrieval over kb-mcp. kb_hybrid_search runs the dual-lane merge server-side (vector wide-net + every-shelf catalog) and now defaults to enable_judge=false (no Laya gate: deterministic lane-merge order + top reads; enable_judge=true keeps the legacy Laya gate for comparison). kb_hier_search resolves a KB scope hierarchy, adds a catalogue-route focus, retrieves full chunk evidence through two-stage + vector lanes with RRF provenance, escalates once to parent/global when weak, and returns chunk text for verbatim citation (no Laya). Use for 混合检索, hybrid retrieval, dual-lane retrieval, 层级检索, 目录优先, catalogue-first, vector and catalog."
 ---
+> **2026-12-15 retrieval-policy update (runs r2–r7).** The Laya 0.5 admission gate
+> reduced gold coverage and answer accuracy (6/6 recorded replicates; live A/B
+> hybrid 11→13/13 when removed, librarian equal exact with higher quality and fewer
+> calls). The default hot path is no-Laya: `kb_hier_search` (scope-aware chunk
+> evidence + guarded escalation) or `kb_search_two_stage`; `kb_hybrid_search`
+> defaults to `enable_judge=false`. Treat `kb_laya_judge` as an optional diagnostic,
+> never a mandatory gate or ranker.
+
 ## ⭐ Related Skills
 
 - **Vector + Jev-gate lane** → `skill://knowledgebase-search` — fast semantic proposal + engine verify gate
@@ -10,11 +18,11 @@ description: "Hybrid retrieval in ONE orchestrated MCP call: kb_hybrid_search ru
 
 ## The default path: one call (measured 2026-10-07)
 
-**`kb_hybrid_search(query, kb_scope="", candidate_cap=12)` is the entire flow.** The orchestration runs server-side (dual-lane fetch → merge+cap → batched Laya judge → doc cut → top-5 reads) in ~20s machine time; measured full-library hybrid_recall 0.875 with judge verification. The calling agent's ONLY jobs:
+**`kb_hybrid_search(query, kb_scope="", candidate_cap=12)` (default `enable_judge=false`) runs server-side: dual-lane fetch → merge+cap → deterministic lane-merge cut → top reads; no Laya gate.** For scope-aware chunk-level evidence with full chunk text, RRF provenance and parent/global escalation use **`kb_hier_search(query, kb_scope=..., candidate_cap=12)`** — it returns full chunks (`doc_path`, `chunk_index`, `sources`, `rrf`) for verbatim citation and never calls Laya. The calling agent's ONLY jobs:
 
-1. Call `kb_hybrid_search` once with the (bilingual-cleaned) query.
-2. Synthesize the user-facing answer from `cut.kept` + `reads` — every claim cited as `doc_path + lane + engine score`.
-3. Report: `merge` counts (from_both/from_vector_only/from_catalog_only/pre_filtered), `judge` (real_engine, batches, errors), `cut` (kept/dropped), plus `Confidence` and `Blind Spots` (pre_filtered docs were NOT judged — they are reported, never silently dropped; zero kept = honest engine-level not-found).
+1. Call `kb_hier_search` (preferred for chunk evidence) or `kb_hybrid_search` once with the (bilingual-cleaned) query.
+2. Synthesize the user-facing answer from the returned chunks / `cut.kept` + `reads` — cite `doc_path` (+ `chunk_index` when present) and quote verbatim.
+3. Report: `merge`/`retrieval` counts (`pre_filtered`, lanes, scope fallback, errors), `cut` (kept/dropped), plus `Confidence` and `Blind Spots` (zero kept = honest not-found).
 
 Do NOT re-implement the lanes with kb_search_vector / kb_get_documents / kb_laya_judge calls — that is the slow exploration path below, kept for debugging and for harnesses without the orchestration tool.
 
@@ -34,21 +42,19 @@ S2  内容车道    kb_list → select shelves → kb_search(词法预扫描, �
 S3  去重合并    merge A ∪ B keyed on (kb_id, normalized doc_path)
                 lane = both | vector | catalog; a both-doc is kept ONCE
                 (catalog content + vector score); vector-only docs have no content yet
-S4  LAYA 判卷   pass ALL merged candidates as REFERENCES in ONE call — the server
-                fetches every body itself (raw text never enters context):
-                kb_laya_judge(query, documents=[{kb_id, doc_path}, …] refs,
-                criterion="evidence", threshold=0.5)
-                → every ≥threshold segment survives (fail-closed); doc-level
-                relative cut best−0.10 + top-5 floor gives the relevant-doc set
-S5  证据包      evidence_pack = the merged kept content — the ONE full-content
-                return; kb_doc_read a kept doc only to verify a specific quote
-S6  增强回答    synthesize with citations: doc_path + lane provenance + engine score;
+S4  GATE (OPTIONAL)  default enable_judge=false: keep lane-merged candidates in
+                deterministic rank order (both-lane → vector top8 → catalog top4).
+                Only for legacy comparison: enable_judge=true runs kb_laya_judge
+                admission at 0.5 (measured harmful: lowers coverage/accuracy).
+S5  证据包      cut.kept + reads (document heads ≤2000 chars), or for full chunks
+                use kb_hier_search → kb_doc_read a kept doc only to verify a quote
+S6  增强回答    synthesize with citations: doc_path (+ chunk_index) + verbatim quote;
                 zero kept docs = honest engine-level not-found
 ```
 
 - **Cross-domain anchor guard** is built in: docs sharing zero keyword tokens with the query cannot set the cut anchor (measured: lithium docs scored 0.919 on a PV question and used to cut the relevant POE). Off-domain docs may still survive on absolute score — name them in Blind Spots and do not cite them.
-- **`enable_judge=false`** returns an unjudged preview (lanes+merge only) — label every such answer "预览，未经判卷验证".
-- **Judge error / unavailable** is fail-closed: report it, never implicit pass.
+- **Default `enable_judge=false`** is the production path: deterministic lane merge without a passage gate; verify the quote from the returned reads/chunks yourself.
+- **Legacy `enable_judge=true`**: Laya judge errors are fail-closed; report them, never implicit pass. Do not enable it for normal answering.
 
 ## Exploration path (debug / no orchestration tool)
 
@@ -62,13 +68,13 @@ The original phase spine survives for manual tracing — vector lane `kb_search_
 | Re-run the manual lanes when `kb_hybrid_search` is available | 8 LLM turns ≈ 480s vs one 20s call | One orchestrated call |
 | Hide `pre_filtered` / dropped docs | Pre-filter is not a verdict | Report counts in Blind Spots |
 | Dedup on `doc_path` alone | Same path can exist in two KBs | Key on `(kb_id, doc_path)` |
-| Answer from unscored text (unless enable_judge=false preview, labelled) | The engine verdict is final | Cite from cut.kept/reads; zero kept = honest not-found |
+| Answer from unread text or invent a citation | Silent fabrication is unacceptable | Cite from `kb_hier_search` chunks or `cut.kept`/`reads`, quote verbatim; zero kept = honest not-found |
 | Cite off-domain high-scorers without a caveat | Cross-domain inflation is real | Name them in Blind Spots |
 
 ## Quick rule reference
 
-1. **One call**: `kb_hybrid_search(query, kb_scope?, candidate_cap=12)` → synthesize from `cut.kept` + `reads`
-2. **Citations**: doc_path + lane + engine score; evidence_pack/reads are the verified text
+1. **One call**: `kb_hier_search(query, kb_scope?, candidate_cap=12)` for chunk evidence, or `kb_hybrid_search` (default no Laya gate) → synthesize from returned chunks / `cut.kept` + `reads`
+2. **Citations**: doc_path (+ chunk_index) + verbatim quote; chunks/reads are the evidence
 3. **pre_filtered and dropped are reported**, never silent
 4. **Zero kept = honest engine-level not-found** — never fabricate
-5. Manual lane spine = exploration/debug only
+5. Manual lane spine = exploration/debug only; `enable_judge=true` = legacy comparison only

@@ -47,6 +47,7 @@ STAGES = {
     "verifier-order": ("stage_verifier_order.py", None),
     "upper-bound": ("stage_upper_bound.py", None),
     "dimension": ("stage_dimension.py", None),
+    "laya-ab": ("stage_laya_ab.py", None),
     "summarize": ("summarize.py", None),
 }
 

@@ -1,0 +1,673 @@
+{
+ "D01": {
+  "hybrid_nolaya": {
+   "arm": "hybrid_nolaya",
+   "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+   "seconds": 59.3,
+   "exit_code": 0,
+   "error": null,
+   "provider": "ustc",
+   "model": "qwen-flash",
+   "usage": {
+    "input": 2250,
+    "output": 136,
+    "cacheRead": 51904,
+    "cacheWrite": 0,
+    "totalTokens": 54290,
+    "cost": {
+     "input": 0.00675,
+     "output": 0.00204,
+     "cacheRead": 0.015571199999999999,
+     "cacheWrite": 0,
+     "total": 0.0243612
+    }
+   },
+   "tool_calls": [
+    {
+     "name": "mcp__kb_mcp_kb_list",
+     "arguments": {
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_hybrid_search",
+     "arguments": {
+      "enable_judge": false,
+      "kb_scope": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "query": "GraphQL specification Type System Int scalar signed 32-bit numeric value"
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 8000,
+      "offset": 200
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_vector",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "query": "Int scalar signed 32-bit",
+      "slim": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 12000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 12000,
+      "offset": 500
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 12000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 8000,
+      "offset": 6551
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 12000,
+      "offset": 330
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 8000,
+      "offset": 450
+     }
+    }
+   ],
+   "tool_call_count": 11,
+   "answer": "The retrieved evidence directly answers this. In **`hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`**, under the **Scalars** section, subsection **Int**, the specification states:\n\n> *\"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"*\n\nThe document further constrains the range: values less than −2³¹ or greater than or equal to 2³¹ must raise an error. Response formats that support a 32-bit integer should use that native type to represent this scalar.",
+   "texts_full": [
+    "I found parts 1-3 but need to check if there's a Scalars section in part 1 that I haven't read yet. The search results mentioned \"Scalars\" is in the Type System section, and I read from offset 200 with max 8000 chars but only got 6551 chars back (totalChars 37896). Let me continue reading from where I left off in part 1.",
+    "The offset parameter is for lines, not characters. Let me continue reading from line 200 onward.",
+    "Now I see the section starts with \"### Int\" at the end. Let me read the continuation:",
+    "The retrieved evidence directly answers this. In **`hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`**, under the **Scalars** section, subsection **Int**, the specification states:\n\n> *\"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"*\n\nThe document further constrains the range: values less than −2³¹ or greater than or equal to 2³¹ must raise an error. Response formats that support a 32-bit integer should use that native type to represent this scalar."
+   ],
+   "tool_results_count": 11,
+   "tool_results_sample": [
+    "Tool \"mcp__kb_mcp_kb_list\" is blocked by user policy.\nTo allow: remove \"tools.approval.mcp__kb_mcp_kb_list: deny\" from config.",
+    "{\"success\": true, \"query\": \"GraphQL specification Type System Int scalar signed 32-bit numeric value\", \"lanes\": {\"vector_docs\": 3, \"catalog_docs\": 3}, \"scope\": {\"requested\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"resolved_ids\": [\"d5182cbe-1c88-4593-99c0-448282742ee0\"], \"fallback\": null}, \"merge\": {\"merged\": 3, \"from_both\": 3, \"from_vector_only\": 0, \"from_catalog_only\": 0, \"pre_filtered\": 0, \"judged_candidates\": [\"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md\"]}, \"cut\": {\"kept\": [], \"dropped\": []}, \"reads\": [], \"elapsed_s\": 1.16, \"report\": \"lanes vec=3 cat=3 → merged 3 (both 3/vec 0/cat 0) → judged 3 (0 batches) → kept 0, dropped 0 → read top 0; pre_filtered 0\"}",
+    "{\"success\": true, \"path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"content\": \"# GraphQL-Spec-Section3-Type-System.md（第 1/3 部分）\\n章节: Type System – Type System > Objects > Object Extensions\\n# Type System\\n\\nThe GraphQL Type system describes the capabilities of a GraphQL service and is\\nused to determine if a requested operation is valid, to guarantee the type of\\nresponse results, and describes the input types of variables to determine if\\nvalues provided at request time are valid.\\n\\nTypeSystemDocument : TypeSystemDefinition+\\n\\nTypeSystemDefinition :\\n\\n- SchemaDefinition\\n- TypeDefinition\\n- DirectiveDefinition\\n\\nThe GraphQL language includes an\\n[IDL](https://en.wikipedia.org/wiki/Interface_description_language) used to\\ndescribe a GraphQL service's type system. Tools may use this definition language\\nto provide utilities such as client code generation or service bootstrapping.\\n\\nGraphQL tools or services which only seek to execute GraphQL requests and not\\nconstruct a new GraphQL schema may choose not to allow {TypeSystemDefinition}.\\nTools which only seek to produce schema and not execute requests may choose to\\nonly allow {TypeSystemDocument} and not allow {ExecutableDefinition} or\\n{TypeSystemExtension} but should provide a descriptive error if present.\\n\\nNote: The type system definition language is used throughout the remainder of\\nthis specification document when illustrating example type systems.\\n\\n## Type System Extensions\\n\\nTypeSystemExtensionDocument : TypeSystemDefinitionOrExtension+\\n\\nTypeSystemDefinitionOrExtension :\\n\\n- TypeSystemDefinition\\n- TypeSystemExtension\\n\\nTypeSystemExtension :\\n\\n- SchemaExtension\\n- TypeExtension\\n- DirectiveExtension\\n\\nType system extensions are used to represent a GraphQL type system which has\\nbeen extended from some previous type system. For example, this might be used by\\na local service to represent data a GraphQL client only accesses locally, or by\\na GraphQL service which is itself an extension of another GraphQL service.\\n\\nTools which only seek to produce and extend schema and not execute requests may\\nchoose to only allow {TypeSystemExtensionDocument} and not allow\\n{ExecutableDefinition} but should provide a descriptive error if present.\\n\\n## Type System Descriptions\\n\\nDocumentation is a first-class feature of GraphQL type systems, written\\nimmediately alongside definitions in a {TypeSystemDocument} and made available\\nvia introspection.\\n\\n[Descriptions](#sec-Descriptions) allow GraphQL service designers to easily\\nprovide documentation which remains consistent with the capabilities of a\\nGraphQL service. Descriptions should be provided as Markdown (as specified by\\n[CommonMark](https://commonmark.org/)) for every definition in a type system.\\n\\nGraphQL schema and all other definitions (e.g. types, fields, arguments, etc.)\\nwhich can be described should provide a {Description} unless they are considered\\nself descriptive.\\n\\nAs an example, this simple GraphQL schema is well described:\\n\\n```raw graphql example\\n\\\"\\\"\\\"\\nA simple GraphQL schema which is well described.\\n\\\"\\\"\\\"\\nschema {\\n  query: Query\\n}\\n\\n\\\"\\\"\\\"\\nRoot type for all your query operations\\n\\\"\\\"\\\"\\ntype Query {\\n  \\\"\\\"\\\"\\n  Translates a string from a given language into a different language.\\n  \\\"\\\"\\\"\\n  translate(\\n    \\\"The original language that `text` is provided in.\\\"\\n    fromLanguage: Language\\n\\n    \\\"The translated language to be returned.\\\"\\n    toLanguage: Language\\n\\n    \\\"The text to be translated.\\\"\\n    text: String\\n  ): String\\n}\\n\\n\\\"\\\"\\\"\\nThe set of languages supported by `translate`.\\n\\\"\\\"\\\"\\nenum Language {\\n  \\\"English\\\"\\n  EN\\n\\n  \\\"French\\\"\\n  FR\\n\\n  \\\"Chinese\\\"\\n  CH\\n}\\n```\\n\\n## Schema\\n\\nSchemaDefinition : Description? schema Directives[Const]? {\\nRootOperationTypeDefinition+ }\\n\\nRootOperationTypeDefinition : OperationType : NamedType\\n\\nA GraphQL service's collective type system capabilities are referred to as that\\nservice's \\\"schema\\\". A schema is defined in terms of the types and directives it\\nsupports as well as the _root operation type_ for each kind of operation: query,\\nmutation, and subscription; this determines the place in the type system where\\nthose operations begin.\\n\\nA GraphQL schema mus\", \"totalLines\": 1116, \"truncated\": true, \"totalChars\": 37896, \"returnedChars\": 4000, \"returned_chars\": 4000, \"total_chars\": 37896, \"total_lines\": 1116}"
+   ],
+   "attempts": [
+    {
+     "attempt": 1,
+     "ok": true,
+     "tool_call_count": 11,
+     "seconds": 59.3
+    }
+   ]
+  },
+  "hybrid_laya": {
+   "arm": "hybrid_laya",
+   "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+   "seconds": 72.8,
+   "exit_code": 0,
+   "error": null,
+   "provider": "ustc",
+   "model": "qwen-flash",
+   "usage": {
+    "input": 888,
+    "output": 99,
+    "cacheRead": 50624,
+    "cacheWrite": 0,
+    "totalTokens": 51611,
+    "cost": {
+     "input": 0.002664,
+     "output": 0.001485,
+     "cacheRead": 0.0151872,
+     "cacheWrite": 0,
+     "total": 0.019336199999999998
+    }
+   },
+   "tool_calls": [
+    {
+     "name": "mcp__kb_mcp_kb_list",
+     "arguments": {
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_hybrid_search",
+     "arguments": {
+      "query": "GraphQL specification Int scalar type numeric value Type System",
+      "kb_scope": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "top_k": 10
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+      "offset": 0,
+      "limit": 100,
+      "max_chars": 4000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+      "offset": 0,
+      "limit": 100,
+      "max_chars": 4000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 100,
+      "max_chars": 4000,
+      "offset": 500
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_vector",
+     "arguments": {
+      "query": "Int scalar represents signed 32-bit numeric value",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "top_k": 5
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 100,
+      "max_chars": 4000,
+      "offset": 100
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 150,
+      "max_chars": 4000,
+      "offset": 250
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 150,
+      "max_chars": 4000,
+      "offset": 100
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 150,
+      "max_chars": 4000,
+      "offset": 450
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 50,
+      "max_chars": 2000,
+      "offset": 595
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 50,
+      "max_chars": 2000,
+      "offset": 565
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "limit": 50,
+      "max_chars": 2000,
+      "offset": 535
+     }
+    }
+   ],
+   "tool_call_count": 13,
+   "answer": "The knowledge base contains the answer. According to the GraphQL specification's Type System section, the Int scalar type represents **a signed 32-bit numeric non-fractional value**. The exact quote from `hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md` is: \"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"",
+   "texts_full": [
+    "The knowledge base contains the answer. According to the GraphQL specification's Type System section, the Int scalar type represents **a signed 32-bit numeric non-fractional value**. The exact quote from `hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md` is: \"The Int scalar type represents a signed 32-bit numeric non-fractional value.\""
+   ],
+   "tool_results_count": 13,
+   "tool_results_sample": [
+    "Tool \"mcp__kb_mcp_kb_list\" is blocked by user policy.\nTo allow: remove \"tools.approval.mcp__kb_mcp_kb_list: deny\" from config.",
+    "{\"success\": true, \"query\": \"GraphQL specification Int scalar type numeric value Type System\", \"lanes\": {\"vector_docs\": 2, \"catalog_docs\": 3}, \"scope\": {\"requested\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"resolved_ids\": [\"d5182cbe-1c88-4593-99c0-448282742ee0\"], \"fallback\": null}, \"merge\": {\"merged\": 3, \"from_both\": 2, \"from_vector_only\": 0, \"from_catalog_only\": 1, \"pre_filtered\": 0, \"judged_candidates\": [\"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md\"]}, \"judge\": {\"batches\": 1, \"scored\": 5, \"errors\": [], \"real_engine\": true}, \"cut\": {\"kept\": [{\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"score\": 0.722}, {\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"score\": 0.6861}], \"dropped\": []}, \"reads\": [{\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"score\": 0.722, \"content\": \"# GraphQL-Spec-Section3-Type-System.md（第 2/3 部分）\\n章节: Type System > Interfaces – Type System > Non-Null > Combining List and Non-Null\\n## Interfaces\\n\\nInterfaceTypeDefinition :\\n\\n- Description? interface Name ImplementsInterfaces? Directives[Const]?\\n  FieldsDefinition\\n- Description? interface Name ImplementsInterfaces? Directives[Const]?\\n  [lookahead != `{`]\\n\\nGraphQL interfaces represent a list of named fields and their arguments. GraphQL\\nobjects and interfaces can then implement these interfaces which requires the\\nimplementing type to define all fields defined by those interfaces.\\n\\nFields on a GraphQL interface have the same rules as fields on a GraphQL object;\\ntheir type can be Scalar, Object, Enum, Interface, or Union, or any wrapping\\ntype whose base type is one of those five.\\n\\nFor example, an interface `NamedEntity` may describe a required field and types\\nsuch as `Person` or `Business` may then implement this interface to guarantee\\nthis field will always exist.\\n\\nTypes may also implement multiple interfaces. For example, `Business` implements\\nboth the `NamedEntity` and `ValuedEntity` interfaces in the example below.\\n\\n```graphql example\\ninterface NamedEntity {\\n  name: String\\n}\\n\\ninterface ValuedEntity {\\n  value: Int\\n}\\n\\ntype Person implements NamedEntity {\\n  name: String\\n  age: Int\\n}\\n\\ntype Business implements NamedEntity & ValuedEntity {\\n  name: String\\n  value: Int\\n  employeeCount: Int\\n}\\n```\\n\\nFields which yield an interface are useful when one of many Object types are\\nexpected, but some fields should be guaranteed.\\n\\nTo continue the example, a `Contact` might refer to `NamedEntity`.\\n\\n```graphql example\\ntype Contact {\\n  entity: NamedEntity\\n  phoneNumber: String\\n  address: String\\n}\\n```\\n\\nThis allows us to write a _selection set_ for a `Contact` that can select the\\ncommon fields.\\n\\n```graphql example\\n{\\n  entity {\\n    name\\n  }\\n  phoneNumber\\n}\\n```\\n\\nWhen selecting fields on an interface type, only those fields declared on the\\ninterface may be queried. In the above example, `enti\"}, {\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"score\": 0.6861, \"content\": \"# GraphQL-Spec-Section3-Type-System.md（第 3/3 部分）\\n章节: Type System > Directives – Type System > Directives > Directive Extensions\\n## Directives\\n\\nDirectiveDefinition : Description? directive @ Name ArgumentsDefinition?\\nDirectives[Const]? `repeatable`? on DirectiveLocations\\n\\nDirectiveLocations :\\n\\n- DirectiveLocations | DirectiveLocation\\n- `|`? DirectiveLocation\\n\\nDirectiveLocation :\\n\\n- ExecutableDirectiveLocation\\n- TypeSystemDirectiveLocation\\n\\nExecutableDirectiveLocation : one of\\n\\n- `QUERY`\\n- `MUTATION`\\n- `SUBSCRIPTION`\\n- `FIELD`\\n- `FRAGMENT_DEFINITION`\\n- `FRAGMENT_SPREAD`\\n- `INLINE_FRAGMENT`\\n- `VARIABLE_DEFINITION`\\n\\nTypeSystemDirectiveLocation : one of\\n\\n- `SCHEMA`\\n- `SCALAR`\\n- `OBJECT`\\n- `FIELD_DEFINITION`\\n- `ARGUMENT_DEFINITION`\\n- `INTERFACE`\\n- `UNION`\\n- `ENUM`\\n- `ENUM_VALUE`\\n- `INPUT_OBJECT`\\n- `INPUT_FIELD_DEFINITION`\\n- `DIRECTIVE_DEFINITION`\\n\\nA GraphQL schema describes directives which are used to annotate various parts\\nof a GraphQL document as an indicator that they should be evaluated differently\\nby a validator, executor, or client tool such as a code generator.\\n\\n**Built-in Directives**\\n\\n:: A _built-in directive_ is any directive defined within this specification.\\n\\nGraphQL implementations should provide the `@skip` and `@include` directives.\\n\\nGraphQL implementations that support the type system definition language must\\nprovide the `@deprecated` directive if representing deprecated portions of the\\nschema.\\n\\nGraphQL implementations that support the type system definition language should\\nprovide the `@specifiedBy` directive if representing custom scalar definitions.\\n\\nGraphQL implementations that support the type system definition language should\\nprovide the `@oneOf` directive if representing OneOf Input Objects.\\n\\nWhen representing a GraphQL schema using the type system definition language any\\n_built-in directive_ may be omitted for brevity.\\n\\nWhen introspecting a GraphQL service all provided directives, including any\\n_built-in directive_, must be included in the set of \"}], \"elapsed_s\": 2.5, \"report\": \"lanes vec=2 cat=3 → merged 3 (both 2/vec 0/cat 1) → judged 3 (1 batches) → kept 2, dropped 0 → read top 2; pre_filtered 0\"}",
+    "{\"success\": true, \"path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"content\": \"# GraphQL-Spec-Section3-Type-System.md（第 2/3 部分）\\n章节: Type System > Interfaces – Type System > Non-Null > Combining List and Non-Null\\n## Interfaces\\n\\nInterfaceTypeDefinition :\\n\\n- Description? interface Name ImplementsInterfaces? Directives[Const]?\\n  FieldsDefinition\\n- Description? interface Name ImplementsInterfaces? Directives[Const]?\\n  [lookahead != `{`]\\n\\nGraphQL interfaces represent a list of named fields and their arguments. GraphQL\\nobjects and interfaces can then implement these interfaces which requires the\\nimplementing type to define all fields defined by those interfaces.\\n\\nFields on a GraphQL interface have the same rules as fields on a GraphQL object;\\ntheir type can be Scalar, Object, Enum, Interface, or Union, or any wrapping\\ntype whose base type is one of those five.\\n\\nFor example, an interface `NamedEntity` may describe a required field and types\\nsuch as `Person` or `Business` may then implement this interface to guarantee\\nthis field will always exist.\\n\\nTypes may also implement multiple interfaces. For example, `Business` implements\\nboth the `NamedEntity` and `ValuedEntity` interfaces in the example below.\\n\\n```graphql example\\ninterface NamedEntity {\\n  name: String\\n}\\n\\ninterface ValuedEntity {\\n  value: Int\\n}\\n\\ntype Person implements NamedEntity {\\n  name: String\\n  age: Int\\n}\\n\\ntype Business implements NamedEntity & ValuedEntity {\\n  name: String\\n  value: Int\\n  employeeCount: Int\\n}\\n```\\n\\nFields which yield an interface are useful when one of many Object types are\\nexpected, but some fields should be guaranteed.\\n\\nTo continue the example, a `Contact` might refer to `NamedEntity`.\\n\\n```graphql example\\ntype Contact {\\n  entity: NamedEntity\\n  phoneNumber: String\\n  address: String\\n}\\n```\\n\\nThis allows us to write a _selection set_ for a `Contact` that can select the\\ncommon fields.\\n\\n```graphql example\\n{\\n  entity {\\n    name\\n  }\\n  phoneNumber\\n}\\n```\\n\\nWhen selecting fields on an interface type, only those fields declared on the\\ninterface may be queried. In the above example, `entity` returns a\\n`NamedEntity`, and `name` is defined on `NamedEntity`, so it is valid. However,\\nthe following would not be a valid selection set against `Contact`:\\n\\n```graphql counter-example\\n{\\n  entity {\\n    name\\n    age\\n  }\\n  phoneNumber\\n}\\n```\\n\\nbecause `entity` refers to a `NamedEntity`, and `age` is not defined on that\\ninterface. Querying for `age` is only valid when the result of `entity` is a\\n`Person`; this can be expressed using a fragment or an inline fragment:\\n\\n```graphql example\\n{\\n  entity {\\n    name\\n    ... on Person {\\n      age\\n    }\\n  }\\n  phoneNumber\", \"totalLines\": 974, \"truncated\": true, \"totalChars\": 35939, \"returnedChars\": 2566, \"returned_chars\": 2566, \"total_chars\": 35939, \"total_lines\": 974}"
+   ],
+   "attempts": [
+    {
+     "attempt": 1,
+     "ok": true,
+     "tool_call_count": 13,
+     "seconds": 72.8
+    }
+   ]
+  },
+  "librarian_laya": {
+   "arm": "librarian_laya",
+   "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+   "seconds": 73.0,
+   "exit_code": 0,
+   "error": null,
+   "provider": "ustc",
+   "model": "qwen-flash",
+   "usage": {
+    "input": 1295,
+    "output": 101,
+    "cacheRead": 58304,
+    "cacheWrite": 0,
+    "totalTokens": 59700,
+    "cost": {
+     "input": 0.003885,
+     "output": 0.001515,
+     "cacheRead": 0.0174912,
+     "cacheWrite": 0,
+     "total": 0.0228912
+    }
+   },
+   "tool_calls": [
+    {
+     "name": "mcp__kb_mcp_kb_list",
+     "arguments": {
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_get_documents",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_laya_judge",
+     "arguments": {
+      "query": "What kind of numeric value does the Int scalar type represent in the GraphQL specification's Type System section?",
+      "documents": "[{\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md\"}, {\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 2 of 3).md\"…",
+      "criterion": "evidence",
+      "threshold": 0.5
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "max_chars": 4000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_vector",
+     "arguments": {
+      "query": "Int scalar signed 32-bit Int scalar represents",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "top_k": 5
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 700
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 1000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 300
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 430
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 380
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 560
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 490
+     }
+    }
+   ],
+   "tool_call_count": 12,
+   "answer": "According to the GraphQL Specification Section 3 (Type System), the Int scalar type \"represents a signed 32-bit numeric non-fractional value.\" The document also notes that \"Response formats that support a 32-bit integer or a number type should use that type to represent this scalar.\" (from `hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`)",
+   "texts_full": [
+    "The first chunk doesn't cover the Int scalar. Let me search for the built-in scalars section, which the catalog description says is in these documents.",
+    "I found the Float section but need the Int section just before it. Let me read a bit earlier.",
+    "According to the GraphQL Specification Section 3 (Type System), the Int scalar type \"represents a signed 32-bit numeric non-fractional value.\" The document also notes that \"Response formats that support a 32-bit integer or a number type should use that type to represent this scalar.\" (from `hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`)"
+   ],
+   "tool_results_count": 12,
+   "tool_results_sample": [
+    "{\"success\": true, \"count\": 56, \"parent_filter\": \"all\", \"catalog\": [{\"kb_id\": \"b1199132-e4d4-4305-8c2e-82dc1753b0ba\", \"name\": \"计算机与人工智能\", \"description\": \"Computer science and AI: algorithms, NLP/LLM, vision, robotics perception, data systems, speech, social computing. Sub-KBs: 计算机与人工智能-RAG (RAG retrieval-policy sub-library: Self-RAG reflection tokens, CRAG corrective evaluator, Adaptive-RAG query-complexity routing; 3 papers, 6 parts).\", \"doc_count\": 151, \"path\": \"计算机与人工智能\", \"parent_id\": null}, {\"kb_id\": \"1e6199ea-f380-44e2-94fc-d431f0f9bb6b\", \"name\": \"自然科学与地球科学\", \"description\": \"Physical, chemical, mathematical, space and earth sciences: physics, quantum, climate, astronomy, chemistry, ocean, seismology\", \"doc_count\": 75, \"path\": \"自然科学与地球科学\", \"parent_id\": null}, {\"kb_id\": \"b28f0a25-1e1d-40ad-96b8-61bd2b093a28\", \"name\": \"生命科学与医学\", \"description\": \"Life sciences and medicine: clinical knowledge, genomics, medical imaging, immunology, population genetics\", \"doc_count\": 53, \"path\": \"生命科学与医学\", \"parent_id\": null}, {\"kb_id\": \"8fa4db59-adde-4d6d-9fdb-2c375400e631\", \"name\": \"工程与能源\", \"description\": \"Engineering and energy: power grids, battery and energy materials, control engineering applications\", \"doc_count\": 39, \"path\": \"工程与能源\", \"parent_id\": null}, {\"kb_id\": \"f5770687-6b05-4a8d-8645-af31686ca87e\", \"name\": \"经济与社会\", \"description\": \"Economics and society: growth theory, inequality, infrastructure, finance\", \"doc_count\": 24, \"path\": \"经济与社会\", \"parent_id\": null}, {\"kb_id\": \"3aea5973-1d8a-4db6-b415-6d4432f514bb\", \"name\": \"aw-industrial\", \"description\": \"AgentWorkShop 工业知识库(诊断报告/经验教训/操作规范)\", \"doc_count\": 87, \"path\": \"aw-industrial\", \"parent_id\": null}, {\"kb_id\": \"09b2102e-7dd2-4f4e-afe0-13b40c9b1463\", \"name\": \"e2e-demo-0923-022632\", \"description\": \"E2E full-stack test KB (2026-09-22): real-doc ingestion, retrieval, experience, persona integration\", \"doc_count\": 3, \"path\": \"e2e-demo-0923-022632\", \"parent_id\": null}, {\"kb_id\": \"b4c48237-6937-440a-9696-cc1e66bed5c1\", \"name\": \"Novel-PridePrejudice\", \"description\": \"Novel-PridePrejudice 知识库：《Pride and Prejudice》(Jane Austen, Project Gutenberg #1342) 英文小说全文，用于长文本检索测试。领域：文学/古典小说；语言 en。全书按 30000 字符窗口拆为 26 个 part。\", \"doc_count\": 28, \"path\": \"Novel-PridePrejudice\", \"parent_id\": null}, {\"kb_id\": \"5bc21b9b-2a05-470a-9cd6-eaafedfb87a2\", \"name\": \"AI 基础设施\", \"description\": \"AI 基础设施域：承载模型服务链路与检索系统的建设、运维与调优知识。当前覆盖分布式追踪（TraceLens 部署、混合采样策略、span 告警与容量规划）与向量索引（HNSW 参数 M/ef_construction/ef_search、int8 量化、混合检索、分片路由、上线验收清单），可回答可观测性采样与断流排查、向量检索调优与召回率优化问题。\", \"doc_count\": 3, \"path\": \"AI 基础设施\", \"parent_id\": null}, {\"kb_id\": \"d846a043-fe47-47ac-ae2e-3e523d8ee80e\", \"name\": \"e2e-flow-20260926-022340\", \"description\": \"E2E flow KB\", \"doc_count\": 1, \"path\": \"e2e-flow-20260926-022340\", \"parent_id\": null}, {\"kb_id\": \"b87f4dab-c83b-4a99-abe3-182773fc315a\", \"name\": \"aw-industrial-e2e-20260926-022518\", \"description\": \"AgentWorkShop 工业知识库(诊断报告/经验教训/操作规范)\", \"doc_count\": 1, \"path\": \"aw-industrial-e2e-20260926-022518\", \"parent_id\": null}, {\"kb_id\": \"801c7549-103b-489f-9d7d-4864580d99be\", \"name\": \"ZZ跨库复现库\", \"description\": \"repro\", \"doc_count\": 1, \"path\": \"ZZ跨库复现库\", \"parent_id\": null}, {\"kb_id\": \"a0db9ea9-5e1e-4c38-87ee-65f631335eb6\", \"name\": \"ZZ跨库复现库2\", \"description\": \"repro\", \"doc_count\": 1, \"path\": \"ZZ跨库复现库2\", \"parent_id\": null}, {\"kb_id\": \"455137b4-a0be-46ed-acf5-d8b475dc5d70\", \"name\": \"demo-qa-20260927\", \"description\": \"Demo QA library: random real-world content (wiki x3 + arXiv PDF)\", \"doc_count\": 5, \"path\": \"demo-qa-20260927\", \"parent_id\": null}, {\"kb_id\": \"e2e91a7d-e602-4c38-b4c1-aa3f60b18b42\", \"name\": \"soul-demo-qa\", \"description\": \"\", \"doc_count\": 4, \"path\": \"soul-demo-qa\", \"parent_id\": null}, {\"kb_id\": \"1cbebcfc-b674-48e0-89c1-e24b268ac039\", \"name\": \"soul-cs-library\", \"description\": \"\", \"doc_count\": 4, \"path\": \"soul-cs-library\", \"parent_id\": null}, {\"kb_id\": \"50b6c4be-cccd-494c-90b8-be55566b57bc\", \"name\": \"玄鸟演示库-125906\", \"description\": \"玄鸟-9 飞控试验报告演示库(全链路实机验收)\", \"doc_count\": 3, \"path\": \"玄鸟演示库-125906\", \"parent_id\": null}, {\"kb_id\": \"2222261d-4bdc-4e75-b6f8-d810b9f9fee9\", \"name\": \"引线键合-扎线工艺\", \"description\": \"半导体封装引线键合（扎线）工艺域知识库：收录产线工艺参数调优经验、输入-响应实测传递证据、诊断报告与审计缺口记录。覆盖超声功率/键合压力/送线速度/焊头温度/线夹张力五参数及键合拉力、焊球直径、线弧高度响应指标。当前产线：扎线产线-mv62fqfo（line_id=ln-ea201ded）。语言：中文。\", \"doc_count\": 0, \"path\": \"引线键合-扎线工艺\", \"parent_id\": null}, {\"kb_id\": \"ce642f28-e157-48af-b669-49862cd73b23\", \"name\": \"Corpus-Chunks800\", \"description\": \"DeepRead baseline reproduction index\", \"doc_count\": 0, \"path\": \"Corpus-Chunks800\", \"parent_id\": null}, {\"kb_id\": \"f59cba1c-8dbb-431c-8aa6-eaa69a57d65d\", \"name\": \"ralph-acc-kb-ralph20261029\", \"description\": \"ralph 验收临时库\", \"doc_count\": 1, \"path\": \"ralph-acc-kb-ralph20261029\", \"parent_id\": null}, {\"kb_id\": \"84e73245-8e93-4e16-86ae-93d7fbf8dce7\", \"name\": \"final-acceptance-standalone\", \"description\": \"�������ն������Կ�\", \"doc_count\": 0, \"path\": \"final-acceptance-standalone\", \"parent_id\": null}, {\"kb_id\": \"55ff188c-3e68-4ca0-8287-bde4043a5d80\", \"name\": \"MD语料-法律-中文\", \"description\": \"中国数据与信息技术法律全文库，收录个人信息保护法（同意与撤回、敏感个人信息）、数据安全法（重要数据目录、数据安全审查）、网络安全法（等级保护制度、关键信息基础设施）、反垄断法、专利法、商标法、著作权法、电子商务法、反不正当竞争法、消费者权益保护法、食品安全法、密码法共 12 部法律的完整条文。中文简体。\", \"doc_count\": 12, \"path\": \"MD语料-法律-中文\", \"parent_id\": null}, {\"kb_id\": \"86dcce55-aff7-4f4e-a858-7a90cfa5e57f\", \"name\": \"MD语料-政务-中文\", \"description\": \"中国政府政策文件全文库，收录 2020-2025 年国务院政府工作报告（GDP 增长目标 5% 左右、新质生产力、产业政策、民生保障）与《十四五规划纲要》（2035 年远景目标、人均国内生产总值达到中等发达国家水平、科技自立自强、数字中国）。中文简体。\", \"doc_count\": 7, \"path\": \"MD语料-政务-中文\", \"parent_id\": null}, {\"kb_id\": \"3d5e65f7-5bd1-4fa3-8e36-cd2b015f75cc\", \"name\": \"MD语料-文学-中文\", \"description\": \"中国古典文学《红楼梦》前十二回全文库（维基文库繁体原文），收录甄士隐梦幻识通灵、贾雨村风尘怀闺秀（赠银五十两）、林黛玉抛父进京都（宝玉赠字颦颦）、贾宝玉神游太虚境（千红一窟）、葫芦僧判断葫芦案（护官符）、元妃省亲等完整回目。中文繁体。\", \"doc_count\": 12, \"path\": \"MD语料-文学-中文\", \"parent_id\": null}, {\"kb_id\": \"1c2f042d-4439-4cc2-95dd-b36a5c8daa46\", \"name\": \"MD语料-文学-英文\", \"description\": \"English classic novels full-text library (19 complete novels from Project Gutenberg): Pride and Prejudice (Mr Bennet, Darcy, Elizabeth, Longbourn entail), Moby Dick (Ishmael, Ahab, the",
+    "{\"success\": true, \"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"view\": \"docs\", \"count\": 3, \"catalog\": [{\"doc_id\": \"23a96d26-b9ea-4c6c-818e-a08dee929aa0\", \"file_id\": \"23a96d26-b9ea-4c6c-818e-a08dee929aa0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"name\": \"GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"description\": \"GraphQL Type System part 3: Directives a [part 3/3 · Type System > Directives – Type System > Directives > Directive Extensions] · GraphQL Specification Section 3 (Type System): type definitions, built-in scalars, object\"}, {\"doc_id\": \"9367bc2e-b300-49e4-a2c4-2f04ef67fe91\", \"file_id\": \"9367bc2e-b300-49e4-a2c4-2f04ef67fe91\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"name\": \"GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"description\": \"GraphQL Type System part 1: schema and r [part 1/3 · Type System – Type System > Objects > Object Extensions] · GraphQL Specification Section 3 (Type System): type definitions, built-in scalars, objects, interfaces, unio\"}, {\"doc_id\": \"fe36c024-2b0d-4512-97bc-e5ba65218b30\", \"file_id\": \"fe36c024-2b0d-4512-97bc-e5ba65218b30\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"name\": \"GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"description\": \"GraphQL Type System part 2: Interfaces, [part 2/3 · Type System > Interfaces – Type System > Non-Null > Combining List and Non-Null] · GraphQL Specification Section 3 (Type System): type definitions, built-in scalars, ob\"}], \"total\": 3, \"page\": 1, \"page_count\": 1, \"page_size\": 3, \"has_more\": false, \"revision\": \"1b45412fdf81\"}",
+    "{\"status\": \"ok\", \"real_engine\": true, \"real_jev\": false, \"engine\": \"laya\", \"backend\": \"laya_sdk\", \"criterion\": \"evidence\", \"threshold\": 0.5, \"candidate_count\": 8, \"scored_count\": 8, \"survivor_count\": 3, \"docs_with_yes\": 2, \"gate\": \"relative_doc_cut\", \"doc_relative_cut\": 0.7661, \"survivors\": [{\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_id\": null, \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"candidate_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0/hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md/part-0/segment-0001\", \"part_index\": 0, \"section_path\": \"\", \"start_line\": 122, \"end_line\": 200, \"score\": 0.8661}, {\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_id\": null, \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"candidate_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0/hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md/part-0/segment-0001\", \"part_index\": 0, \"section_path\": \"\", \"start_line\": 86, \"end_line\": 171, \"score\": 0.8528}, {\"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"doc_id\": null, \"doc_path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"candidate_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0/hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md/part-0/segment-0002\", \"part_index\": 0, \"section_path\": \"\", \"start_line\": 172, \"end_line\": 200, \"score\": 0.6118}], \"evidence_pack\": \"[hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md]\\nTransitively implemented interfaces (interfaces implemented by the interface\\nthat is being implemented) must also be defined on an implementing type or\\ninterface. For example, `Image` cannot implement `Resource` without also\\nimplementing `Node`:\\n\\n```raw graphql example\\ninterface Node {\\n  id: ID!\\n}\\n\\ninterface Resource implements Node {\\n  id: ID!\\n  url: String\\n}\\n\\ninterface Image implements Resource & Node {\\n  id: ID!\\n  url: String\\n  thumbnail: String\\n}\\n```\\n\\nInterface definitions must not contain cyclic references nor implement\\nthemselves. This example is invalid because `Node` and `Named` implement\\nthemselves and each other:\\n\\n```graphql counter-example\\ninterface Node implements Named & Node {\\n  id: ID!\\n  name: String\\n}\\n\\ninterface Named implements Node & Named {\\n  id: ID!\\n  name: String\\n}\\n```\\n\\n**Result Coercion**\\n\\nThe interface type should have some way of determining which object a given\\nresult corresponds to. Once it has done so, the result coercion of the interface\\nis the same as the result coercion of the object.\\n\\n**Input Coercion**\\n\\nInterfaces are never valid inputs.\\n\\n**Type Validation**\\n\\nInterface types have the potential to be invalid if incorrectly defined.\\n\\n1. An Interface type must define one or more fields.\\n2. For each field of an Interface type:\\n   1. The field must have a unique name within that Interface type; no two\\n      fields may share the same name.\\n   2. The field must not have a name which begins with the characters {\\\"\\\\_\\\\_\\\"}\\n      (two underscores).\\n   3. The field must return a type where {IsOutputType(fieldType)} returns\\n      {true}.\\n   4. For each argument of the field:\\n      1. The argument must not have a name which begins with the characters\\n         {\\\"\\\\_\\\\_\\\"} (two underscores).\\n      2. The argument must have a unique name within that field; no two\\n         arguments may share the same name.\\n      3. The argument must accept a type where {IsInputType(argumentType)}\\n         returns {true}.\\n3. An interface type may declare that it implements one or more unique\\n   interfaces, but may not implement itself.\\n4. An interface type must be a super-set of all interfaces it implements:\\n   1. Let this interface type be {implementingType}.\\n   2. For each interface declared implemented as {implementedType},\\n      {IsValidImplementation(implementingType, implementedType)} must be {true}.\\n\\n### Interface Extensions\\n\\nInterfaceTypeExtension :\\n\\n- extend interface Name ImplementsInterfaces? Directives[Const]?\\n\\n[hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md]\\nDirectives must only be used in the locations they are declared to belong in. In\\nthis example, a directive is defined which can be used to annotate a field:\\n\\n```graphql example\\ndirective @example on FIELD\\n\\nfragment SomeFragment on SomeType {\\n  field @example\\n}\\n```\\n\\nDirective locations may be defined with an optional leading `|` character to aid\\nformatting when representing a longer list of possible locations:\\n\\n```raw graphql example\\ndirective @example on\\n  | FIELD\\n  | FRAGMENT_SPREAD\\n  | INLINE_FRAGMENT\\n```\\n\\nDirectives can also be used to annotate the type system definition language as\\nwell, which can be a useful tool for supplying additional metadata in order to\\ngenerate GraphQL services, produce client generated runtime code, or many other\\nuseful extensions of the GraphQL semantics.\\n\\nIn this example, the directive `@example` annotates field and argument\\ndefinitions:\\n\\n```graphql example\\ndirective @example on FIELD_DEFINITION | ARGUMENT_DEFINITION\\n\\ntype SomeType {\\n  field(arg: Int @example): String @example\\n}\\n```\\n\\nA directive may be defined as repeatable by including the \\\"repeatable\\\" keyword.\\nRepeatable directives are often useful when the same directive should be used\\nwith different arguments at a single location, especially in cases where\\nadditional information needs to be provided to a type or schema extension via a\\ndirective:\\n\\n```graphql example\\ndirective @delegateField(name: String!) repeatable on OBJECT | INTERFACE\\n\\ntype Book @delegateField(name: \\\"pageCount\\\") @delegateField(name: \\\"author\\\") {\\n  id: ID!\\n}\\n\\nextend type Book @delegateField(name: \\\"index\\\")\\n```\\n\\nWhile defining a directive, it must not reference itself directly or in"
+   ],
+   "attempts": [
+    {
+     "attempt": 1,
+     "ok": true,
+     "tool_call_count": 12,
+     "seconds": 73.0
+    }
+   ]
+  },
+  "librarian_nolaya": {
+   "arm": "librarian_nolaya",
+   "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+   "seconds": 39.7,
+   "exit_code": 0,
+   "error": null,
+   "provider": "ustc",
+   "model": "qwen-flash",
+   "usage": {
+    "input": 1262,
+    "output": 156,
+    "cacheRead": 50368,
+    "cacheWrite": 0,
+    "totalTokens": 51786,
+    "cost": {
+     "input": 0.0037860000000000003,
+     "output": 0.00234,
+     "cacheRead": 0.0151104,
+     "cacheWrite": 0,
+     "total": 0.0212364
+    }
+   },
+   "tool_calls": [
+    {
+     "name": "mcp__kb_mcp_kb_list",
+     "arguments": {
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_get_documents",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "max_chars": 4000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "offset": 200,
+      "max_chars": 4000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 400
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_doc_read",
+     "arguments": {
+      "doc_path": "hmrs-20261213-final-r6-dimension\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "max_chars": 4000,
+      "offset": 490
+     }
+    }
+   ],
+   "tool_call_count": 6,
+   "answer": "The Int scalar type section has been found. In the document **\"GraphQL-Spec-Section3-Type-System (part 1 of 3).md\"** (in the knowledge base `hmrs-20261213-final-r6-dimension`), the following is clearly stated:\n\n> \"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"\n\nTherefore, the Int scalar represents a **signed 32-bit non-fractional (integer) numeric value**. The spec further explains: \"Fields returning the type {Int} expect to encounter 32-bit integer internal values,\" and values less than -2³¹ or greater than or equal to 2³¹ trigger an execution/request error.",
+   "texts_full": [
+    "I need to find the specific Int scalar description. Let me search deeper in the document.",
+    "The Int scalar type section has been found. In the document **\"GraphQL-Spec-Section3-Type-System (part 1 of 3).md\"** (in the knowledge base `hmrs-20261213-final-r6-dimension`), the following is clearly stated:\n\n> \"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"\n\nTherefore, the Int scalar represents a **signed 32-bit non-fractional (integer) numeric value**. The spec further explains: \"Fields returning the type {Int} expect to encounter 32-bit integer internal values,\" and values less than -2³¹ or greater than or equal to 2³¹ trigger an execution/request error."
+   ],
+   "tool_results_count": 6,
+   "tool_results_sample": [
+    "{\"success\": true, \"count\": 56, \"parent_filter\": \"all\", \"catalog\": [{\"kb_id\": \"b1199132-e4d4-4305-8c2e-82dc1753b0ba\", \"name\": \"计算机与人工智能\", \"description\": \"Computer science and AI: algorithms, NLP/LLM, vision, robotics perception, data systems, speech, social computing. Sub-KBs: 计算机与人工智能-RAG (RAG retrieval-policy sub-library: Self-RAG reflection tokens, CRAG corrective evaluator, Adaptive-RAG query-complexity routing; 3 papers, 6 parts).\", \"doc_count\": 151, \"path\": \"计算机与人工智能\", \"parent_id\": null}, {\"kb_id\": \"1e6199ea-f380-44e2-94fc-d431f0f9bb6b\", \"name\": \"自然科学与地球科学\", \"description\": \"Physical, chemical, mathematical, space and earth sciences: physics, quantum, climate, astronomy, chemistry, ocean, seismology\", \"doc_count\": 75, \"path\": \"自然科学与地球科学\", \"parent_id\": null}, {\"kb_id\": \"b28f0a25-1e1d-40ad-96b8-61bd2b093a28\", \"name\": \"生命科学与医学\", \"description\": \"Life sciences and medicine: clinical knowledge, genomics, medical imaging, immunology, population genetics\", \"doc_count\": 53, \"path\": \"生命科学与医学\", \"parent_id\": null}, {\"kb_id\": \"8fa4db59-adde-4d6d-9fdb-2c375400e631\", \"name\": \"工程与能源\", \"description\": \"Engineering and energy: power grids, battery and energy materials, control engineering applications\", \"doc_count\": 39, \"path\": \"工程与能源\", \"parent_id\": null}, {\"kb_id\": \"f5770687-6b05-4a8d-8645-af31686ca87e\", \"name\": \"经济与社会\", \"description\": \"Economics and society: growth theory, inequality, infrastructure, finance\", \"doc_count\": 24, \"path\": \"经济与社会\", \"parent_id\": null}, {\"kb_id\": \"3aea5973-1d8a-4db6-b415-6d4432f514bb\", \"name\": \"aw-industrial\", \"description\": \"AgentWorkShop 工业知识库(诊断报告/经验教训/操作规范)\", \"doc_count\": 87, \"path\": \"aw-industrial\", \"parent_id\": null}, {\"kb_id\": \"09b2102e-7dd2-4f4e-afe0-13b40c9b1463\", \"name\": \"e2e-demo-0923-022632\", \"description\": \"E2E full-stack test KB (2026-09-22): real-doc ingestion, retrieval, experience, persona integration\", \"doc_count\": 3, \"path\": \"e2e-demo-0923-022632\", \"parent_id\": null}, {\"kb_id\": \"b4c48237-6937-440a-9696-cc1e66bed5c1\", \"name\": \"Novel-PridePrejudice\", \"description\": \"Novel-PridePrejudice 知识库：《Pride and Prejudice》(Jane Austen, Project Gutenberg #1342) 英文小说全文，用于长文本检索测试。领域：文学/古典小说；语言 en。全书按 30000 字符窗口拆为 26 个 part。\", \"doc_count\": 28, \"path\": \"Novel-PridePrejudice\", \"parent_id\": null}, {\"kb_id\": \"5bc21b9b-2a05-470a-9cd6-eaafedfb87a2\", \"name\": \"AI 基础设施\", \"description\": \"AI 基础设施域：承载模型服务链路与检索系统的建设、运维与调优知识。当前覆盖分布式追踪（TraceLens 部署、混合采样策略、span 告警与容量规划）与向量索引（HNSW 参数 M/ef_construction/ef_search、int8 量化、混合检索、分片路由、上线验收清单），可回答可观测性采样与断流排查、向量检索调优与召回率优化问题。\", \"doc_count\": 3, \"path\": \"AI 基础设施\", \"parent_id\": null}, {\"kb_id\": \"d846a043-fe47-47ac-ae2e-3e523d8ee80e\", \"name\": \"e2e-flow-20260926-022340\", \"description\": \"E2E flow KB\", \"doc_count\": 1, \"path\": \"e2e-flow-20260926-022340\", \"parent_id\": null}, {\"kb_id\": \"b87f4dab-c83b-4a99-abe3-182773fc315a\", \"name\": \"aw-industrial-e2e-20260926-022518\", \"description\": \"AgentWorkShop 工业知识库(诊断报告/经验教训/操作规范)\", \"doc_count\": 1, \"path\": \"aw-industrial-e2e-20260926-022518\", \"parent_id\": null}, {\"kb_id\": \"801c7549-103b-489f-9d7d-4864580d99be\", \"name\": \"ZZ跨库复现库\", \"description\": \"repro\", \"doc_count\": 1, \"path\": \"ZZ跨库复现库\", \"parent_id\": null}, {\"kb_id\": \"a0db9ea9-5e1e-4c38-87ee-65f631335eb6\", \"name\": \"ZZ跨库复现库2\", \"description\": \"repro\", \"doc_count\": 1, \"path\": \"ZZ跨库复现库2\", \"parent_id\": null}, {\"kb_id\": \"455137b4-a0be-46ed-acf5-d8b475dc5d70\", \"name\": \"demo-qa-20260927\", \"description\": \"Demo QA library: random real-world content (wiki x3 + arXiv PDF)\", \"doc_count\": 5, \"path\": \"demo-qa-20260927\", \"parent_id\": null}, {\"kb_id\": \"e2e91a7d-e602-4c38-b4c1-aa3f60b18b42\", \"name\": \"soul-demo-qa\", \"description\": \"\", \"doc_count\": 4, \"path\": \"soul-demo-qa\", \"parent_id\": null}, {\"kb_id\": \"1cbebcfc-b674-48e0-89c1-e24b268ac039\", \"name\": \"soul-cs-library\", \"description\": \"\", \"doc_count\": 4, \"path\": \"soul-cs-library\", \"parent_id\": null}, {\"kb_id\": \"50b6c4be-cccd-494c-90b8-be55566b57bc\", \"name\": \"玄鸟演示库-125906\", \"description\": \"玄鸟-9 飞控试验报告演示库(全链路实机验收)\", \"doc_count\": 3, \"path\": \"玄鸟演示库-125906\", \"parent_id\": null}, {\"kb_id\": \"2222261d-4bdc-4e75-b6f8-d810b9f9fee9\", \"name\": \"引线键合-扎线工艺\", \"description\": \"半导体封装引线键合（扎线）工艺域知识库：收录产线工艺参数调优经验、输入-响应实测传递证据、诊断报告与审计缺口记录。覆盖超声功率/键合压力/送线速度/焊头温度/线夹张力五参数及键合拉力、焊球直径、线弧高度响应指标。当前产线：扎线产线-mv62fqfo（line_id=ln-ea201ded）。语言：中文。\", \"doc_count\": 0, \"path\": \"引线键合-扎线工艺\", \"parent_id\": null}, {\"kb_id\": \"ce642f28-e157-48af-b669-49862cd73b23\", \"name\": \"Corpus-Chunks800\", \"description\": \"DeepRead baseline reproduction index\", \"doc_count\": 0, \"path\": \"Corpus-Chunks800\", \"parent_id\": null}, {\"kb_id\": \"f59cba1c-8dbb-431c-8aa6-eaa69a57d65d\", \"name\": \"ralph-acc-kb-ralph20261029\", \"description\": \"ralph 验收临时库\", \"doc_count\": 1, \"path\": \"ralph-acc-kb-ralph20261029\", \"parent_id\": null}, {\"kb_id\": \"84e73245-8e93-4e16-86ae-93d7fbf8dce7\", \"name\": \"final-acceptance-standalone\", \"description\": \"�������ն������Կ�\", \"doc_count\": 0, \"path\": \"final-acceptance-standalone\", \"parent_id\": null}, {\"kb_id\": \"55ff188c-3e68-4ca0-8287-bde4043a5d80\", \"name\": \"MD语料-法律-中文\", \"description\": \"中国数据与信息技术法律全文库，收录个人信息保护法（同意与撤回、敏感个人信息）、数据安全法（重要数据目录、数据安全审查）、网络安全法（等级保护制度、关键信息基础设施）、反垄断法、专利法、商标法、著作权法、电子商务法、反不正当竞争法、消费者权益保护法、食品安全法、密码法共 12 部法律的完整条文。中文简体。\", \"doc_count\": 12, \"path\": \"MD语料-法律-中文\", \"parent_id\": null}, {\"kb_id\": \"86dcce55-aff7-4f4e-a858-7a90cfa5e57f\", \"name\": \"MD语料-政务-中文\", \"description\": \"中国政府政策文件全文库，收录 2020-2025 年国务院政府工作报告（GDP 增长目标 5% 左右、新质生产力、产业政策、民生保障）与《十四五规划纲要》（2035 年远景目标、人均国内生产总值达到中等发达国家水平、科技自立自强、数字中国）。中文简体。\", \"doc_count\": 7, \"path\": \"MD语料-政务-中文\", \"parent_id\": null}, {\"kb_id\": \"3d5e65f7-5bd1-4fa3-8e36-cd2b015f75cc\", \"name\": \"MD语料-文学-中文\", \"description\": \"中国古典文学《红楼梦》前十二回全文库（维基文库繁体原文），收录甄士隐梦幻识通灵、贾雨村风尘怀闺秀（赠银五十两）、林黛玉抛父进京都（宝玉赠字颦颦）、贾宝玉神游太虚境（千红一窟）、葫芦僧判断葫芦案（护官符）、元妃省亲等完整回目。中文繁体。\", \"doc_count\": 12, \"path\": \"MD语料-文学-中文\", \"parent_id\": null}, {\"kb_id\": \"1c2f042d-4439-4cc2-95dd-b36a5c8daa46\", \"name\": \"MD语料-文学-英文\", \"description\": \"English classic novels full-text library (19 complete novels from Project Gutenberg): Pride and Prejudice (Mr Bennet, Darcy, Elizabeth, Longbourn entail), Moby Dick (Ishmael, Ahab, the",
+    "{\"success\": true, \"kb_id\": \"d5182cbe-1c88-4593-99c0-448282742ee0\", \"view\": \"docs\", \"count\": 3, \"catalog\": [{\"doc_id\": \"23a96d26-b9ea-4c6c-818e-a08dee929aa0\", \"file_id\": \"23a96d26-b9ea-4c6c-818e-a08dee929aa0\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"name\": \"GraphQL-Spec-Section3-Type-System (part 3 of 3).md\", \"description\": \"GraphQL Type System part 3: Directives a [part 3/3 · Type System > Directives – Type System > Directives > Directive Extensions] · GraphQL Specification Section 3 (Type System): type definitions, built-in scalars, object\"}, {\"doc_id\": \"9367bc2e-b300-49e4-a2c4-2f04ef67fe91\", \"file_id\": \"9367bc2e-b300-49e4-a2c4-2f04ef67fe91\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"name\": \"GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"description\": \"GraphQL Type System part 1: schema and r [part 1/3 · Type System – Type System > Objects > Object Extensions] · GraphQL Specification Section 3 (Type System): type definitions, built-in scalars, objects, interfaces, unio\"}, {\"doc_id\": \"fe36c024-2b0d-4512-97bc-e5ba65218b30\", \"file_id\": \"fe36c024-2b0d-4512-97bc-e5ba65218b30\", \"doc_path\": \"hmrs-20261213-final-r6-dimension\\\\GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"name\": \"GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"description\": \"GraphQL Type System part 2: Interfaces, [part 2/3 · Type System > Interfaces – Type System > Non-Null > Combining List and Non-Null] · GraphQL Specification Section 3 (Type System): type definitions, built-in scalars, ob\"}], \"total\": 3, \"page\": 1, \"page_count\": 1, \"page_size\": 3, \"has_more\": false, \"revision\": \"1b45412fdf81\"}",
+    "{\"success\": true, \"path\": \"hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"content\": \"# GraphQL-Spec-Section3-Type-System.md（第 1/3 部分）\\n章节: Type System – Type System > Objects > Object Extensions\\n# Type System\\n\\nThe GraphQL Type system describes the capabilities of a GraphQL service and is\\nused to determine if a requested operation is valid, to guarantee the type of\\nresponse results, and describes the input types of variables to determine if\\nvalues provided at request time are valid.\\n\\nTypeSystemDocument : TypeSystemDefinition+\\n\\nTypeSystemDefinition :\\n\\n- SchemaDefinition\\n- TypeDefinition\\n- DirectiveDefinition\\n\\nThe GraphQL language includes an\\n[IDL](https://en.wikipedia.org/wiki/Interface_description_language) used to\\ndescribe a GraphQL service's type system. Tools may use this definition language\\nto provide utilities such as client code generation or service bootstrapping.\\n\\nGraphQL tools or services which only seek to execute GraphQL requests and not\\nconstruct a new GraphQL schema may choose not to allow {TypeSystemDefinition}.\\nTools which only seek to produce schema and not execute requests may choose to\\nonly allow {TypeSystemDocument} and not allow {ExecutableDefinition} or\\n{TypeSystemExtension} but should provide a descriptive error if present.\\n\\nNote: The type system definition language is used throughout the remainder of\\nthis specification document when illustrating example type systems.\\n\\n## Type System Extensions\\n\\nTypeSystemExtensionDocument : TypeSystemDefinitionOrExtension+\\n\\nTypeSystemDefinitionOrExtension :\\n\\n- TypeSystemDefinition\\n- TypeSystemExtension\\n\\nTypeSystemExtension :\\n\\n- SchemaExtension\\n- TypeExtension\\n- DirectiveExtension\\n\\nType system extensions are used to represent a GraphQL type system which has\\nbeen extended from some previous type system. For example, this might be used by\\na local service to represent data a GraphQL client only accesses locally, or by\\na GraphQL service which is itself an extension of another GraphQL service.\\n\\nTools which only seek to produce and extend schema and not execute requests may\\nchoose to only allow {TypeSystemExtensionDocument} and not allow\\n{ExecutableDefinition} but should provide a descriptive error if present.\\n\\n## Type System Descriptions\\n\\nDocumentation is a first-class feature of GraphQL type systems, written\\nimmediately alongside definitions in a {TypeSystemDocument} and made available\\nvia introspection.\\n\\n[Descriptions](#sec-Descriptions) allow GraphQL service designers to easily\\nprovide documentation which remains consistent with the capabilities of a\\nGraphQL service. Descriptions should be provided as Markdown (as specified by\\n[CommonMark](https://commonmark.org/)) for every definition in a type system.\\n\\nGraphQL schema and all other definitions (e.g. types, fields, arguments, etc.)\\nwhich can be described should provide a {Description} unless they are considered\\nself descriptive.\\n\\nAs an example, this simple GraphQL schema is well described:\\n\\n```raw graphql example\\n\\\"\\\"\\\"\\nA simple GraphQL schema which is well described.\\n\\\"\\\"\\\"\\nschema {\\n  query: Query\\n}\\n\\n\\\"\\\"\\\"\\nRoot type for all your query operations\\n\\\"\\\"\\\"\\ntype Query {\\n  \\\"\\\"\\\"\\n  Translates a string from a given language into a different language.\\n  \\\"\\\"\\\"\\n  translate(\\n    \\\"The original language that `text` is provided in.\\\"\\n    fromLanguage: Language\\n\\n    \\\"The translated language to be returned.\\\"\\n    toLanguage: Language\\n\\n    \\\"The text to be translated.\\\"\\n    text: String\\n  ): String\\n}\\n\\n\\\"\\\"\\\"\\nThe set of languages supported by `translate`.\\n\\\"\\\"\\\"\\nenum Language {\\n  \\\"English\\\"\\n  EN\\n\\n  \\\"French\\\"\\n  FR\\n\\n  \\\"Chinese\\\"\\n  CH\\n}\\n```\\n\\n## Schema\\n\\nSchemaDefinition : Description? schema Directives[Const]? {\\nRootOperationTypeDefinition+ }\\n\\nRootOperationTypeDefinition : OperationType : NamedType\\n\\nA GraphQL service's collective type system capabilities are referred to as that\\nservice's \\\"schema\\\". A schema is defined in terms of the types and directives it\\nsupports as well as the _root operation type_ for each kind of operation: query,\\nmutation, and subscription; this determines the place in the type system where\\nthose operations begin.\\n\\nA GraphQL schema mus\", \"totalLines\": 1116, \"truncated\": true, \"totalChars\": 37896, \"returnedChars\": 4000, \"returned_chars\": 4000, \"total_chars\": 37896, \"total_lines\": 1116}"
+   ],
+   "attempts": [
+    {
+     "attempt": 1,
+     "ok": false,
+     "tool_call_count": 0,
+     "seconds": 3.0
+    },
+    {
+     "attempt": 2,
+     "ok": true,
+     "tool_call_count": 6,
+     "seconds": 39.7
+    }
+   ]
+  },
+  "two_stage": {
+   "arm": "two_stage",
+   "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+   "seconds": 149.4,
+   "exit_code": 0,
+   "error": null,
+   "provider": "ustc",
+   "model": "qwen-flash",
+   "usage": {
+    "input": 2113,
+    "output": 61,
+    "cacheRead": 40512,
+    "cacheWrite": 0,
+    "totalTokens": 42686,
+    "cost": {
+     "input": 0.006339,
+     "output": 0.000915,
+     "cacheRead": 0.012153599999999999,
+     "cacheWrite": 0,
+     "total": 0.019407599999999997
+    }
+   },
+   "tool_calls": [
+    {
+     "name": "mcp__kb_mcp_kb_list",
+     "arguments": {
+      "lightweight": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_two_stage",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "query": "GraphQL Int scalar type numeric value",
+      "stage1_top_k": 20,
+      "stage2_top_k": 5
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_vector",
+     "arguments": {
+      "query": "GraphQL Int scalar type numeric value specification",
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "top_k": 10
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_get_documents",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "view": "groups"
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_two_stage",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "query": "Int scalar type 32-bit signed numeric value",
+      "stage1_top_k": 20,
+      "stage2_top_k": 5,
+      "slim": true
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_two_stage",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "query": "Int scalar 32-bit signed",
+      "stage1_top_k": 20,
+      "stage2_top_k": 5,
+      "response_budget_ms": 60000,
+      "vector_budget_ms": 30000
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_backend_status",
+     "arguments": {}
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search",
+     "arguments": {
+      "query": "GraphQL Int scalar",
+      "top_k": 20
+     }
+    },
+    {
+     "name": "mcp__kb_mcp_kb_search_two_stage",
+     "arguments": {
+      "kb_id": "d5182cbe-1c88-4593-99c0-448282742ee0",
+      "query": "Int scalar 32-bit signed numeric",
+      "stage1_top_k": 20,
+      "stage2_top_k": 5,
+      "enable_graph_expansion": false,
+      "response_budget_ms": 120000,
+      "vector_budget_ms": 60000
+     }
+    }
+   ],
+   "tool_call_count": 9,
+   "answer": "According to the document `hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`, the Int scalar type represents a \"signed 32-bit numeric non-fractional value.\"",
+   "texts_full": [
+    "The search tool keeps timing out. Let me check the backend status and try alternative retrieval methods.",
+    "According to the document `hmrs-20261213-final-r6-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`, the Int scalar type represents a \"signed 32-bit numeric non-fractional value.\""
+   ],
+   "tool_results_count": 9,
+   "tool_results_sample": [
+    "Tool \"mcp__kb_mcp_kb_list\" is blocked by user policy.\nTo allow: remove \"tools.approval.mcp__kb_mcp_kb_list: deny\" from config.",
+    "{\"success\": false, \"status\": 504, \"error_kind\": \"timeout\", \"error\": \"two-stage search exceeded response wait budget\", \"degraded\": true, \"degraded_reason\": \"two_stage_http_timeout\", \"note\": \"The retrieval wait ended; synchronous backend work may still be running; stage budgets are not a total deadline.\"}",
+    "Tool \"mcp__kb_mcp_kb_search_vector\" is blocked by user policy.\nTo allow: remove \"tools.approval.mcp__kb_mcp_kb_search_vector: deny\" from config."
+   ],
+   "attempts": [
+    {
+     "attempt": 1,
+     "ok": true,
+     "tool_call_count": 9,
+     "seconds": 149.4
+    }
+   ]
+  }
+ }
+}

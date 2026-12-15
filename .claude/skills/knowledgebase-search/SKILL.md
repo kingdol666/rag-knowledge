@@ -1,7 +1,15 @@
 ---
 name: knowledgebase-search
-description: "HMRS retrieval for knowledge-base questions: rewrite the query, cast a WIDE vector net (high top_k) over the library, verify every candidate's real content through the fail-closed Laya/Jev decision gate (kb_doc_read → segments → engine scores every segment; yes = keep, no LLM re-judging), keep ALL yes docs, answer content-enhanced from the survivor set, escalate zero-survivor or complete-recall requests to the librarian lane once, and report honest blind spots or an honest not-found. Use for search, find, query, retrieve, Q&A, cross-KB, 搜索, 检索, 查询, 问答, 全库搜索, 跨知识库, or any request asking what the knowledge base contains."
+description: "HMRS retrieval for knowledge-base questions: rewrite the query, cast a WIDE vector net (high top_k) over the library, verify candidates and answer from chunk-level evidence with citations, and report honest blind spots or an honest not-found. Use kb_hier_search (scope-aware chunk evidence + guarded escalation, no Laya) or kb_search_two_stage (coarse docs -> fine chunks); kb_laya_judge is now an optional diagnostic, not a mandatory gate. Use for search, find, query, retrieve, Q&A, cross-KB, 搜索, 检索, 查询, 问答, 全库搜索, 跨知识库, or any request asking what the knowledge base contains."
 ---
+> **2026-12-15 retrieval-policy update (runs r2–r7).** Laya admission at 0.5 lowered
+> gold coverage and accuracy (6/6 recorded replicates; live A/B hybrid 11→13/13
+> without it). Do not require `kb_laya_judge` in the default path. Prefer
+> `kb_hier_search` (scope-aware chunk evidence, no Laya) or `kb_search_two_stage`
+> (coarse docs → fine chunks). When answering, cite `doc_path + chunk_index` and
+> quote verbatim; if no retrieved chunk answers the question, abstain explicitly.
+> `kb_laya_judge` may still be used as an optional diagnostic, never as the default
+> gate or ranker.
 
 ## Step 0 — 栈连接硬约束（先于一切作业步骤，强制）
 

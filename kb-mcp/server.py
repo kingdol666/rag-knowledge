@@ -2543,7 +2543,8 @@ async def kb_search_vector(query: str, kb_id: str = "", top_k: int = 5,
                             score_threshold: float = 0.0,
                             balance_kbs: bool = False,
                             slim: bool = False,
-                            wait_budget_ms: float = 5000.0) -> str:
+                            wait_budget_ms: float = 5000.0,
+                            doc_paths: "list | None" = None) -> str:
     """Vector semantic search for document chunks.
 
     Args:
@@ -2557,6 +2558,9 @@ async def kb_search_vector(query: str, kb_id: str = "", top_k: int = 5,
               fetches real content server-side anyway, so screening runs keep
               the agent context small
         wait_budget_ms: Max time to wait on backend vector stage (default 5000ms); sync work may continue after timeout.
+        doc_paths: Optional list of document paths (e.g. chosen by a catalogue
+              route or a hierarchical scope) to restrict the vector search to.
+              Paths are normalized to forward slashes.
 
     Returns:
         {success, results: [{content, score, doc_path, chunk_index, kb_id}]}
@@ -2578,7 +2582,9 @@ async def kb_search_vector(query: str, kb_id: str = "", top_k: int = 5,
     http_timeout = max(getattr(_kbclient_mod, "HTTP_TIMEOUT", 30),
                        float(wait_budget_ms) / 1000.0 + 15.0)
     result = await client.vector_search(query, kb_id, top_k, score_threshold, balance_kbs,
-                                        wait_budget_ms=wait_budget_ms, timeout=http_timeout)
+                                        wait_budget_ms=wait_budget_ms, timeout=http_timeout,
+                                        doc_paths=([str(p).replace("\\", "/") for p in doc_paths]
+                                                   if doc_paths else None))
     # Normalize doc_path separators and deduplicate (backend may return backslash/forward-slash variants)
     if isinstance(result, dict) and result.get("success"):
         raw_results = _filter_active(result.get("results", []))
@@ -2868,11 +2874,16 @@ async def kb_admin_set_state(kb_id: str, state: str, reason: str = "") -> str:
 @mcp.tool()
 async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
                            candidate_cap: int = 12, judge_batch: int = 6,
-                           read_top: int = 5, enable_judge: bool = True,
+                           read_top: int = 5, enable_judge: bool = False,
                            score_threshold: float = 0.35) -> str:
     """One-call serial hybrid retrieval: dual-lane candidates → merge+cap →
-    REAL Laya judge (batched ≤6) → doc-level cut → top reads. Returns the
+    optional Laya judge (batched ≤6) → doc-level cut → top reads. Returns the
     full evidence structure; the calling agent only synthesizes the answer.
+
+    By default the Laya evidence gate is OFF: lane-merged candidates are kept
+    in rank order and the top candidates are read (measured 2026-12-15: Laya
+    admission at 0.5 lowers gold coverage and answer accuracy in the recorded
+    and live experiments). Pass enable_judge=true to use the legacy Laya path.
 
     Args:
         query: user question
@@ -2883,13 +2894,14 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
             count is reported — never a silent drop)
         judge_batch: refs per kb_laya_judge call (≤6, measured stdio limit)
         read_top: how many top kept docs get a full kb_doc_read (≤2000 chars)
-        enable_judge: false = lanes+merge only (preview, unjudged)
+        enable_judge: false (default) = deterministic lane merge without a
+            passage gate; true = legacy REAL Laya admission gate at 0.5
         score_threshold: vector lane threshold (default 0.35)
 
     Returns:
         {success, lanes:{vector_docs,catalog_docs}, merge:{merged,from_both,
-        from_vector_only,from_catalog_only,pre_filtered}, judge:{batches,scored,
-        survivor_docs,errors}, cut:{kept:[{doc_path,kb_id,score}],dropped},
+        from_vector_only,from_catalog_only,pre_filtered}, judge:{enabled,gate,
+        batches,scored,errors}, cut:{kept:[{doc_path,kb_id,score}],dropped},
         reads:[{doc_path,content}], elapsed_s, report}
     """
     t0 = time.time()
@@ -3043,6 +3055,12 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
         result["judge"] = {"batches": batches, "scored": len(survivors),
                            "errors": judge_errors,
                            "real_engine": not judge_errors}
+    else:
+        result["judge"] = {
+            "enabled": False, "gate": "none", "batches": 0, "scored": 0,
+            "errors": [], "real_engine": False,
+            "note": "Laya judge disabled (default); lane-merged candidates kept in rank order",
+        }
 
     # ── P4b doc-level cut: best − 0.10, top-5 floor ──
     # Cross-domain anchor guard (Phase-3): the cut anchor must be set by an
@@ -3050,38 +3068,57 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
     # path shares query tokens. Measured: lithium docs scored 0.919 on a PV
     # question; anchoring on them cut the truly-relevant EVA/POE docs whose
     # paths carry none of the query keywords.
-    best_by_doc: dict = {}
-    for s in survivors:
-        key = (s.get("kb_id"), _hyb_norm(s.get("doc_path", "")))
-        sc = float(s.get("score", 0) or 0)
-        if key not in best_by_doc or sc > best_by_doc[key]:
-            best_by_doc[key] = sc
-    # 阶段 3 定稿：相对切割 margin 0.15（跨域膨胀实测 ~0.9 vs 域内 0.78-0.88，
-    # 0.10 会误切域内中分段）+ kept 硬上限 candidate_cap（排序截断控上下文，
-    # top-5 floor 保关键中分段）。pre_filtered/kept 总数都进结果供审计。
     kept_docs, low_docs, dropped = {}, {}, []
-    agreed_map = {m["doc_path"]: m for m in kept if m.get("agreed")}
-    if best_by_doc:
-        cut_line = max(best_by_doc.values()) - 0.15
-        for k, v in best_by_doc.items():
-            # agreed（双信号：lane=both/目录重叠≥2/向量rank<3）按绝对阈值存活，
-            # 不受相对切割约束——复用 retain_docs 的 agreed_keys 实测语义
-            # （双独立召回信号 outrank 分布相关切割）。
-            is_agreed = any(k[1].endswith(dp) or dp.endswith(k[1])
-                            for dp in agreed_map)
-            if v >= max(0.5, cut_line if not is_agreed else 0.0):
-                kept_docs[k] = v
-            else:
-                low_docs[k] = v
-        for k, v in sorted(best_by_doc.items(), key=lambda x: -x[1])[:5]:
-            kept_docs[k] = kept_docs.get(k, v)
-        if len(kept_docs) > max(candidate_cap, 1):
-            over = sorted(kept_docs.items(), key=lambda x: -x[1])[max(candidate_cap, 1):]
-            for k, _ in over:
-                low_docs[k] = kept_docs.pop(k)
+    if not enable_judge:
+        # Deterministic no-gate cut: keep the lane-merge order (both-lane docs
+        # first, then vector top8, then catalog top4) up to candidate_cap.
+        ordered = []
+        for m in kept:
+            key = (m.get("kb_id"), _hyb_norm(m.get("doc_path", "")))
+            sc = m.get("vector_score")
+            if sc is None:
+                sc = min(0.99, 0.1 * float(m.get("catalog_overlap") or 0))
+            kept_docs[key] = float(sc)
+            ordered.append(key)
+        for m in merged.values():
+            key = (m.get("kb_id"), _hyb_norm(m.get("doc_path", "")))
+            if key not in kept_docs:
+                low_docs[key] = float(m.get("vector_score") or 0)
         dropped = [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
-                   for k, v in low_docs.items() if k not in kept_docs]
-    kept_sorted = sorted(kept_docs.items(), key=lambda x: -x[1])
+                   for k, v in low_docs.items()]
+        kept_sorted = [(k, kept_docs[k]) for k in ordered[:max(candidate_cap, 1)]]
+    else:
+        best_by_doc: dict = {}
+        for s in survivors:
+            key = (s.get("kb_id"), _hyb_norm(s.get("doc_path", "")))
+            sc = float(s.get("score", 0) or 0)
+            if key not in best_by_doc or sc > best_by_doc[key]:
+                best_by_doc[key] = sc
+        # 阶段 3 定稿：相对切割 margin 0.15（跨域膨胀实测 ~0.9 vs 域内 0.78-0.88，
+        # 0.10 会误切域内中分段）+ kept 硬上限 candidate_cap（排序截断控上下文，
+        # top-5 floor 保关键中分段）。pre_filtered/kept 总数都进结果供审计。
+        agreed_map = {m["doc_path"]: m for m in kept if m.get("agreed")}
+        if best_by_doc:
+            cut_line = max(best_by_doc.values()) - 0.15
+            for k, v in best_by_doc.items():
+                # agreed（双信号：lane=both/目录重叠≥2/向量rank<3）按绝对阈值存活，
+                # 不受相对切割约束——复用 retain_docs 的 agreed_keys 实测语义
+                # （双独立召回信号 outrank 分布相关切割）。
+                is_agreed = any(k[1].endswith(dp) or dp.endswith(k[1])
+                                for dp in agreed_map)
+                if v >= max(0.5, cut_line if not is_agreed else 0.0):
+                    kept_docs[k] = v
+                else:
+                    low_docs[k] = v
+            for k, v in sorted(best_by_doc.items(), key=lambda x: -x[1])[:5]:
+                kept_docs[k] = kept_docs.get(k, v)
+            if len(kept_docs) > max(candidate_cap, 1):
+                over = sorted(kept_docs.items(), key=lambda x: -x[1])[max(candidate_cap, 1):]
+                for k, _ in over:
+                    low_docs[k] = kept_docs.pop(k)
+            dropped = [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
+                       for k, v in low_docs.items() if k not in kept_docs]
+        kept_sorted = sorted(kept_docs.items(), key=lambda x: -x[1])
     result["cut"] = {
         "kept": [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
                  for k, v in kept_sorted],
@@ -3101,10 +3138,273 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
     result["reads"] = reads
     result["elapsed_s"] = round(time.time() - t0, 2)
     result["report"] = (f"lanes vec={len(vec_docs)} cat={len(cat_docs)} → merged {len(merged)} "
-                        f"(both {n_both}/vec {n_vec}/cat {n_cat}) → judged {len(kept)} "
-                        f"({batches} batches) → kept {len(kept_docs)}, dropped {len(dropped)} "
+                        f"(both {n_both}/vec {n_vec}/cat {n_cat}) → candidates {len(kept)} "
+                        f"(gate={'laya' if enable_judge else 'none'}, batches {batches}) → "
+                        f"kept {len(kept_docs)}, dropped {len(dropped)} "
                         f"→ read top {len(reads)}; pre_filtered {pre_filtered}")
     return _j(result)
+
+
+@mcp.tool()
+async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
+                         candidate_cap: int = 12, stage1_top_k: int = 20,
+                         stage2_top_k: int = 5, score_threshold: float = 0.35,
+                         enable_graph_expansion: bool = True,
+                         route_top_docs: int = 5,
+                         escalate_below: float = 0.45,
+                         max_chunk_chars: int = 2000) -> str:
+    """Guarded hierarchical retrieval (GHR v1): scope-aware chunk evidence, no Laya gate.
+
+    Steps:
+      1. Resolve `kb_scope` (UUID/path/name) and its descendant sub-KBs.
+      2. Catalogue route: rank documents in the resolved scope by keyword
+         overlap with name + description; the top `route_top_docs` become a
+         soft focus set (never an exclusion set).
+      3. Chunk evidence: run `two_stage_search` (BM25+graph coarse documents ->
+         vector fine chunks) and `vector_search` inside the scope, plus a
+         `vector_search` restricted to the catalogue route docs; merge chunk
+         hits with RRF provenance.
+      4. Guarded escalation: if the scoped result is empty or its best chunk
+         score is below `escalate_below`, repeat retrieval once on the parent
+         KB (if any), otherwise globally; record `scope_fallback`.
+      5. Return full chunk content with doc_path / chunk_index / sources / RRF
+         for citation. No Laya call and no document-head truncation.
+
+    Args:
+        query: user question
+        kb_scope: optional kb_id / path / name; parent scopes include child KBs
+        top_k: chunk result target (default 12)
+        candidate_cap: maximum chunks returned (default 12)
+        stage1_top_k / stage2_top_k: two-stage coarse/fine sizes
+        score_threshold: vector/two-stage similarity threshold (default 0.35)
+        enable_graph_expansion: pass through to two_stage_search
+        route_top_docs: number of catalogue route documents to focus on
+        escalate_below: best-score threshold under which scope escalation runs
+        max_chunk_chars: per-chunk content cap (default 2000)
+    """
+    if not query.strip():
+        return _j({"success": False, "error": "query must not be empty"})
+    numeric = {"top_k": top_k, "candidate_cap": candidate_cap,
+               "stage1_top_k": stage1_top_k, "stage2_top_k": stage2_top_k,
+               "score_threshold": score_threshold, "route_top_docs": route_top_docs,
+               "escalate_below": escalate_below, "max_chunk_chars": max_chunk_chars}
+    for name, value in numeric.items():
+        if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            return _j({"success": False, "status": 400,
+                       "error": f"{name} must be a finite non-negative number"})
+    client = _client()
+    qtok = _hyb_tokens(query)
+    inactive_ids = _kb_inactive_ids()
+
+    # ── 1. Resolve scope (tree-aware, same lookup as kb_hybrid_search) ──
+    try:
+        kbs = await client.kb_list()
+    except Exception as exc:  # noqa: BLE001
+        kbs = {}
+        kbs_error = f"{type(exc).__name__}: {exc}"[:200]
+    else:
+        kbs_error = None
+    kb_rows = (kbs.get("knowledgeBases") if isinstance(kbs, dict) else None) or []
+    scope_row = None
+    scope_ids: set[str] = set()
+    if kb_scope:
+        scope_row = next((k for k in kb_rows
+                          if kb_scope in (k.get("kbId") or k.get("kb_id"),
+                                          k.get("path"), k.get("name"))), None)
+        if scope_row is None:
+            try:
+                full = json.loads(await kb_list(lightweight=True))
+                kb_rows = full.get("catalog") or full.get("knowledgeBases") or kb_rows
+            except Exception:  # noqa: BLE001
+                pass
+            scope_row = next((k for k in kb_rows
+                              if kb_scope in (k.get("kbId") or k.get("kb_id"),
+                                              k.get("path"), k.get("name"))), None)
+        if scope_row is not None:
+            sid = scope_row.get("kbId") or scope_row.get("kb_id")
+            if sid:
+                scope_ids.add(sid)
+                changed = True
+                while changed:
+                    changed = False
+                    for k in kb_rows:
+                        kid = k.get("kbId") or k.get("kb_id")
+                        if (kid and kid not in scope_ids
+                                and (k.get("parentId") or k.get("parent_id")) in scope_ids):
+                            scope_ids.add(kid)
+                            changed = True
+    scope_not_found = bool(kb_scope) and scope_row is None
+    scope_id = ("" if scope_row is None else
+                (scope_row.get("kbId") or scope_row.get("kb_id")
+                 or scope_row.get("path") or kb_scope))
+
+    # ── 2. Catalogue route: query-vs-metadata keyword overlap in scope ──
+    route_rows: list[dict] = []
+    if scope_ids:
+        for k in kb_rows:
+            kid = k.get("kbId") or k.get("kb_id")
+            if not kid or kid not in scope_ids or kid in inactive_ids:
+                continue
+            try:
+                docs = await client.kb_get_documents(kid)
+            except Exception:  # noqa: BLE001 — route is advisory
+                continue
+            for d in (docs.get("documents") or []) if isinstance(docs, dict) else []:
+                name = d.get("name") or ""
+                desc = d.get("description") or ""
+                dp = _hyb_norm(d.get("path") or d.get("doc_path") or name)
+                if not dp:
+                    continue
+                overlap = len(qtok & _hyb_tokens(name + " " + desc))
+                route_rows.append({"kb_id": kid, "doc_path": dp,
+                                   "name": name, "overlap": overlap})
+    seen_route: dict = {}
+    for r in route_rows:
+        key = (r["kb_id"], r["doc_path"])
+        if key not in seen_route or r["overlap"] > seen_route[key]["overlap"]:
+            seen_route[key] = r
+    route_sorted = sorted(seen_route.values(), key=lambda r: (-r["overlap"], r["doc_path"]))
+    positive_route = [r for r in route_sorted if r["overlap"] > 0]
+    route_paths = [r["doc_path"] for r in positive_route[:max(int(route_top_docs), 0)]]
+
+    # ── 3. Chunk-level retrieval across three lanes (no Laya) ──
+    errors: list[dict] = []
+    if kbs_error:
+        errors.append({"lane": "catalogue", "error": kbs_error})
+    lanes_n: dict[str, int] = {}
+
+    async def _collect(label: str, coro) -> list:
+        try:
+            data = await coro
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"lane": label, "error": f"{type(exc).__name__}: {exc}"[:200]})
+            return []
+        if not isinstance(data, dict) or data.get("success") is False:
+            if isinstance(data, dict):
+                errors.append({"lane": label, "error": str(data.get("error") or "failed")[:200]})
+            return []
+        if label == "two_stage":
+            return (data.get("stage2") or {}).get("results") or []
+        return data.get("results") or []
+
+    async def _retrieve(kbid: str):
+        jobs = [
+            ("two_stage", _collect("two_stage", client.two_stage_search(
+                query, kb_id=kbid, stage1_top_k=int(stage1_top_k),
+                stage2_top_k=int(stage2_top_k),
+                enable_graph_expansion=enable_graph_expansion,
+                score_threshold=score_threshold, balance_kbs=True))),
+            ("vector", _collect("vector", client.vector_search(
+                query, kb_id=kbid, top_k=max(int(top_k) * 2, 20),
+                score_threshold=score_threshold, balance_kbs=True))),
+        ]
+        if route_paths and kbid == (scope_id or ""):
+            jobs.append(("catalogue_route", _collect("catalogue_route", client.vector_search(
+                query, kb_id=kbid, top_k=max(int(top_k), 5),
+                score_threshold=score_threshold, balance_kbs=False,
+                doc_paths=route_paths))))
+        values = await asyncio.gather(*[job[1] for job in jobs])
+        return [(job[0], rows) for job, rows in zip(jobs, values)]
+
+    lane_lists = await _retrieve(scope_id)
+    for label, rows in lane_lists:
+        lanes_n[label] = lanes_n.get(label, 0) + len(rows)
+
+    def _merge(lists_in: list) -> list:
+        chunks: dict = {}
+        for label, rows in lists_in:
+            for rank, r in enumerate(rows):
+                if not isinstance(r, dict):
+                    continue
+                dp = _hyb_norm(r.get("doc_path") or "")
+                if not dp:
+                    continue
+                kb = r.get("kb_id") or ""
+                if kb and kb in inactive_ids:
+                    continue
+                key = (kb, dp, r.get("chunk_index", 0))
+                e = chunks.get(key)
+                if e is None:
+                    e = {"content": r.get("content") or "", "doc_path": dp,
+                         "chunk_index": r.get("chunk_index", 0), "kb_id": kb,
+                         "score": 0.0, "rrf": 0.0, "sources": [],
+                         "stage1_score": r.get("stage1_score")}
+                    chunks[key] = e
+                try:
+                    sc = float(r.get("score") or 0.0)
+                except (TypeError, ValueError):
+                    sc = 0.0
+                if sc > e["score"]:
+                    e["score"] = sc
+                if (r.get("content") and
+                        len(str(r.get("content"))) > len(str(e["content"] or ""))):
+                    e["content"] = r["content"]
+                if label not in e["sources"]:
+                    e["sources"].append(label)
+                e["rrf"] += 1.0 / (60.0 + rank + 1.0)
+                if e.get("stage1_score") is None and r.get("stage1_score") is not None:
+                    e["stage1_score"] = r.get("stage1_score")
+        return list(chunks.values())
+
+    merged = _merge(lane_lists)
+    scope_fallback = "scope_not_found" if scope_not_found else None
+    best = max((m["score"] for m in merged), default=0.0)
+    if (not merged or best < escalate_below) and kb_scope:
+        target = None
+        if scope_row is not None:
+            parent_id = scope_row.get("parentId") or scope_row.get("parent_id") or ""
+            if parent_id and parent_id not in inactive_ids:
+                target = parent_id
+                scope_fallback = "parent"
+        if target is None:
+            target = ""
+            scope_fallback = "global"
+        if target != scope_id:
+            extra = await _retrieve(target)
+            for label, rows in extra:
+                lanes_n[label + "_escalated"] = len(rows)
+                lane_lists.append((label + "_escalated", rows))
+            merged = _merge(lane_lists)
+            best = max((m["score"] for m in merged), default=0.0)
+
+    merged.sort(key=lambda x: (-x["rrf"], -x["score"], x["doc_path"], x["chunk_index"]))
+    results = []
+    for e in merged[:max(int(candidate_cap), 1)]:
+        content = str(e.get("content") or "")
+        if len(content) > max_chunk_chars:
+            content = content[:int(max_chunk_chars)]
+        item = {"content": content, "doc_path": e["doc_path"],
+                "chunk_index": e["chunk_index"], "kb_id": e["kb_id"],
+                "score": round(float(e["score"]), 4),
+                "rrf": round(float(e["rrf"]), 6), "sources": e["sources"]}
+        if e.get("stage1_score") is not None:
+            item["stage1_score"] = e["stage1_score"]
+        results.append(item)
+    return _j({
+        "success": True,
+        "policy": "ghr-v1",
+        "query": query,
+        "scope": {"requested": kb_scope or None,
+                  "resolved_id": scope_id or None,
+                  "resolved_name": (scope_row or {}).get("name") if scope_row else None,
+                  "descendant_ids": sorted(scope_ids) if scope_ids else None},
+        "route": {
+            "candidate_docs": [{"kb_id": r["kb_id"], "doc_path": r["doc_path"],
+                                "overlap": r["overlap"]}
+                               for r in route_sorted[:max(int(route_top_docs), 0)]],
+            "selected_docs": route_paths,
+            "note": "catalogue route is a soft focus set; retrieval is never restricted to it",
+        },
+        "retrieval": {"lanes": lanes_n, "scope_fallback": scope_fallback,
+                      "degraded": bool(errors), "errors": errors,
+                      "best_score": round(best, 4)},
+        "results": results,
+        "count": len(results),
+        "citation_contract": (
+            "Answer ONLY from the returned chunks; cite doc_path + chunk_index and "
+            "quote the text verbatim; if no chunk answers the question, say the "
+            "knowledge base does not contain the answer."),
+    })
 
 
 @mcp.tool()
@@ -3708,12 +4008,15 @@ async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "a
                     if dp and "/" in dp:
                         # Web layer resolves prefixed paths via `path`; the
                         # kb_id+doc_path combo 400s there (param drift, 2026-11-15).
+                        # limit is lines: a huge limit lets max_chars (not the
+                        # 200-line default) bound the fetched body — otherwise a
+                        # long document's evidence after line 200 is never judged.
                         r = await _client().kb_doc_read(
-                            path=dp, max_chars=40000)
+                            path=dp, max_chars=40000, limit=100000)
                     else:
                         r = await _client().kb_doc_read(
                             kb_id=d.get("kb_id", ""), doc_path=dp,
-                            doc_id=d.get("doc_id", ""), max_chars=40000)
+                            doc_id=d.get("doc_id", ""), max_chars=40000, limit=100000)
                 except Exception as exc:  # noqa: BLE001
                     return d, None, str(exc)[:160]
                 if isinstance(r, dict) and r.get("success") and (r.get("content") or "").strip():

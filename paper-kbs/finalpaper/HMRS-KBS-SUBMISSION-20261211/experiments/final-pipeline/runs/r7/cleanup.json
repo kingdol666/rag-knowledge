@@ -1,0 +1,36 @@
+{
+ "utc": "2026-12-15T15:48:18+00:00",
+ "runs": [
+  "r7"
+ ],
+ "prefixes": [
+  "hmrs-20261213-final-r7"
+ ],
+ "catalog_before": {
+  "count": 56,
+  "sha256": "4cb22a29bf4dd9beab6ef4feacaa7fe124d6c7645a96eb50d53d400ec525bbba"
+ },
+ "targets": [
+  {
+   "kb_id": "4c181354-dcf3-4a83-a631-35a2a63c13ff",
+   "name": "hmrs-20261213-final-r7-dimension",
+   "doc_count": 3,
+   "parent_id": null
+  }
+ ],
+ "applied": true,
+ "deleted": [
+  {
+   "kb_id": "4c181354-dcf3-4a83-a631-35a2a63c13ff",
+   "name": "hmrs-20261213-final-r7-dimension",
+   "success": true,
+   "error": null
+  }
+ ],
+ "catalog_after": {
+  "count": 55,
+  "sha256": "0d149734b3f92c7ec6e2fb131f6b055ca986f9a43fec17105e06bbe8a7e36be9"
+ },
+ "all_deleted": true,
+ "leftover": []
+}
