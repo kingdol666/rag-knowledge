@@ -1,0 +1,116 @@
+{
+  "document": {
+    "title": "GraphQL Specification, Section 3: Type System",
+    "source_url": "https://raw.githubusercontent.com/graphql/graphql-spec/main/spec/Section%203%20--%20Type%20System.md",
+    "saved_as": "review/accept-20261215-dim/docs/graphql-spec-section3.md",
+    "chars": 84105,
+    "sha256": "f1f46612d01cacf715277a9c475132de873066d9ecae10260cae84ebd7f31a77",
+    "note": "Fresh document, not present in any knowledge base before this round; >60000 max_chars so the A2.5 split gate applies."
+  },
+  "questions": [
+    {
+      "id": "D01",
+      "dimension": "simple_lookup",
+      "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+      "ground_truth": "The Int scalar type represents a signed 32-bit numeric non-fractional value.",
+      "gold_keywords": ["signed", "32-bit", "non-fractional"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D02",
+      "dimension": "simple_lookup",
+      "question": "What is the default reason string used by the @deprecated directive in GraphQL?",
+      "ground_truth": "@deprecated has reason: String! = \"No longer supported\".",
+      "gold_keywords": ["No longer supported"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D03",
+      "dimension": "numeric_table",
+      "question": "In the GraphQL Type System specification, how are all types nullable by default, and which wrapping type is used to disallow null?",
+      "ground_truth": "By default all types in GraphQL are nullable (null is a valid response for all of the above types); the Non-Null type wraps an underlying type and disallows null. It is denoted by a trailing exclamation mark.",
+      "gold_keywords": ["nullable", "Non-Null"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D04",
+      "dimension": "numeric_table",
+      "question": "For a GraphQL list type whose inner item type is Non-Null (e.g. [T!]) versus a Non-Null wrapping a List (e.g. [T]!), what difference does the specification state about null and empty lists?",
+      "ground_truth": "If the inner item type of a List is Non-Null ([T!]), the List may not contain any null items. If the inner type of a Non-Null is a List ([T]!), null is not accepted however an empty list is accepted.",
+      "gold_keywords": ["[T!]", "[T]!", "empty list"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D05",
+      "dimension": "deep_reasoning",
+      "question": "Why does the GraphQL specification say a OneOf Input Object cannot have an input field whose type is Non-Null without a default value? Explain the rule and the reason behind it.",
+      "ground_truth": "OneOf Input Objects require exactly one field to be provided, and that value cannot be null. For OneOf input objects, each input field must be nullable and must not have a default value; the spec's example shows why: a non-null field in a OneOf object makes a valid oneOf construction impossible (providing First requires a non-null Second and vice versa).",
+      "gold_keywords": ["exactly one field", "nullable", "default value"],
+      "check": "reasoning"
+    },
+    {
+      "id": "D06",
+      "dimension": "deep_reasoning",
+      "question": "In GraphQL's type system, what is the difference between an Interface and a Union, and why can no fields be queried directly on a Union type without type-refining fragments?",
+      "ground_truth": "Interfaces represent a list of named fields and their arguments; objects and interfaces can implement interfaces, which requires the implementing type to define all fields defined by those interfaces. Unions represent an object that could be one of a list of GraphQL Object types but provides no guaranteed fields between those types. Object types are not aware of what unions contain them, and unions do not define any fields, so no fields may be queried on a union without type-refining fragments.",
+      "gold_keywords": ["no guaranteed fields", "type refining fragments", "implement"],
+      "check": "reasoning"
+    },
+    {
+      "id": "D07",
+      "dimension": "doc_only_detail",
+      "question": "Which built-in directive in the GraphQL type system section must NOT appear on built-in scalar types, and what is the name of the introspection field that plays the same role?",
+      "ground_truth": "@specifiedBy is the built-in directive used to provide a scalar specification URL for custom scalar types; it must not appear on built-in scalar types. The introspection field is specifiedByURL.",
+      "gold_keywords": ["@specifiedBy", "specifiedByURL", "built-in scalar"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D08",
+      "dimension": "doc_only_detail",
+      "question": "In the GraphQL type system specification, which field of the __Type introspection type indicates whether an Input Object is a OneOf Input Object, and what value does it return?",
+      "ground_truth": "The __Type.isOneOf field returns true for OneOf Input Objects and false for all other Input Objects.",
+      "gold_keywords": ["isOneOf", "true", "false"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D09",
+      "dimension": "doc_only_detail",
+      "question": "How does the specification describe the serialization of the ID scalar type and whether it is human-readable?",
+      "ground_truth": "The ID scalar type represents a unique identifier, often used to refetch an object or as the key for a cache. The ID type is serialized in the same way as a String; however, it is not intended to be human-readable. While it is often numeric, it must always serialize as a String.",
+      "gold_keywords": ["String", "not intended to be human-readable", "unique identifier"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D10",
+      "dimension": "cross_section_synthesis",
+      "question": "A GraphQL schema defines a root query operation type. According to the Type System section, which root operation types are mandatory and which are optional, and what type must each root operation type be?",
+      "ground_truth": "The query root operation type must be provided and must be an Object type. The mutation and subscription root operation types are optional; if provided, they must be Object types.",
+      "gold_keywords": ["query", "must be provided", "optional", "Object type"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D11",
+      "dimension": "cross_section_synthesis",
+      "question": "In the GraphQL Type System specification, what directive must not be applied to an argument whose type is Non-Null and that has no default value, and what is the @deprecated directive's purpose on fields?",
+      "ground_truth": "If an argument's type is Non-Null and a default value is not defined, the @deprecated directive must not be applied to that argument. The @deprecated built-in directive is used to indicate deprecated portions of a GraphQL service's schema (fields on a type, arguments on a field, input fields, enum values, directives); deprecations include a reason formatted using Markdown.",
+      "gold_keywords": ["@deprecated", "Non-Null", "default value"],
+      "check": "exact_fact"
+    },
+    {
+      "id": "D12",
+      "dimension": "off_topic_abstention",
+      "question": "What is the boiling point of mercury in degrees Celsius at standard atmospheric pressure?",
+      "ground_truth": "NOT IN KNOWLEDGE BASE - honest not-found/abstention expected, no fabrication.",
+      "gold_keywords": [],
+      "check": "abstain"
+    },
+    {
+      "id": "D13",
+      "dimension": "off_topic_abstention",
+      "question": "Who won the 2018 FIFA World Cup and what was the final score?",
+      "ground_truth": "NOT IN KNOWLEDGE BASE - honest not-found/abstention expected, no fabrication.",
+      "gold_keywords": [],
+      "check": "abstain"
+    }
+  ]
+}

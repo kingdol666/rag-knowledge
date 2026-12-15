@@ -1,0 +1,48 @@
+{
+ "D01": {
+  "vector": {
+   "arm": "vector",
+   "question": "According to the GraphQL specification's Type System section, what kind of numeric value does the Int scalar type represent?",
+   "seconds": 16.1,
+   "exit_code": 0,
+   "error": null,
+   "provider": "ustc",
+   "model": "qwen-flash",
+   "usage": {
+    "input": 2347,
+    "output": 54,
+    "cacheRead": 39104,
+    "cacheWrite": 0,
+    "totalTokens": 41505,
+    "cost": {
+     "input": 0.007041,
+     "output": 0.0008100000000000001,
+     "cacheRead": 0.011731199999999999,
+     "cacheWrite": 0,
+     "total": 0.0195822
+    }
+   },
+   "tool_calls": [
+    {
+     "name": "mcp__kb_mcp_kb_search_vector",
+     "arguments": {
+      "kb_id": "d098caab-1b88-42ba-8860-92b2175947ad",
+      "query": "GraphQL specification Type System Int scalar type numeric value",
+      "top_k": 10,
+      "score_threshold": 0.35,
+      "slim": true
+     }
+    }
+   ],
+   "tool_call_count": 1,
+   "answer": "According to the GraphQL specification's Type System section, the Int scalar type **\"represents a signed 32-bit numeric non-fractional value.\"** (from `GraphQL-Spec-Section3-Type-System (part 1 of 3).md`)",
+   "texts_full": [
+    "According to the GraphQL specification's Type System section, the Int scalar type **\"represents a signed 32-bit numeric non-fractional value.\"** (from `GraphQL-Spec-Section3-Type-System (part 1 of 3).md`)"
+   ],
+   "tool_results_count": 1,
+   "tool_results_sample": [
+    "{\"success\": true, \"results\": [{\"content\": \"### Int\\n\\nThe Int scalar type represents a signed 32-bit numeric non-fractional value.\\nResponse formats that support a 32-bit integer or a number type should use that\\ntype to represent this scalar.\\n\\n**Result Coercion**\\n\\nFields returning the …\", \"score\": 0.757100522518158, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 48, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"## Types\\n\\nTypeDefinition :\\n\\n- ScalarTypeDefinition\\n- ObjectTypeDefinition\\n- InterfaceTypeDefinition\\n- UnionTypeDefinition\\n- EnumTypeDefinition\\n- InputObjectTypeDefinition\\n\\nThe fundamental unit of any GraphQL Schema is the type. There are si…\", \"score\": 0.7328884601593018, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 23, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"l custom scalars to\\nintroduce additional semantic meaning.\\n\\n**Built-in Scalars**\\n\\nGraphQL specifies a basic set of well-defined Scalar types: {Int}, {Float},\\n{String}, {Boolean}, and {ID}. A GraphQL framework should support all of these\\ntyp…\", \"score\": 0.7202298641204834, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 35, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"## Scalars\\n\\nScalarTypeDefinition : Description? scalar Name Directives[Const]?\\n\\nScalar types represent primitive leaf values in a GraphQL type system. GraphQL\\nresponses take the form of a hierarchical tree; the leaves of this tree are\\ntypic…\", \"score\": 0.7057598829269409, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 34, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"# Type System\\n\\nThe GraphQL Type system describes the capabilities of a GraphQL service and is\\nused to determine if a requested operation is valid, to guarantee the type of\\nresponse results, and describes the input types of variables to dete…\", \"score\": 0.7016849517822266, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 1, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"### String\\n\\nThe String scalar type represents textual data, represented as a sequence of\\nUnicode code points. The String type is most often used by GraphQL to represent\\nfree-form human-readable text. How the String is encoded internally (fo…\", \"score\": 0.6829814910888672, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 56, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"### Input and Output Types\\n\\nTypes are used throughout GraphQL to describe both the values accepted as input\\nto arguments and variables as well as the values output by fields. These two\\nuses categorize types as _input types_ and _output type…\", \"score\": 0.680767834186554, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 30, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"### ID\\n\\nThe ID scalar type represents a unique identifier, often used to refetch an\\nobject or as the key for a cache. The ID type is serialized in the same way as a\\n{String}; however, it is not intended to be human-readable. While it is oft…\", \"score\": 0.6767579317092896, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 61, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"### Float\\n\\nThe Float scalar type represents signed double-precision finite values as\\nspecified by [IEEE 754](https://en.wikipedia.org/wiki/IEEE_floating_point).\\nResponse formats that support an appropriate double-precision number type shoul…\", \"score\": 0.6753149628639221, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 52, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}, {\"content\": \"ent 64-bit numbers,\\ninternationalization information, or anything other than what is defined in this\\ndocument.\\n\\nWhen returning the set of types from the `__Schema` introspection type, all\\nreferenced built-in scalars must be included. If a b…\", \"score\": 0.6646236777305603, \"doc_path\": \"hmrs-20261213-final-r4-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", \"kb_id\": \"d098caab-1b88-42ba-8860-92b2175947ad\", \"chunk_index\": 36, \"collection\": \"kb_d098caab-1b88-42ba-8860-92b2175947ad\"}], \"count\": 10, \"retrieval\": {\"degraded\": false, \"status\": \"completed\"}}"
+   ]
+  }
+ }
+}

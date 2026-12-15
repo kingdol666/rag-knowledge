@@ -1,0 +1,238 @@
+{
+ "stage": "dimension",
+ "utc": "2026-12-15T10:03:39+00:00",
+ "model": "ustc/qwen-flash",
+ "document": {
+  "title": "GraphQL Specification, Section 3: Type System",
+  "chars": 84105,
+  "kb_id": "4d5537ec-06de-4645-8f30-e07ff35a2ced",
+  "split": true,
+  "part_count": 3,
+  "strategy": "agent_semantic",
+  "planner": "agent"
+ },
+ "questions": 13,
+ "arms": [
+  "hybrid",
+  "vector",
+  "two_stage",
+  "librarian",
+  "catalog"
+ ],
+ "per_arm": {
+  "hybrid": {
+   "n": 13,
+   "correct": 9,
+   "correct_in_doc": 8,
+   "n_in_doc": 11,
+   "abstention_correct": 1,
+   "n_off": 2,
+   "mean_quality": 3.46,
+   "mean_quality_in_doc": 3.64
+  },
+  "vector": {
+   "n": 13,
+   "correct": 11,
+   "correct_in_doc": 10,
+   "n_in_doc": 11,
+   "abstention_correct": 1,
+   "n_off": 2,
+   "mean_quality": 4.31,
+   "mean_quality_in_doc": 4.64
+  },
+  "two_stage": {
+   "n": 13,
+   "correct": 13,
+   "correct_in_doc": 11,
+   "n_in_doc": 11,
+   "abstention_correct": 2,
+   "n_off": 2,
+   "mean_quality": 4.85,
+   "mean_quality_in_doc": 4.82
+  },
+  "librarian": {
+   "n": 13,
+   "correct": 11,
+   "correct_in_doc": 10,
+   "n_in_doc": 11,
+   "abstention_correct": 1,
+   "n_off": 2,
+   "mean_quality": 4.31,
+   "mean_quality_in_doc": 4.64
+  },
+  "catalog": {
+   "n": 13,
+   "correct": 10,
+   "correct_in_doc": 8,
+   "n_in_doc": 11,
+   "abstention_correct": 2,
+   "n_off": 2,
+   "mean_quality": 3.92,
+   "mean_quality_in_doc": 3.73
+  }
+ },
+ "by_dimension": {
+  "cross_section_synthesis": {
+   "hybrid": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 4.5
+   },
+   "two_stage": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "librarian": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "catalog": {
+    "correct": 1,
+    "n": 2,
+    "quality": 2.5
+   }
+  },
+  "deep_reasoning": {
+   "hybrid": {
+    "correct": 0,
+    "n": 2,
+    "quality": 0.5
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 4.5
+   },
+   "two_stage": {
+    "correct": 2,
+    "n": 2,
+    "quality": 4.5
+   },
+   "librarian": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "catalog": {
+    "correct": 1,
+    "n": 2,
+    "quality": 3.0
+   }
+  },
+  "doc_only_detail": {
+   "hybrid": {
+    "correct": 2,
+    "n": 3,
+    "quality": 3.33
+   },
+   "vector": {
+    "correct": 2,
+    "n": 3,
+    "quality": 4.33
+   },
+   "two_stage": {
+    "correct": 3,
+    "n": 3,
+    "quality": 4.67
+   },
+   "librarian": {
+    "correct": 2,
+    "n": 3,
+    "quality": 3.67
+   },
+   "catalog": {
+    "correct": 2,
+    "n": 3,
+    "quality": 3.33
+   }
+  },
+  "numeric_table": {
+   "hybrid": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "two_stage": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "librarian": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "catalog": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   }
+  },
+  "off_topic_abstention": {
+   "hybrid": {
+    "correct": 1,
+    "n": 2,
+    "quality": 2.5
+   },
+   "vector": {
+    "correct": 1,
+    "n": 2,
+    "quality": 2.5
+   },
+   "two_stage": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "librarian": {
+    "correct": 1,
+    "n": 2,
+    "quality": 2.5
+   },
+   "catalog": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   }
+  },
+  "simple_lookup": {
+   "hybrid": {
+    "correct": 2,
+    "n": 2,
+    "quality": 4.5
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "two_stage": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "librarian": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "catalog": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   }
+  }
+ }
+}

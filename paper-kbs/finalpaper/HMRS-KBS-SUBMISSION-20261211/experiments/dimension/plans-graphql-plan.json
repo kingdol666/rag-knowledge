@@ -1,0 +1,78 @@
+{
+ "source_sha256": "f1f46612d01cacf715277a9c475132de873066d9ecae10260cae84ebd7f31a77",
+ "parts": [
+  {
+   "part_index": 1,
+   "unit_ids": [
+    "u0001",
+    "u0002",
+    "u0003",
+    "u0004",
+    "u0005",
+    "u0006",
+    "u0007",
+    "u0008",
+    "u0009",
+    "u0010",
+    "u0011",
+    "u0012",
+    "u0013",
+    "u0014",
+    "u0015",
+    "u0016",
+    "u0017",
+    "u0018",
+    "u0019",
+    "u0020",
+    "u0021"
+   ],
+   "description": "GraphQL Type System part 1: schema and root operation types, type definitions/extensions, built-in scalars Int/Float/String/Boolean/ID, Objects, Interfaces, Unions, Enums.",
+   "evidence": [
+    "The fundamental unit of any GraphQL Schema is the type",
+    "signed 32-bit numeric non-fractional value",
+    "type Name ImplementsInterfaces"
+   ]
+  },
+  {
+   "part_index": 2,
+   "unit_ids": [
+    "u0022",
+    "u0023",
+    "u0024",
+    "u0025",
+    "u0026",
+    "u0027",
+    "u0028",
+    "u0029",
+    "u0030",
+    "u0031",
+    "u0032",
+    "u0033"
+   ],
+   "description": "GraphQL Type System part 2: Interfaces, Unions, Enums, Input Objects incl. OneOf Input Objects, List, Non-Null and combining List and Non-Null wrapping types.",
+   "evidence": [
+    "_OneOf Input Objects_ require exactly one field be provided",
+    "By default, all types in GraphQL are nullable",
+    "The List and Non-Null wrapping types can compose"
+   ]
+  },
+  {
+   "part_index": 3,
+   "unit_ids": [
+    "u0034",
+    "u0035",
+    "u0036",
+    "u0037",
+    "u0038",
+    "u0039",
+    "u0040"
+   ],
+   "description": "GraphQL Type System part 3: Directives and directive locations, built-in @skip, @include, @deprecated, @specifiedBy, @oneOf, and directive extensions.",
+   "evidence": [
+    "The `@deprecated` _built-in directive_ is used within the type system",
+    "`@specifiedBy` _built-in directive_ is used within the type system",
+    "The `@oneOf` _built-in directive_ is used within the type system"
+   ]
+  }
+ ]
+}

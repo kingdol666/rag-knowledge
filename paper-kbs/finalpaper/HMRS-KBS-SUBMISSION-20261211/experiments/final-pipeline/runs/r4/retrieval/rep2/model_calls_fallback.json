@@ -1,0 +1,157 @@
+[
+  {
+    "stage": "shelf_fallback",
+    "ids": [
+      "q09",
+      "q14",
+      "q19",
+      "q24",
+      "q29"
+    ],
+    "attempt": 1,
+    "seconds": 4.183662299998105,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 2304,
+      "output": 71,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2375,
+      "cost": {
+        "input": 0.006912,
+        "output": 0.001065,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.007977
+      }
+    },
+    "prompt_chars": 8255,
+    "error_type": null
+  },
+  {
+    "stage": "shelf_fallback",
+    "ids": [
+      "q01",
+      "q02",
+      "q03",
+      "q04",
+      "q07"
+    ],
+    "attempt": 1,
+    "seconds": 4.9294966999441385,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 2155,
+      "output": 136,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2291,
+      "cost": {
+        "input": 0.006465,
+        "output": 0.00204,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.008505
+      }
+    },
+    "prompt_chars": 7543,
+    "error_type": null
+  },
+  {
+    "stage": "answer_fallback",
+    "ids": [
+      "q01",
+      "q02",
+      "q03",
+      "q04"
+    ],
+    "attempt": 1,
+    "seconds": 6.486845599953085,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 2847,
+      "output": 261,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 3108,
+      "cost": {
+        "input": 0.008541,
+        "output": 0.003915,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.012456
+      }
+    },
+    "prompt_chars": 11320,
+    "error_type": null
+  },
+  {
+    "stage": "answer_fallback",
+    "ids": [
+      "q07",
+      "q09",
+      "q14",
+      "q19"
+    ],
+    "attempt": 1,
+    "seconds": 9.575444200076163,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 1950,
+      "output": 169,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 2119,
+      "cost": {
+        "input": 0.00585,
+        "output": 0.002535,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.008385
+      }
+    },
+    "prompt_chars": 7337,
+    "error_type": null
+  },
+  {
+    "stage": "answer_fallback",
+    "ids": [
+      "q24",
+      "q29"
+    ],
+    "attempt": 1,
+    "seconds": 5.31829589989502,
+    "provider": "ustc",
+    "model": "qwen-flash",
+    "stop_reason": "stop",
+    "success": true,
+    "usage": {
+      "input": 1520,
+      "output": 184,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 1704,
+      "cost": {
+        "input": 0.00456,
+        "output": 0.00276,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.00732
+      }
+    },
+    "prompt_chars": 5144,
+    "error_type": null
+  }
+]

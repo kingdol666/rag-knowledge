@@ -1,0 +1,254 @@
+{
+ "utc": "2026-12-15T10:04:49+00:00",
+ "runs": [
+  "r4",
+  "r4dim"
+ ],
+ "prefixes": [
+  "hmrs-20261213-final-r4",
+  "hmrs-20261213-final-r4dim"
+ ],
+ "catalog_before": {
+  "count": 74,
+  "sha256": "432ea58d3e5f6abd5066497fbbd2470b29b1c894a6b7329cf9f753ce3ca655bc"
+ },
+ "targets": [
+  {
+   "kb_id": "f7e93ff0-c1f5-4bc5-9e91-9db7415cf7d2",
+   "name": "hmrs-20261213-final-r4",
+   "doc_count": 24,
+   "parent_id": null
+  },
+  {
+   "kb_id": "eca8f3b0-f5f8-4088-b873-6bdd94761316",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-01-root",
+   "doc_count": 2,
+   "parent_id": null
+  },
+  {
+   "kb_id": "f9eea032-cb29-4eae-95d7-8f50e1e2b930",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-02-root",
+   "doc_count": 2,
+   "parent_id": null
+  },
+  {
+   "kb_id": "919961ad-6395-45ab-aac0-d35b747be6eb",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-03-root",
+   "doc_count": 2,
+   "parent_id": null
+  },
+  {
+   "kb_id": "4d5537ec-06de-4645-8f30-e07ff35a2ced",
+   "name": "hmrs-20261213-final-r4dim-dimension",
+   "doc_count": 3,
+   "parent_id": null
+  },
+  {
+   "kb_id": "974009cc-5559-4063-8f34-92e2c9147860",
+   "name": "Show Setup",
+   "doc_count": 0,
+   "parent_id": "f7e93ff0-c1f5-4bc5-9e91-9db7415cf7d2"
+  },
+  {
+   "kb_id": "0f2450be-7004-4a22-87b3-6a0805979aaa",
+   "name": "Floor Layout",
+   "doc_count": 4,
+   "parent_id": "974009cc-5559-4063-8f34-92e2c9147860"
+  },
+  {
+   "kb_id": "8180e79e-e860-4d96-abf3-f0bb5fb43cc9",
+   "name": "Print Desk",
+   "doc_count": 4,
+   "parent_id": "974009cc-5559-4063-8f34-92e2c9147860"
+  },
+  {
+   "kb_id": "d68bc1be-ce9d-43f3-9ba3-b9f8e106344b",
+   "name": "Pack Bench",
+   "doc_count": 4,
+   "parent_id": "974009cc-5559-4063-8f34-92e2c9147860"
+  },
+  {
+   "kb_id": "4cad451c-d751-4d8f-9d67-c9c4a305a2ec",
+   "name": "Sample Studio",
+   "doc_count": 0,
+   "parent_id": "f7e93ff0-c1f5-4bc5-9e91-9db7415cf7d2"
+  },
+  {
+   "kb_id": "537dca83-a1f9-4e00-bb68-ba30e57f6345",
+   "name": "Glaze Notes",
+   "doc_count": 4,
+   "parent_id": "4cad451c-d751-4d8f-9d67-c9c4a305a2ec"
+  },
+  {
+   "kb_id": "e8acd32e-ff93-4578-adb2-de7c2cb674ae",
+   "name": "Paper Notes",
+   "doc_count": 4,
+   "parent_id": "4cad451c-d751-4d8f-9d67-c9c4a305a2ec"
+  },
+  {
+   "kb_id": "af67515b-c6c3-492a-9aee-d11cca691e91",
+   "name": "Cloth Notes",
+   "doc_count": 4,
+   "parent_id": "4cad451c-d751-4d8f-9d67-c9c4a305a2ec"
+  },
+  {
+   "kb_id": "ce679236-5461-4336-9408-653de95df641",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-01-source",
+   "doc_count": 1,
+   "parent_id": "eca8f3b0-f5f8-4088-b873-6bdd94761316"
+  },
+  {
+   "kb_id": "fa66b4f7-9df9-4053-b444-4afce1fc4997",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-01-target",
+   "doc_count": 1,
+   "parent_id": "eca8f3b0-f5f8-4088-b873-6bdd94761316"
+  },
+  {
+   "kb_id": "e24125e9-f3f7-4dfc-bf0b-ef27d1c0a81e",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-02-source",
+   "doc_count": 1,
+   "parent_id": "f9eea032-cb29-4eae-95d7-8f50e1e2b930"
+  },
+  {
+   "kb_id": "3723422c-ea65-4ff1-9c0b-b15985543af8",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-02-target",
+   "doc_count": 1,
+   "parent_id": "f9eea032-cb29-4eae-95d7-8f50e1e2b930"
+  },
+  {
+   "kb_id": "09616e5b-602a-4a39-a0d5-c88c7ebcf124",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-03-source",
+   "doc_count": 1,
+   "parent_id": "919961ad-6395-45ab-aac0-d35b747be6eb"
+  },
+  {
+   "kb_id": "27781e7e-48ed-4702-8a48-3dcf7a7e8655",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-03-target",
+   "doc_count": 1,
+   "parent_id": "919961ad-6395-45ab-aac0-d35b747be6eb"
+  }
+ ],
+ "applied": true,
+ "deleted": [
+  {
+   "kb_id": "af67515b-c6c3-492a-9aee-d11cca691e91",
+   "name": "Cloth Notes",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "e8acd32e-ff93-4578-adb2-de7c2cb674ae",
+   "name": "Paper Notes",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "537dca83-a1f9-4e00-bb68-ba30e57f6345",
+   "name": "Glaze Notes",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "0f2450be-7004-4a22-87b3-6a0805979aaa",
+   "name": "Floor Layout",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "d68bc1be-ce9d-43f3-9ba3-b9f8e106344b",
+   "name": "Pack Bench",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "8180e79e-e860-4d96-abf3-f0bb5fb43cc9",
+   "name": "Print Desk",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "09616e5b-602a-4a39-a0d5-c88c7ebcf124",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-03-source",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "fa66b4f7-9df9-4053-b444-4afce1fc4997",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-01-target",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "974009cc-5559-4063-8f34-92e2c9147860",
+   "name": "Show Setup",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "ce679236-5461-4336-9408-653de95df641",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-01-source",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "27781e7e-48ed-4702-8a48-3dcf7a7e8655",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-03-target",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "4cad451c-d751-4d8f-9d67-c9c4a305a2ec",
+   "name": "Sample Studio",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "3723422c-ea65-4ff1-9c0b-b15985543af8",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-02-target",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "e24125e9-f3f7-4dfc-bf0b-ef27d1c0a81e",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-02-source",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "eca8f3b0-f5f8-4088-b873-6bdd94761316",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-01-root",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "919961ad-6395-45ab-aac0-d35b747be6eb",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-03-root",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "4d5537ec-06de-4645-8f30-e07ff35a2ced",
+   "name": "hmrs-20261213-final-r4dim-dimension",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "f7e93ff0-c1f5-4bc5-9e91-9db7415cf7d2",
+   "name": "hmrs-20261213-final-r4",
+   "success": true,
+   "error": null
+  },
+  {
+   "kb_id": "f9eea032-cb29-4eae-95d7-8f50e1e2b930",
+   "name": "hmrs-20261213-final-r4-life9602f25d39-02-root",
+   "success": true,
+   "error": null
+  }
+ ],
+ "catalog_after": {
+  "count": 55,
+  "sha256": "0d149734b3f92c7ec6e2fb131f6b055ca986f9a43fec17105e06bbe8a7e36be9"
+ },
+ "all_deleted": true,
+ "leftover": []
+}

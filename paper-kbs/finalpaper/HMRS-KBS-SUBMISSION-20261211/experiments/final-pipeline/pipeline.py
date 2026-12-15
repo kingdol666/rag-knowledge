@@ -46,6 +46,7 @@ STAGES = {
     "ext-arms": ("stage_ext_arms.py", None),
     "verifier-order": ("stage_verifier_order.py", None),
     "upper-bound": ("stage_upper_bound.py", None),
+    "dimension": ("stage_dimension.py", None),
     "summarize": ("summarize.py", None),
 }
 
@@ -649,6 +650,7 @@ def cmd_all(run: str, reps: int) -> int:
     order = [("filing", []), ("lifecycle", []), ("bm25", [])]
     order += [(stage, ["--rep", str(rep)]) for rep in range(1, reps + 1)
               for stage in ("retrieval", "ext-arms", "verifier-order", "upper-bound")]
+    order.append(("dimension", []))
     order.append(("summarize", []))
     for stage, extra in order:
         code = run_stage(run, stage, extra)

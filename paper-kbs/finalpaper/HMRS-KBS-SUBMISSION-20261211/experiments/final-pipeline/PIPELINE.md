@@ -28,8 +28,9 @@ S2 lifecycle (RQ2)       3 trials x 10 checkpoints: record vs visibility
 S3 retrieval (RQ3)       recorded 7-arm run + scope verification, 2 independent replicates
 S4 self-ablation         parent_top1, fallback_global, verifier-order pools, gate-threshold sweep
 S5 baselines             BM25 and RRF flat arms under the matched downstream protocol
-S6 summary               tables, paired tests, intervals, hashes, report
-S7 cleanup               remove only the collections created by this run
+S6 dimension (RQ4)       new long document direct-ingest + 13 questions x 6 dimensions x 5 retrieval arms
+S7 summary               tables, paired tests, intervals, hashes, report
+S8 cleanup               remove only the collections created by this run
 ```
 
 Stages append `start` / `done` / `fail` events to `runs/<run>/ledger.jsonl` and
@@ -140,6 +141,67 @@ External systems (GraphRAG, LightRAG, RAPTOR) are a separate, feasibility-gated
 stage. They build their own index with their own LLM calls and are reported
 apart from the matched table if they run, or as not run with the reason.
 
+## 8b. S6 — question-dimension comparative experiment (RQ4)
+
+The matched retrieval family in S3–S5 uses one synthetic 24-document fixture
+and one question style. RQ4 asks whether the platform's **retrieval policy
+differences** survive on a *fresh, long, real* document and a *designed question
+set with dimensions* — including deep reasoning, document-only facts and
+off-topic abstention.
+
+**Document (frozen input, never edited).** `../dimension/docs/graphql-spec-section3.md`
+— GraphQL Specification Section 3: Type System (84,105 chars, sha256
+`f1f46612…`), not present in any knowledge base before the run. Because it
+exceeds `ingestion.large_doc.max_chars` (60,000), the direct-create API
+`POST /api/kb/documents/create {agentPlan}` runs the A2.5 agent split gate:
+`../dimension/plans-graphql-plan.json` (3 parts: u0001–u0021 / u0022–u0033 /
+u0034–u0040, literal evidence per part, ≤220-char descriptions).
+
+**Questions (frozen input).** `../dimension/questions.json`: 13 questions over
+six dimensions — 2 `simple_lookup`, 2 `numeric_table`, 2 `deep_reasoning`,
+3 `doc_only_detail`, 2 `cross_section_synthesis`, 2 `off_topic_abstention`
+(no answer in the document; a correct answer must refuse).
+
+**Ingest protocol (run-prefixed KB only).** KB name `<prefix>-dimension`;
+document created through the real web API with the agent plan; tags
+`GraphQL, type-system, specification`; `kb_reindex(force)`; `kb_search_stats`
+and a scoped `kb_search_vector` probe must confirm the parts are retrievable;
+every part is read back with `kb_doc_read` (chars/lines recorded).
+
+**Arms (all model decisions via OMP `ustc/qwen-flash`, in-band kb-mcp tool
+calls; per-arm OMP config overlay denies every built-in tool and every kb tool
+outside the arm's allowlist):**
+
+| Arm | Allowed kb-mcp tools | Retrieval policy |
+|---|---|---|
+| `hybrid` | kb_hybrid_search, kb_doc_read, kb_list | one-call dual-lane merge + Laya judge + cut + reads |
+| `vector` | kb_search_vector (top_k=10, threshold 0.35, slim), kb_doc_read | classical dense vector retrieval (the "traditional vector" comparison) |
+| `two_stage` | kb_search_two_stage (stage1 20, stage2 5), kb_doc_read | BM25+graph candidates → vector stage 2 |
+| `librarian` | kb_list, kb_get_documents, kb_laya_judge, kb_doc_read | tiered: catalog → descriptions → Laya gate → reads |
+| `catalog` | kb_search (metadata keyword scan), kb_doc_read, kb_list | metadata-only lexical lane |
+
+**Ablation reading.** `catalog` vs `vector` vs `two_stage` vs `hybrid` isolates
+the retrieval policy on identical content; `librarian` is the tiered
+(complete-recall) baseline. The question dimensions isolate simple lookup,
+tables, reasoning, document-only details, synthesis and abstention.
+
+**Endpoints.** For each (arm, dimension): judge `correct` (0/1) and `quality`
+(0–5) against the frozen ground-truth key (external judge call, same model,
+no tools); L1 deterministic signals (gold-keyword rate, explicit abstention
+phrase, empty answer); tool-call count and wall time per session.
+
+**Run.**
+
+```sh
+PY=kb-mcp/.venv/Scripts/python.exe   # from the repository root
+$PY -X utf8 -B stage_dimension.py --run <name>                 # all 13 x 5 cells
+$PY -X utf8 -B stage_dimension.py --run <name> --qids D01 --arms vector   # smoke cell
+```
+
+The stage resumes from `runs/<name>/dimension/results.json`; a cell with an
+answer is skipped. It refuses to run unless the frozen fixture and the recorded
+protocol files are intact (the same `check_frozen` as every other stage).
+
 ## 9. Statistics
 
 - Paired binary endpoints: exact two-sided McNemar (recorded `evaluate.py`).
@@ -185,6 +247,7 @@ $PY -X utf8 pipeline.py --run <name> ext-arms    --rep 1
 $PY -X utf8 pipeline.py --run <name> verifier-order --rep 1
 $PY -X utf8 pipeline.py --run <name> upper-bound --rep 1
 # repeat the four lines with --rep 2, then:
+$PY -X utf8 pipeline.py --run <name> dimension
 $PY -X utf8 pipeline.py --run <name> summarize
 ```
 
@@ -255,3 +318,38 @@ It exceeds the 2,600-character evidence cap by design, so it is an upper bound:
 a question it answers that `hierarchical` misses was lost to scope, and a
 question it misses cannot be recovered by any scope policy with this answer
 model.
+
+## 14. Amendment log — 2026-12-15 re-run (run `r4`)
+
+The run `r4` re-executes the frozen pipeline on the current build after the
+December-15 fixes (sub-KB scope guard, preflight probe budget, container sync,
+parse timeout, BM25 window) and adds the question-dimension experiment
+(section 8b). Each entry below was recorded before the first experiment call
+of `r4`.
+
+| UTC (2026-12-15) | Change | Reason |
+|---|---|---|
+| 05:30 | Added stage `dimension` (`stage_dimension.py`) and the frozen inputs `../dimension/{docs/graphql-spec-section3.md,questions.json,plans-graphql-plan.json}` | The paper needs a second retrieval family on a fresh, long, real document with a designed question set spanning six dimensions (simple lookup, numeric table, deep reasoning, document-only detail, cross-section synthesis, off-topic abstention). Unrelated to the 24-document synthetic fixture so it cannot leak into S1–S5. |
+| 05:30 | `stage_common.RUN_SCRIPTS` gains `stage_dimension.py` (12 scripts) | Script hashes must stay identical across stages of one run; the dimension stage runs inside `r4`. |
+| 05:30 | `pipeline.py all` appends `dimension` between the replicate block and `summarize` | Same ordered sequence a manual run uses. |
+| 05:30 | Every model decision in the dimension stage runs through OMP `ustc/qwen-flash` with a per-arm config overlay that denies every built-in tool and every kb tool outside the arm's allowlist | Arms must differ only in their retrieval policy. The overlay is verified live (bash-like built-ins return a "blocked by user policy" tool result; the arm's kb tools succeed). |
+| 05:30 | Direct ingest uses `POST /api/kb/documents/create {agentPlan}` — the same A2.5 split gate as production ingestion (3 parts, `strategy=agent_semantic planner=agent`) | The paper claims the A2.5 split gate; the experiment must exercise it on a document above the 60,000-char threshold rather than store one blob. |
+
+## 15. Amendment log — dimension stage (`r4dim`, 2026-12-15)
+
+The dimension stage (RQ4) runs as its own run `r4dim` after `r4` (S1–S5)
+finished: the dimension stage script was corrected twice during the smoke
+cells (before any full data collection) and its executed script hash must be
+constant within one run. `r4` keeps its frozen S1–S5 record and its 12-script
+hash set (the dimension script is recorded in `run.json` only); `r4dim` is
+the dimension run (`prefix hmrs-20261213-final-r4dim`).
+
+| UTC (2026-12-15) | Change | Reason |
+|---|---|---|
+| 07:22 | `stage_dimension.py` judge prompt: the embedded JSON example braces are escaped (`{{`/`}}`) | First smoke cell crashed with `KeyError '"correct"'` in `str.format` — the prompt's literal `{"correct": 0|1, ...}` was parsed as a format field. Smoke cell, no data existed yet. |
+| 07:25 | `stage_dimension.py summarize`: `per_arm`/`arms` only list arms that actually have rows | The single-arm smoke run raised `KeyError 'hybrid'` when summarizing a partial design; the full run always has all five arms, but partial/resume runs must not crash. Smoke cell only. |
+| 07:35 | `acceptance_checks.py`: the user-catalogue check is within-run (before sha == after sha) | r2/r3 were checked against the 53-collection sha `5864a177…` of 2026-12-12. The 2026-12-15/16 acceptance rounds legitimately added the RAG sub-KB and 3 OpenAPI parts (55 collections, `0d149734…`). r4's own before/after hashes are identical (the run changed no user KB); the old fixed-prefix check flagged a healthy run. |
+| 07:44 | `stage_dimension.py`: malformed pseudo-tool-call answers are retried up to 3 times (`_valid_answer`) | Two of the first 9 cells (D01/librarian, D02/hybrid) returned a text-only turn containing literal `<tool_call>mcp__kb_mcp_...` XML with zero real tool calls — a provider formatting quirk, not a retrieval result. Same retry budget as the recorded `run.py model()` (3 attempts); the retry attempts are recorded in each cell (`attempts`), and a cell still malformed after 3 tries is flagged `answer_malformed_after_retries` and kept (not dropped). |
+| 09:49 | Data-collection restart after a provider failure window: 13 cells (D10 catalog; D11 hybrid/vector/librarian/catalog; D12 hybrid/librarian/catalog; D13 all five) had ended with OMP exit code 1 in ~0.8 s and empty text (no stderr). Their entries (results, judge verdicts, judge-progress) were removed and the same stage re-ran them in the same run `r4dim`. | The same OMP prompt succeeded when re-run by hand minutes later and the 13 cells produced normal answers/judges on the re-run (0 cells `answer_malformed_after_retries` at completion). A cell with exit_code != 0 and no text is not a measured answer. |
+| 10:01 | Dimension run complete: 65/65 cells recorded, 65/65 judge verdicts with `correct` in {0,1} (0 `None`). | The earlier judge pass had 9 `None` verdicts (same transient window); they were re-judged in the same run before completion. |
+| 10:04 | `stage_dimension.summarize`: removed the duplicate `arms` key (a later `"arms": per_arm` overwrote the arm-name list). `dimension.json` regenerated from the recorded `results.json`, `judge.json`, `ingest.json` with the fixed function (no model calls); all numbers unchanged. | Cosmetic JSON-shape bug found while rendering the report after the run: `dimension.json["arms"]` was a dict of per-arm details instead of the list of arm names. |

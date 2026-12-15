@@ -207,13 +207,31 @@ def main() -> int:
                 problems.append(f"{run}/{rep}: upper bound below another arm's answerable score")
 
     # -- catalogue untouched --------------------------------------------------
+    # The invariant is within-run: the user catalogue must have the same
+    # sha256 before and after the run (the run must not add/remove/rename any
+    # user KB). The r2/r3 baseline hash 5864a177... was the 53-collection
+    # library of 2026-12-12; later rounds legitimately added the RAG sub-KB
+    # and the OpenAPI parts, so comparing across runs would flag a healthy
+    # run. A run with both snapshots is checked for before==after; a run with
+    # only one snapshot falls back to the historical baseline prefix.
     for run in args.runs:
+        before = after = None
         for phase in ("before", "after"):
             p = c.run_dir(run) / f"preflight-{phase}.json"
             if p.is_file():
                 cat = json.loads(p.read_bytes()).get("catalog") or {}
-                if cat.get("sha256") and not cat["sha256"].startswith("5864a1774d8d44f6"):
-                    problems.append(f"{run}/{phase}: user catalogue changed: {cat.get('sha256')[:16]}")
+                if phase == "before":
+                    before = cat
+                else:
+                    after = cat
+        if before and after and before.get("sha256") and after.get("sha256"):
+            if before["sha256"] != after["sha256"]:
+                problems.append(f"{run}: user catalogue changed during run: "
+                                f"{before['sha256'][:16]} -> {after['sha256'][:16]}")
+        else:
+            for phase, cat in (("before", before), ("after", after)):
+                if cat and cat.get("sha256") and not cat["sha256"].startswith("5864a1774d8d44f6"):
+                    problems.append(f"{run}/{phase}: user catalogue baseline differs: {cat.get('sha256')[:16]}")
 
     print(f"ACCEPTANCE CHECKS — {len(problems)} problems across runs {', '.join(args.runs)}")
     for p in problems:

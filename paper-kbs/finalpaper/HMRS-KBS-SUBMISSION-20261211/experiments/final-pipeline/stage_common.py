@@ -77,7 +77,7 @@ def script_hashes() -> dict:
 
 RUN_SCRIPTS = ("pipeline.py", "stage_common.py", "stage_filing.py", "stage_lifecycle.py",
                "bm25_lane.py", "stage_retrieval.py", "stage_ext_arms.py", "stage_verifier_order.py",
-               "stage_upper_bound.py", "summarize.py", "render_report.py")
+               "stage_upper_bound.py", "stage_dimension.py", "summarize.py", "render_report.py")
 
 
 def check_frozen(run: str) -> None:
