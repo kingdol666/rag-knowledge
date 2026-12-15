@@ -387,6 +387,7 @@ class VectorService:
         content: str,
         metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        doc_path = str(doc_path or "").replace("\\", "/")
         chunks = self._chunk_text(content)
         if not chunks:
             logger.warning("No chunks for %s", doc_path)
@@ -484,10 +485,19 @@ class VectorService:
 
         where_filter = None
         if doc_paths:
-            if len(doc_paths) == 1:
-                where_filter = {"doc_path": doc_paths[0]}
+            # Chroma metadata may store either slash form (older reindex wrote
+            # Windows backslashes; newer indexes write forward slashes). Accept
+            # both variants so a doc_paths scope never silently returns empty.
+            variants = []
+            for p in doc_paths:
+                np = str(p).replace("\\", "/")
+                for v in (np, np.replace("/", "\\")):
+                    if v and v not in variants:
+                        variants.append(v)
+            if len(variants) == 1:
+                where_filter = {"doc_path": variants[0]}
             else:
-                where_filter = {"doc_path": {"$in": doc_paths}}
+                where_filter = {"doc_path": {"$in": variants}}
 
         # ── 跨库均衡搜索：每个KB独立搜索，轮询选取，防大KB主导 ──
         if balance_kbs and not kb_id and len(collections) > 1:

@@ -26,7 +26,7 @@ import threading
 import time
 
 PROTOCOL_VERSION = "2024-11-05"
-DEFAULT_TIMEOUT = 660.0  # kb_laya_judge 机器级锁可能排队（另一会话判卷中）
+DEFAULT_TIMEOUT = 660.0  # 长检索 / 冷索引构建可能耗时
 # 主机/端口在连接构造处字面量固定——URL 路径无法改变目标（SSRF 防护）
 HOST, PORT = "127.0.0.1", 8000
 
@@ -40,7 +40,7 @@ def sse_reader(q: queue.Queue) -> None:
     # SSE spec: an event is every line until a blank line; multiple
     # `data:` lines of one event MUST be joined (large tool responses are
     # split across data lines and previously got truncated mid-JSON,
-    # which corrupted every big kb_search_vector / kb_laya_judge output).
+    # which corrupted every big kb_search_vector / kb_hier_search output).
     while True:
         line = resp.readline()
         if not line:

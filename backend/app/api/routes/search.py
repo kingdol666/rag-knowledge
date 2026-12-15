@@ -205,8 +205,8 @@ async def kb_context(req: ContextRequest) -> dict[str, Any]:
     """闭环任务前知识注入原语（plan 阶段 5）。
 
     一次调用 = 定向两阶段检索（快车道，秒级）+ 跨库经验检索。
-    预览定位：向量证据未过判卷门，标注 unverified=true；结论级证据由调用方
-    对 doc_paths 追加 kb_laya_judge（常驻 worker 后单批亚秒）。延迟预算 ≤2s。
+    预览定位：证据只做定位（标注 unverified=true）；结论级引用请调用方
+    用 kb_doc_read / kb_hier_search 返回的 chunk 原文核对并逐字引用。延迟预算 ≤2s。
     """
     import time as _time
     t0 = _time.perf_counter()
@@ -235,7 +235,7 @@ async def kb_context(req: ContextRequest) -> dict[str, Any]:
                       "unverified": True} for e in evidence],
         "experiences": experiences,
         "latency_ms": int((_time.perf_counter() - t0) * 1000),
-        "note": "evidence 未过判卷门（预览定位）；结论级引用请追加 kb_laya_judge",
+        "note": "evidence 为预览定位（unverified）；结论级引用请用 kb_hier_search / kb_doc_read 获取 chunk 原文并逐字引用",
     }
 
 

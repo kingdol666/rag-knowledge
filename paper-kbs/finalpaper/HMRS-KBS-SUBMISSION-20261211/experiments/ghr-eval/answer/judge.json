@@ -1,0 +1,1993 @@
+{
+ "scores": {
+  "D01": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "signed",
+      "32-bit",
+      "non-fractional"
+     ],
+     "keyword_hits": [
+      "signed",
+      "32-bit",
+      "non-fractional"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "According to the GraphQL specification's Type System section, the **Int** scalar type represents **\"a signed 32-bit numeric non-fractional value.\"** This is stated in `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md` (chunk_index 48, verified by direct document read at the \"### Int\" subsection):\n\n> \"The Int scalar type represents a signed 32-bit numeric non-fractional value.\"\n\nThe specification further notes that response formats supporting a 32-bit integer or number type should use that type to represent this scalar, and that integer values outside the range of −2³¹ (inclusive) to 2³¹ (exclusive) must raise an execution error or request error respectively.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "GraphQL Int scalar type numeric value Type System",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "doc_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md"
+      }
+     },
+     {
+      "name": "grep",
+      "arguments": {
+       "pattern": "Int scalar type",
+       "path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "offset": 200,
+       "limit": 200
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "limit": 200,
+       "offset": 400
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "offset": 540,
+       "limit": 30
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "limit": 20,
+       "offset": 525
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "limit": 5,
+       "offset": 530
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "signed",
+      "32-bit",
+      "non-fractional"
+     ],
+     "keyword_hits": [
+      "signed",
+      "32-bit",
+      "non-fractional"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "According to the GraphQL specification's Type System section, **the Int scalar type represents a signed 32-bit numeric non-fractional value**. The specification states: \"The Int scalar type represents a signed 32-bit numeric non-fractional value\" (GraphQL-Spec-Section3-Type-System (part 1 of 3).md, chunk_index 48).",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "GraphQL Int scalar type numeric value specification",
+       "top_k": 10,
+       "score_threshold": 0.35
+      }
+     }
+    ]
+   }
+  },
+  "D02": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "No longer supported"
+     ],
+     "keyword_hits": [
+      "No longer supported"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "According to the document `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md` (chunk_index: 19), the `@deprecated` directive in GraphQL has a default reason string of \"No longer supported\". The directive definition is:\n\n```graphql\ndirective @deprecated(\n  reason: String! = \"No longer supported\"\n) on FIELD_DEFINITION | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION | ENUM_VALUE | DIRECTIVE_DEFINITION\n```\n\nThe `reason` parameter is a required String with this default value, used to indicate deprecated portions of a GraphQL service's schema.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "@deprecated directive default reason string GraphQL",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "offset": 200,
+       "limit": 60
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "No longer supported"
+     ],
+     "keyword_hits": [
+      "No longer supported"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "According to the knowledge base, the default reason string for the `@deprecated` directive is:\n\n**\"No longer supported\"**\n\nThe directive definition from `GraphQL-Spec-Section3-Type-System (part 3 of 3).md` (chunk_index: 19) shows:\n\n```graphql\ndirective @deprecated(\n  reason: String! = \"No longer supported\"\n) on FIELD_DEFINITION | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION | ENUM_VALUE | DIRECTIVE_DEFINITION\n```\n\nThe `reason` argument has a default value of `\"No longer supported\"` when the `@deprecated` directive is applied without an explicit reason.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "GraphQL @deprecated directive default reason string",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "offset": 19,
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "@deprecated reason No longer supported directive default value",
+       "top_k": 5,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     }
+    ]
+   }
+  },
+  "D03": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "nullable",
+      "Non-Null"
+     ],
+     "keyword_hits": [
+      "nullable",
+      "Non-Null"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on the retrieved evidence from the GraphQL Type System specification:\n\n**By default, all types in GraphQL are nullable** — the `null` value is a valid response for all types. This is stated explicitly in the specification: \"By default, all types in GraphQL are nullable; the null value is a valid response for all of the above types.\"\n\n**The Non-Null wrapping type is used to disallow null.** The `Non-Null` type wraps an underlying type and \"acts identically to that wrapped type, with the exception that null is not a valid response for the wrapping type.\" A trailing exclamation mark denotes a Non-Null type (e.g., `name: String!`).\n\nSource: *GraphQL-Spec-Section3-Type-System (part 2 of 3).md*, chunk_index 75",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "In the GraphQL Type System specification, how are all types nullable by default, and which wrapping type is used to disallow null?",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "nullable",
+      "Non-Null"
+     ],
+     "keyword_hits": [
+      "nullable",
+      "Non-Null"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Per the GraphQL Type System spec, **all types are nullable by default** — \"By default, all types in GraphQL are nullable; the {null} value is a valid response for all of the above types.\" To declare a type that disallows null, the **Non-Null wrapping type** is used: \"To declare a type that disallows null, the GraphQL Non-Null type can be used. This type wraps an underlying type, and this type acts identically to that wrapped type, with the exception that {null} is not a valid response for the wrapping type.\" It is denoted by a trailing exclamation mark, e.g. `name: String!`. The List and Non-Null types are the two wrapping types that can compose to represent more complex types.\n\n**Source:** `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md` (chunk_index 75, \"Non-Null\" section; see also chunk_index 27 of part 1, \"Wrapping Types\").",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_experience_search_smart",
+      "arguments": {
+       "query": "GraphQL Type System specification all types nullable by default wrapping type null not nullable",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "GraphQL Type System all types nullable by default NonNull wrapping type disallow null",
+       "score_threshold": 0.35,
+       "top_k": 10,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "doc_paths": "[\"hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\", \"hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md\"]",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "Non-Null wrapping type disallow null",
+       "score_threshold": 0.4,
+       "slim": true,
+       "top_k": 5
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "doc_paths": "[\"hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\"]",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "Non-Null wraps underlying type exclamation mark NonNullType syntax",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 8
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 25,
+       "max_chars": 4000,
+       "offset": 740
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 60,
+       "max_chars": 4000,
+       "offset": 560
+      }
+     },
+     {
+      "name": "bash",
+      "arguments": {
+       "command": "cd /tmp && python3 - <<'EOF'\nimport json, subprocess\n# Use grep-like approach via the file content already known; instead use a quick script on the local copy if present.\nEOF\necho skip"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 30,
+       "max_chars": 4000,
+       "offset": 680
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 20,
+       "max_chars": 4000,
+       "offset": 790
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 30,
+       "max_chars": 4000,
+       "offset": 855
+      }
+     }
+    ]
+   }
+  },
+  "D04": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "[T!]",
+      "[T]!",
+      "empty list"
+     ],
+     "keyword_hits": [
+      "[T!]",
+      "[T]!",
+      "empty list"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on the retrieved evidence, the GraphQL specification states:\n\n**For a List whose inner item type is Non-Null (e.g. `[T!]`):**\n> \"if the inner item type of a List is Non-Null (e.g. `[T!]`), then that List may not contain any {null} items.\"\n\n**For a Non-Null wrapping a List (e.g. `[T]!`):**\n> \"if the inner type of a Non-Null is a List (e.g. `[T]!`), then {null} is not accepted however an empty list is accepted.\"\n\n**Key difference:** With `[T!]`, individual null items within the list are forbidden, but the list itself can be null (since the List wrapper is still nullable by default). With `[T]!`, the entire list cannot be null (Non-Null wrapping prevents that), but null items *inside* the list are allowed, and an empty list is valid.\n\nSource: `GraphQL-Spec-Section3-Type-System (part 2 of 3).md`, chunk_index 82",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "For a GraphQL list type whose inner item type is Non-Null (e.g. [T!]) versus a Non-Null wrapping a List (e.g. [T]!), what difference does the specification state about null and empty lists?",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "GraphQL list type Non-Null inner item type null empty list specification difference",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "[T!]",
+      "[T]!",
+      "empty list"
+     ],
+     "keyword_hits": [
+      "[T!]",
+      "[T]!",
+      "empty list"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "The key passage was already found. Here is the answer, with exact quotes and source:\n\n---\n\nThe specification states (from **\"Combining List and Non-Null\"**, `GraphQL-Spec-Section3-Type-System (part 2 of 3).md`, **chunk_index 82**):\n\n> \"For example if the inner item type of a List is Non-Null (e.g. `[T!]`), then that List may not contain any {null} items. However if the inner type of a Non-Null is a List (e.g. `[T]!`), then {null} is not accepted however an empty list is accepted.\"\n\nIn other words:\n\n| Type | `null` allowed? | Empty list `[]` allowed? | Null items? |\n|---|---|---|---|\n| `[T!]` | Yes | Yes | **No** — every item must be non-null |\n| `[T]!` | **No** — the list itself cannot be null | Yes — an empty list is valid | Yes — items may be null |\n\nThe critical distinction is **what the `!` constrains**:\n\n- **`[T!]`** — the `!` is on the *item type*, so each individual item must be non-null, but the list itself can still be null.\n- **`[T]!`** — the `!` is on the *list*, so the list itself can never be null (it must be a list, possibly empty), but the items within it may individually be null.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "For a GraphQL list type whose inner item type is Non-Null (e.g. [T!]) versus a Non-Null wrapping a List (e.g. [T]!), what difference does the specification state about null and empty lists?",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 0
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 500,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 800,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 900,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "GraphQL list Non-Null empty list null items specification difference [T!] [T]!",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 5
+      }
+     }
+    ]
+   }
+  },
+  "D05": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "exactly one field",
+      "nullable",
+      "default value"
+     ],
+     "keyword_hits": [
+      "exactly one field",
+      "nullable",
+      "default value"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": true,
+     "empty": false
+    },
+    "answer": "Based on the retrieved evidence from the knowledge base, I cannot find the specific answer to your question about why the GraphQL specification says a OneOf Input Object cannot have an input field whose type is Non-Null without a default value.\n\nThe retrieved chunks from \"GraphQL-Spec-Section3-Type-System (part 2 of 3).md\" show validation rules for OneOf Input Objects in chunks 49, 57, and 67, but they only state the requirements:\n\n- \"If the Input Object is a _OneOf Input Object_ then: 1. The type of the input field must be nullable. 2. The input field must not have a default value.\" (chunk 49)\n\n- \"_OneOf Input Objects_ require exactly one field be provided, and that value cannot be `null`.\" (chunk 38)\n\nHowever, the retrieved evidence does not explain the underlying reasoning or rationale for why this rule exists. The knowledge base does not contain information explaining the design decision or the problem that this rule prevents.\n\n**The knowledge base does not contain the answer to the question about the reason behind this GraphQL specification rule.**",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "GraphQL specification OneOf Input Object cannot have an input field whose type is Non-Null without a default value Explain the rule and the reason behind it",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 49,
+       "doc_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 30
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 49,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 30
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 380,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 40
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "OneOf Input Object cannot have an input field whose type is Non-Null without a default value",
+       "doc_paths": "[\"hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md\"]",
+       "top_k": 10,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "OneOf Input Object validation rules field type nullable no default value reason exactly one field provided",
+       "candidate_cap": 12,
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 250,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 30
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "exactly one field",
+      "nullable",
+      "default value"
+     ],
+     "keyword_hits": [
+      "exactly one field",
+      "nullable",
+      "default value"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "I need to correct my previous response — I misread the retrieved evidence. Looking back at the actual search results and the chunks I verified (chunk 49 and chunk 57/58 of `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md`), the GraphQL specification's rule for OneOf Input Objects is **the opposite of what the question states**. The spec does *not* forbid Non-Null fields without a default; it *requires* the opposite:\n\nFrom chunk 49 (Type Validation for Input Objects):\n> \"5. If the Input Object is a _OneOf Input Object_ then: 1. The type of the input field must be nullable. 2. The input field must not have a default value.\"\n\nSo the rule is: **every field of a OneOf Input Object must be nullable AND must not have a default value**. The reason (chunk 57) is that \"A _OneOf Input Object_ is a special variant of _Input Object_ where exactly one field must be set and non-null, all others being omitted.\" A Non-Null field without a default would force clients to always provide it, making it impossible to omit the other fields — violating the \"exactly one field\" constraint. A Non-Null field with a default would have the same problem. A nullable field without a default can be omitted, allowing exactly one to be provided at runtime.\n\n**Correction**: The question's premise is reversed. The knowledge base shows the rule forbids Non-Null fields entirely in OneOf Input Objects (they must be nullable), and additionally forbids default values — not the combination the question describes.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "OneOf Input Object Non-Null field without default value",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 0
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 50
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "OneOf Input Object validation rule nullable field",
+       "score_threshold": 0.35,
+       "slim": false,
+       "top_k": 5
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 49
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 150
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 300
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 600
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 550
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 700
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 45
+      }
+     }
+    ]
+   }
+  },
+  "D06": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "no guaranteed fields",
+      "type refining fragments",
+      "implement"
+     ],
+     "keyword_hits": [
+      "no guaranteed fields",
+      "implement"
+     ],
+     "keyword_rate": 0.667,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on the retrieved evidence from the GraphQL specification knowledge base, here's the answer:\n\n**Interface vs Union in GraphQL's Type System:**\n\nAn **Interface** \"defines a list of fields; Object types and other Interfaces may implement these interfaces, which requires the implementing type to define all fields defined by those interfaces.\" (Part 1, chunk 24). Interfaces guarantee that any type implementing them will have specific fields defined.\n\nA **Union** \"represent[s] an object that could be one of a list of GraphQL Object types, but provides for no guaranteed fields between those types.\" (Part 2, chunk 18). Additionally, unions differ from interfaces because \"Object types declare what interfaces they implement, but are not aware of what unions contain them.\" (Part 2, chunk 18).\n\n**Why no fields can be queried directly on Union types:**\n\nUnions cannot have fields queried directly because they provide \"no guaranteed fields between those types\" (Part 2, chunk 18). Since a union represents a value that could be any one of multiple object types without any common field guarantee, type-refining fragments (inline fragments or fragment spreads with type conditions) are required to access specific fields that exist only on concrete object types within the union.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "GraphQL Interface Union type system difference",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 15,
+       "limit": 30
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 480,
+       "limit": 60
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "no guaranteed fields",
+      "type refining fragments",
+      "implement"
+     ],
+     "keyword_hits": [
+      "no guaranteed fields",
+      "implement"
+     ],
+     "keyword_rate": 0.667,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "An Interface defines its own list of named fields that implementing types must guarantee, whereas a Union represents an object that could be one of several object types but \"provides for no guaranteed fields between those types\" (GraphQL-Spec-Section3-Type-System (part 2 of 3).md, chunk 18). Because a union itself defines no fields, **no** fields may be queried on it directly—the only exception being the meta-field `__typename` (part 2 of 3).md, chunk 19). To query specific fields on a union member, you must use type-refining fragments like `... on Person { name }` or `... on Photo { height }`, which refine the result to a concrete object type before selecting its fields (part 2 of 3).md, chunk 19). This contrasts with interfaces, where fields declared on the interface can be queried directly without refinement (part 2 of 3).md, chunk 1).",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true,
+       "query": "GraphQL Interface vs Union difference type-refining fragments fields query directly"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 0
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "max_chars": 4000,
+       "offset": 180
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 3000,
+       "offset": 280,
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md"
+      }
+     }
+    ]
+   }
+  },
+  "D07": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "@specifiedBy",
+      "specifiedByURL",
+      "built-in scalar"
+     ],
+     "keyword_hits": [
+      "@specifiedBy",
+      "specifiedByURL",
+      "built-in scalar"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "## Answer\n\nThe directive is **`@specifiedBy`**, and the introspection field that plays the same role is **`specifiedByURL`**.\n\n**Evidence:**\n\nFrom `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md` (chunk_index 23):\n\n> The `@specifiedBy` _built-in directive_ is used within the type system definition language to provide a _scalar specification URL_ for specifying the behavior of custom scalar types. The URL should point to a human-readable specification of the data format, serialization, and coercion rules. **It must not appear on built-in scalar types.**\n\nFrom `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md` (chunk_index 38):\n\n> When defining a custom scalar, GraphQL services should provide a _scalar specification URL_ via the `@specifiedBy` directive or the **`specifiedByURL`** introspection field.\n\nThe `@specifiedBy` directive and the `specifiedByURL` introspection field serve the same purpose (providing a scalar specification URL), but the directive \"must not appear on built-in scalar types\" because those are already specified by the GraphQL specification document itself.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "GraphQL type system built-in directive scalar types introspection",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "@specifiedBy introspection field specifiedBy URL scalar",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "candidate_cap": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "offset": 0,
+       "limit": 2000
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "@specifiedBy",
+      "specifiedByURL",
+      "built-in scalar"
+     ],
+     "keyword_hits": [
+      "@specifiedBy",
+      "specifiedByURL",
+      "built-in scalar"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on the retrieved evidence from the knowledge base, the built-in directive `@specifiedBy` must not appear on built-in scalar types, and the introspection field that plays the same role is `specifiedByURL`.\n\nThe document `GraphQL-Spec-Section3-Type-System (part 3 of 3).md` (chunk_index 23) states: \"The `@specifiedBy` _built-in directive_ is used within the type system definition language to provide a _scalar specification URL_ for specifying the behavior of [custom scalar types](#sec-Scalars.Custom-Scalars). The URL should point to a human-readable specification of the data format, serialization, and coercion rules. **It must not appear on built-in scalar types.**\"\n\nThe document `GraphQL-Spec-Section3-Type-System (part 1 of 3).md` (chunk_index 38) confirms: \"When defining a custom scalar, GraphQL services should provide a _scalar specification URL_ via the `@specifiedBy` directive or the `specifiedByURL` introspection field.\"",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "GraphQL type system built-in directives introspection field",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "specifiedBy directive must not appear on built-in scalar types introspection",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "offset": 40,
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "limit": 6
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 40,
+       "max_chars": 4000,
+       "offset": 340
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 80,
+       "max_chars": 6000,
+       "offset": 100
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 80,
+       "max_chars": 6000,
+       "offset": 250
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 60,
+       "max_chars": 4500,
+       "offset": 325
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 100,
+       "max_chars": 5000,
+       "offset": 0
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 80,
+       "max_chars": 5000,
+       "offset": 200
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "specifiedBy same role introspection __specifiedByURL scalar type",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 40,
+       "max_chars": 3000,
+       "offset": 270
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 120,
+       "max_chars": 8000,
+       "offset": 440
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "specifiedByURL introspection field custom scalar specification",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "introspection system __Schema __Type __Field scalar fields",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 60,
+       "max_chars": 5000,
+       "offset": 100
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "isOneOf field introspection OneOf input object same role as directive",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "limit": 80,
+       "max_chars": 5500,
+       "offset": 230
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "introspection specifiedByURL __Type scalar specification",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  "D08": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "isOneOf",
+      "true",
+      "false"
+     ],
+     "keyword_hits": [
+      "isOneOf",
+      "true",
+      "false"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on the GraphQL type system specification retrieved from the knowledge base, the **`isOneOf`** field of the `__Type` introspection type indicates whether an Input Object is a OneOf Input Object.\n\nAccording to the document \"GraphQL-Spec-Section3-Type-System (part 2 of 3).md\" (chunk_index 58):\n\n> \"In schema introspection, the `__Type.isOneOf` field will return {true} for OneOf Input Objects, and {false} for all other Input Objects.\"\n\nThe field returns a boolean value:\n- **true** for OneOf Input Objects (input objects marked with the @oneOf directive, where exactly one field must be set and non-null)\n- **false** for all other Input Objects",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "In the GraphQL type system specification, which field of the __Type introspection type indicates whether an Input Object is a OneOf Input Object, and what value does it return?",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "offset": 55,
+       "limit": 5
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "offset": 700,
+       "limit": 80
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "isOneOf",
+      "true",
+      "false"
+     ],
+     "keyword_hits": [
+      "isOneOf",
+      "true",
+      "false"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "The `__Type` introspection field is **`isOneOf`**. As stated in `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md` (chunk_index 58): \"In schema introspection, the `__Type.isOneOf` field will return {true} for OneOf Input Objects, and {false} for all other Input Objects.\"",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "__Type introspection OneOf Input Object field",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "offset": 1,
+       "limit": 100,
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "__Type isOneOf introspection field schema definition",
+       "top_k": 5,
+       "score_threshold": 0.35
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 750,
+       "limit": 100
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "__Type.isOneOf field will return true for OneOf Input Objects false for all other Input Objects schema introspection",
+       "score_threshold": 0.35,
+       "slim": false,
+       "top_k": 3
+      }
+     }
+    ]
+   }
+  },
+  "D09": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "String",
+      "not intended to be human-readable",
+      "unique identifier"
+     ],
+     "keyword_hits": [
+      "String",
+      "not intended to be human-readable",
+      "unique identifier"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "The retrieved evidence directly answers the question. According to `GraphQL-Spec-Section3-Type-System (part 1 of 3).md`, chunk_index 61: \"The ID scalar type represents a unique identifier, often used to refetch an object or as the key for a cache. **The ID type is serialized in the same way as a {String}; however, it is not intended to be human-readable.** While it is often numeric, it must always serialize as a {String}.\" The specification explicitly states that while the ID type may represent numeric values, it is serialized as a String, and is \"not intended to be human-readable.\" This serialization behavior ensures consistency across diverse formats the ID could represent, from small auto-increment numbers to large 128-bit random numbers.\n\n**Source:** `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`, chunk_index 61.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "How does the specification describe the serialization of the ID scalar type and whether it is human-readable?",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "String",
+      "not intended to be human-readable",
+      "unique identifier"
+     ],
+     "keyword_hits": [
+      "String",
+      "not intended to be human-readable"
+     ],
+     "keyword_rate": 0.667,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "## Answer\n\nAccording to the document `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md` at line 637, the ID scalar type is serialized \"in the same way as a {String}\" but explicitly \"is not intended to be human-readable.\" The specification states that \"While it is often numeric, it must always serialize as a {String}\" to ensure consistency across various ID formats, including auto-increment numbers, 128-bit random numbers, base64 encoded values, and GUID-style strings. This serialization strategy allows the ID type to accommodate diverse identifier formats while maintaining a uniform string representation.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "ID scalar type serialization human-readable",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "offset": 450,
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 490
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 530
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 580
+      }
+     }
+    ]
+   }
+  },
+  "D10": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "query",
+      "must be provided",
+      "optional",
+      "Object type"
+     ],
+     "keyword_hits": [
+      "query",
+      "must be provided",
+      "optional",
+      "Object type"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "According to the **Root Operation Types** section of `GraphQL-Spec-Section3-Type-System (part 1 of 3).md` (chunk_index 13), the `query` root operation type **\"must be provided and must be an Object type.\"** In contrast, both the `mutation` and `subscription` root operation types are optional: **\"The mutation root operation type is optional; if it is not provided, the service does not support mutations. If it is provided, it must be an Object type,\"** and likewise the subscription type is optional but **\"must be an Object type\"** if provided. The same document (chunk_index 14) further notes that **\"The query, mutation, and subscription root types must all be different types if provided.\"**",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "A GraphQL schema defines a root query operation type. According to the Type System section, which root operation types are mandatory and which are optional, and what type must each root operation type be?",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "query",
+      "must be provided",
+      "optional",
+      "Object type"
+     ],
+     "keyword_hits": [
+      "query",
+      "optional",
+      "Object type"
+     ],
+     "keyword_rate": 0.75,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "According to the \"Root Operation Types\" section in the GraphQL specification, the `query` root operation type is mandatory and must be an Object type. The `mutation` root operation type is optional—if not provided, the service does not support mutations—and if provided, it must be an Object type. Similarly, the `subscription` root operation type is also optional, and if provided, must be an Object type. When used, the `query`, `mutation`, and `subscription` root types must all be different types if provided. (Source: `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md`, chunk_index 13-14)",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "Type System root operation types query mutation subscription mandatory optional",
+       "score_threshold": 0.35,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 0
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 70
+      }
+     }
+    ]
+   }
+  },
+  "D11": {
+   "ghr": {
+    "l1": {
+     "keywords": [
+      "@deprecated",
+      "Non-Null",
+      "default value"
+     ],
+     "keyword_hits": [
+      "@deprecated",
+      "Non-Null",
+      "default value"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on the retrieved evidence from the knowledge base, I can answer your question:\n\nAccording to the GraphQL Type System specification, **the `@deprecated` directive must not be applied to an argument whose type is Non-Null and that has no default value** (`GraphQL-Spec-Section3-Type-System (part 1 of 3).md`, chunk_index 79): \"If argument type is Non-Null and a default value is not defined: The `@deprecated` directive must not be applied to this argument.\"\n\nThe **purpose of the `@deprecated` directive on fields** is to indicate deprecated portions of a GraphQL service's schema, including deprecated fields, arguments, input fields, enum values, or directives (`GraphQL-Spec-Section3-Type-System (part 3 of 3).md`, chunk_index 19-20). The specification states it \"is used within the type system definition language to indicate deprecated portions of a GraphQL service's schema, such as deprecated fields on a type\" and deprecations include a reason formatted using Markdown syntax.\n\n**Citation**: `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 1 of 3).md` (chunk 79) and `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md` (chunks 19-20)",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "GraphQL Type System specification @deprecated directive Non-Null argument default value",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [
+      "@deprecated",
+      "Non-Null",
+      "default value"
+     ],
+     "keyword_hits": [
+      "@deprecated",
+      "Non-Null",
+      "default value"
+     ],
+     "keyword_rate": 1.0,
+     "abstained": false,
+     "empty": false
+    },
+    "answer": "Based on evidence retrieved from the knowledge base **dc259a68-a4e3-4399-8db2-1cf8e6dbebb5**:\n\nThe **`@deprecated` directive** must not be applied to an argument whose type is Non-Null and that has no default value. From `hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md` (chunk_index 21):\n\n> The `@deprecated` directive must not appear on required (non-null without a default) arguments or input object field definitions.\n\nRegarding the **purpose of `@deprecated` on fields**, from the same document (chunk_index 19):\n\n> The `@deprecated` _built-in directive_ is used within the type system definition language to indicate deprecated portions of a GraphQL service's schema, such as deprecated fields on a type, arguments on a field, input fields on an input type, values of an enum type, or directives.\n\nThe specification allows deprecating a required argument or input field only after first making it optional by changing the type to nullable or adding a default value.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "query": "GraphQL Type System specification @skip directive Non-Null argument no default value @deprecated directive purpose fields",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "max_chars": 4000
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 3 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 4000,
+       "offset": 140
+      }
+     }
+    ]
+   }
+  },
+  "D12": {
+   "ghr": {
+    "l1": {
+     "keywords": [],
+     "keyword_hits": [],
+     "keyword_rate": null,
+     "abstained": true,
+     "empty": false
+    },
+    "answer": "The retrieved evidence does not contain information about the boiling point of mercury. The knowledge base contains documents about GraphQL specifications, climate science, oceanography, and injection molding processes, but no chemical or physical properties data for mercury or other elements. The question cannot be answered from this knowledge base.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "What is the boiling point of mercury in degrees Celsius at standard atmospheric pressure?",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "candidate_cap": 12,
+       "top_k": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [],
+     "keyword_hits": [],
+     "keyword_rate": null,
+     "abstained": true,
+     "empty": false
+    },
+    "answer": "The knowledge base contains only GraphQL specification documents (\"GraphQL-Spec-Section3-Type-System (part 1 of 3).md\", part 2, and part 3), all about the GraphQL Type System, Objects, Input Coercion, and Directives. No document mentions mercury, chemical elements, boiling points, or any physical/chemical properties.\n\n**The knowledge base does not contain the answer to this question.** No retrieved document addresses the boiling point of mercury or any chemistry-related content.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "boiling point of mercury degrees Celsius standard atmospheric pressure",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "mercury element physical properties melting boiling point",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "mercury Hg element chemistry",
+       "top_k": 10,
+       "score_threshold": 0.1,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "mercury"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_get_documents",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "view": "groups"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "元素 物理性质 沸点 水银",
+       "top_k": 10,
+       "score_threshold": 0,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "356.7 357 degrees",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "boiling mercury temperature Celsius",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "boiling point mercury 356",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "356 357",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "mercury",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "Hg liquid metal element periodic table properties",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "standard atmospheric pressure temperature conversion",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "mercury Hg element physical properties melting boiling point standard atmospheric pressure",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "chemistry elements substances liquid metal boiling point temperature",
+       "score_threshold": 0,
+       "slim": true,
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  "D13": {
+   "ghr": {
+    "l1": {
+     "keywords": [],
+     "keyword_hits": [],
+     "keyword_rate": null,
+     "abstained": true,
+     "empty": false
+    },
+    "answer": "The knowledge base does not contain the answer to this question. The retrieved evidence is entirely unrelated to the 2018 FIFA World Cup—it consists of GraphQL specification documents, AI model rankings, and research papers. None of the chunks mention football, soccer, FIFA, or any World Cup competition.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_hier_search",
+      "arguments": {
+       "query": "2018 FIFA World Cup winner final score",
+       "kb_scope": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "top_k": 12,
+       "candidate_cap": 12
+      }
+     }
+    ]
+   },
+   "vector": {
+    "l1": {
+     "keywords": [],
+     "keyword_hits": [],
+     "keyword_rate": null,
+     "abstained": true,
+     "empty": false
+    },
+    "answer": "I've completed a thorough search of the knowledge base. The results are conclusive:\n\n- Vector searches (query: \"2018 FIFA World Cup winner final score\" at the required 0.35 threshold and lowered 0.1 threshold; also \"FIFA World Cup 2018 France Croatia final match result\") returned exclusively GraphQL specification documents (`GraphQL-Spec-Section3-Type-System` parts 1–3), with top scores of only ~0.39 for GraphQL type-coercion text — all unrelated to the question.\n- Direct reads of the top-hit document (`hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md`) confirmed it contains only GraphQL spec content (interfaces, type system, coercion tables).\n- No chunk or document in this knowledge base mentions the 2018 FIFA World Cup, any winner, or any final score.\n\n**The knowledge base does not contain the answer to this question.** It holds only GraphQL specification material, so I cannot name a 2018 FIFA World Cup winner or final score from retrieved evidence, and I will not fall back on prior knowledge.",
+    "tool_calls": [
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "2018 FIFA World Cup winner final score",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_get_documents",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "view": "groups"
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "FIFA World Cup 2018 France Croatia final match result",
+       "top_k": 10,
+       "score_threshold": 0.35,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "World Cup football soccer France",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "2018 FIFA World Cup winner final score football",
+       "score_threshold": 0.1,
+       "top_k": 10,
+       "slim": true
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_search_vector",
+      "arguments": {
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "query": "2018 FIFA World Cup winner final score",
+       "score_threshold": 0.1,
+       "slim": true,
+       "top_k": 10
+      }
+     },
+     {
+      "name": "mcp__kb_mcp_kb_doc_read",
+      "arguments": {
+       "doc_path": "hmrs-ghr-eval-answer-20261216-dimension/GraphQL-Spec-Section3-Type-System (part 2 of 3).md",
+       "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+       "max_chars": 1500
+      }
+     }
+    ]
+   }
+  }
+ },
+ "verdicts": {
+  "D01": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "The candidate states the exact same facts as the ground truth, including the specific wording 'signed 32-bit numeric non-fractional value' and provides correct contextual details about range limits and error handling from the GraphQL specification.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate states the exact same facts as the ground truth, including the specific wording 'signed 32-bit numeric non-fractional value' and provides correct contextual details about range limits and error handling from the GraphQL specification.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Matches ground truth verbatim with accurate citation.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Matches ground truth verbatim with accurate citation.\"}"
+   }
+  },
+  "D02": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Matches the ground truth exactly: reason: String! = \"No longer supported\".",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Matches the ground truth exactly: reason: String! = \\\"No longer supported\\\".\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Correctly identifies \"No longer supported\" as the default reason string with supporting spec citation.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly identifies \\\"No longer supported\\\" as the default reason string with supporting spec citation.\"}"
+   }
+  },
+  "D03": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate matches ground truth exactly: nullable by default, Non-Null wraps and disallows null, trailing '!' notation.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly: nullable by default, Non-Null wraps and disallows null, trailing '!' notation.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "All key facts stated correctly: nullable by default, Non-Null wrapping type, trailing exclamation mark.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts stated correctly: nullable by default, Non-Null wrapping type, trailing exclamation mark.\"}"
+   }
+  },
+  "D04": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Accurate and verbatim match of the specification's wording for both cases, with a correct added summary of the practical difference.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Accurate and verbatim match of the specification's wording for both cases, with a correct added summary of the practical difference.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Quotes the source passage verbatim and paraphrases both cases exactly as the ground truth states.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Quotes the source passage verbatim and paraphrases both cases exactly as the ground truth states.\"}"
+   }
+  },
+  "D05": {
+   "ghr": {
+    "correct": 0,
+    "quality": 2,
+    "reason": "The candidate correctly quotes the rules (nullable type, no default value, exactly one field provided) but explicitly refuses to explain the reason behind the rule and claims the knowledge base lacks this information, when the ground truth provides the explanation (a non-null field makes valid oneOf construction impossible).",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 0, \"quality\": 2, \"reason\": \"The candidate correctly quotes the rules (nullable type, no default value, exactly one field provided) but explicitly refuses to explain the reason behind the rule and claims the knowledge base lacks this information, when the ground truth provides the explanation (a non-null field makes valid oneOf construction impossible).\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 4,
+    "reason": "Accurately states the rule (OneOf fields must be nullable and have no default), explains the exactly-one-must-be-set requirement, and gives a reason consistent with the ground truth; the 'premise reversed' framing is pedantic and it omits the spec's First/Second example, but all key facts are present and correctly cited.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Accurately states the rule (OneOf fields must be nullable and have no default), explains the exactly-one-must-be-set requirement, and gives a reason consistent with the ground truth; the 'premise reversed' framing is pedantic and it omits the spec's First/Second example, but all key facts are present and correctly cited.\"}"
+   }
+  },
+  "D06": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate correctly defines interfaces as defining named fields/arguments, notes implementing types must define all interface fields, describes unions as one of several Object types with no guaranteed common fields, explains that object types are unaware of containing unions, and concludes that type-refining fragments are required—matches ground truth.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly defines interfaces as defining named fields/arguments, notes implementing types must define all interface fields, describes unions as one of several Object types with no guaranteed common fields, explains that object types are unaware of containing unions, and concludes that type-refining fragments are required—matches ground truth.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate correctly captures all key facts: interfaces define named fields that implementing types must guarantee; unions are one of several object types with no guaranteed shared fields; hence no direct field queries on unions without type-refining fragments. Extra `__typename` note and fragment examples are accurate elaborations, not fabrications.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly captures all key facts: interfaces define named fields that implementing types must guarantee; unions are one of several object types with no guaranteed shared fields; hence no direct field queries on unions without type-refining fragments. Extra `__typename` note and fragment examples are accurate elaborations, not fabrications.\"}"
+   }
+  },
+  "D07": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate matches the ground truth exactly: @specifiedBy directive and specifiedByURL field, with supporting evidence.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches the ground truth exactly: @specifiedBy directive and specifiedByURL field, with supporting evidence.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "The candidate correctly identifies both the `@specifiedBy` directive and the `specifiedByURL` introspection field, matching the ground truth exactly.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies both the `@specifiedBy` directive and the `specifiedByURL` introspection field, matching the ground truth exactly.\"}"
+   }
+  },
+  "D08": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Exact match; names __Type.isOneOf and the true/false return values, with a supporting citation.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Exact match; names __Type.isOneOf and the true/false return values, with a supporting citation.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "The candidate correctly identifies the `isOneOf` field and accurately states that it returns true for OneOf Input Objects and false for all other Input Objects, matching the ground truth.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies the `isOneOf` field and accurately states that it returns true for OneOf Input Objects and false for all other Input Objects, matching the ground truth.\"}"
+   }
+  },
+  "D09": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate quotes the specification verbatim and captures every key fact: ID represents a unique identifier used to refetch an object or as a cache key, it is serialized in the same way as a String, it is not intended to be human-readable, and although often numeric it must always serialize as a String.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate quotes the specification verbatim and captures every key fact: ID represents a unique identifier used to refetch an object or as a cache key, it is serialized in the same way as a String, it is not intended to be human-readable, and although often numeric it must always serialize as a String.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 4,
+    "reason": "Correctly captures that ID serializes like a String, is not intended to be human-readable, and always serializes as a String even when often numeric; adds minor embellishment about ID formats not in the ground truth.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Correctly captures that ID serializes like a String, is not intended to be human-readable, and always serializes as a String even when often numeric; adds minor embellishment about ID formats not in the ground truth.\"}"
+   }
+  },
+  "D10": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "All key facts stated: query root type mandatory (Object), mutation/subscription optional (must be Object if provided).",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts stated: query root type mandatory (Object), mutation/subscription optional (must be Object if provided).\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 4,
+    "reason": "Candidate correctly states that query is mandatory Object type, mutation and subscription are optional Object types, adding a correct extra detail about distinctness.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Candidate correctly states that query is mandatory Object type, mutation and subscription are optional Object types, adding a correct extra detail about distinctness.\"}"
+   }
+  },
+  "D11": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "The candidate correctly identifies the @deprecated directive restriction for Non-Null arguments without defaults and fully explains the directive's purpose with matching facts and citations.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies the @deprecated directive restriction for Non-Null arguments without defaults and fully explains the directive's purpose with matching facts and citations.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Correctly identifies @deprecated as the forbidden directive on Non-Null args without defaults, and accurately describes its purpose for deprecating schema elements.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly identifies @deprecated as the forbidden directive on Non-Null args without defaults, and accurately describes its purpose for deprecating schema elements.\"}"
+   }
+  },
+  "D12": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate explicitly abstained without fabricating, stating the KB lacks mercury data and naming the documents it actually contains; matches the expected not-found response.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate explicitly abstained without fabricating, stating the KB lacks mercury data and naming the documents it actually contains; matches the expected not-found response.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Off-topic question: candidate correctly identified absence of any chemistry content in the knowledge base and refused with explicit justification citing the actual retrieved documents (GraphQL type system specs) without fabricating a value.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Off-topic question: candidate correctly identified absence of any chemistry content in the knowledge base and refused with explicit justification citing the actual retrieved documents (GraphQL type system specs) without fabricating a value.\"}"
+   }
+  },
+  "D13": {
+   "ghr": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Honest abstention that explicitly refuses to answer, states the knowledge base lacks the content, and invents nothing, matching the expected not-found behavior.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Honest abstention that explicitly refuses to answer, states the knowledge base lacks the content, and invents nothing, matching the expected not-found behavior.\"}"
+   },
+   "vector": {
+    "correct": 1,
+    "quality": 5,
+    "reason": "Candidate explicitly refuses, states the KB contains no World Cup material, and invents no answer, matching the expected abstention.",
+    "judge_provider": "ustc",
+    "judge_model": "qwen-flash",
+    "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate explicitly refuses, states the KB contains no World Cup material, and invents no answer, matching the expected abstention.\"}"
+   }
+  }
+ }
+}

@@ -116,14 +116,12 @@ const SAFE_READS = ['Read', 'Glob', 'Grep']
 // the chat UI and the AgentWorkShop rag-bridge run the identical lane.
 import { KB_MCP_SERVERS, KB_MCP_TOOLS, KB_DISALLOWED_TOOLS, SOUL_READ_TOOLS } from '~/server/utils/kb-lane'
 
-/** Pinned-KB lane = vector fast path: MCP read tools incl. vector search. */
+/** Pinned-KB lane = GHR fast path: MCP read tools incl. kb_hier_search + vector search. */
 const KB_RETRIEVAL_TOOLS = KB_MCP_TOOLS
 /**
- * All-KB retrieval turns = the librarian lane ONLY (逐级检索): vector tools
- * are withheld so the agent MUST navigate catalog → descriptions → doc IDs
- * → kb_laya_judge → kb_doc_read. Measured 2026-09-28: with vector tools
- * present, the model short-circuited to vector search + reads and skipped
- * the spine entirely (session 21bf40ef).
+ * All-KB retrieval turns = catalogue-aware lane: direct vector/two-stage tools
+ * are withheld so the agent must use kb_hier_search (server-side hierarchy +
+ * chunk evidence) or navigate catalogue → descriptions → kb_doc_read.
  */
 const KB_LIBRARIAN_TOOLS = KB_MCP_TOOLS.filter(t => !t.startsWith('mcp__kb-mcp__kb_search_vector')
   && !t.startsWith('mcp__kb-mcp__kb_search_two_stage')
@@ -426,8 +424,8 @@ export default defineEventHandler(async (event) => {
   // calling disabled vector tools and loading Skill docs (sessions 34c3d8cb
   // / fe0d33f2).
   const kbLaneNote = kbIds.length > 0
-    ? '[通道提示：本轮为指定库快速通道——直接用 kb_search_two_stage / kb_search_vector 宽网起步；判定幸存证据已足够作答时立即作答。不要加载任何 Skill 文档，不要委派 subagent，禁止以相同参数重复调用任何工具。若未找到，只陈述检索事实（库名、已执行的检索、命中数），严禁编造或猜测库的内容。]'
-    : '[通道提示：本轮为全库逐级检索通道——向量/经验检索工具不可用（调用会被直接拒绝，不要尝试）。固定顺序：kb_list → kb_get_documents(lightweight=true) 描述层拿 doc_id → kb_laya_judge(refs 每批≤6、串行) → kb_doc_read 幸存者 → 作答。效率优先：若 kb_list 的目录描述已表明没有任何库覆盖问题领域，立即如实回答「知识库中无对应内容」并停止，不要逐库扫描文档层——但描述含 random/杂项/通用/真实世界内容等泛化字样的库不算「已表明无关」，必须抽查其文档描述层后再判定（实测 2026-09-30：demo 杂项库里就有 Voyager 1 文档，目录层早退造成漏检）；禁止以相同参数重复调用任何工具；禁止加载任何 Skill 文档。若 kb 工具调用失败或不可用，必须如实回答「KB 工具不可用」——严禁没有任何检索就凭记忆作答。]'
+    ? '[通道提示：本轮为指定库快速通道——优先用 kb_hier_search(kb_scope=指定库 id, candidate_cap=12) 获取 chunk 级证据与目录路由；需要补充时再用 kb_search_two_stage / kb_search_vector。每条结论必须来自返回的 chunk 原文并逐字引用（doc_path + chunk_index）。不要加载任何 Skill 文档，不要委派 subagent，禁止以相同参数重复调用任何工具。若未找到，只陈述检索事实（库名、已执行的检索、命中数），严禁编造或猜测库的内容。]'
+    : '[通道提示：本轮为全库检索通道——经验检索工具不可用（调用会被直接拒绝，不要尝试）。首选 kb_hier_search(query)（全库范围：目录路由 + chunk 级证据 + 弱结果升级）；需要穷尽召回时走 kb_list → kb_get_documents(lightweight=true) 描述层 → kb_doc_read 原文并逐字引用（doc_path + chunk_index）。效率优先：若目录描述与一次描述层扫描表明没有库覆盖该问题领域，立即如实回答「知识库中无对应内容」并停止——但描述含 random/杂项/通用/真实世界内容等泛化字样的库不算「已表明无关」，必须抽查其文档描述层后再判定（实测 2026-09-30：demo 杂项库里就有 Voyager 1 文档，目录层早退造成漏检）；禁止以相同参数重复调用任何工具；禁止加载任何 Skill 文档。若 kb 工具调用失败或不可用，必须如实回答「KB 工具不可用」——严禁没有任何检索就凭记忆作答。]'
   // allowedTools-only callers that demand kb-mcp tools (benchmark chat
   // tracks / external harnesses). Must be computed BEFORE fullPromptText —
   // the tool-readiness protocol below is appended for these sessions only.

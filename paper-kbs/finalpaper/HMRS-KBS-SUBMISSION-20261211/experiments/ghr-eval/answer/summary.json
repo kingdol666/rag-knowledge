@@ -1,0 +1,125 @@
+{
+ "utc": "2026-12-15T17:42:10+00:00",
+ "model": "ustc/qwen-flash",
+ "policy": "ghr-v2",
+ "document": {
+  "source_chars": 84105,
+  "kb_id": "dc259a68-a4e3-4399-8db2-1cf8e6dbebb5",
+  "kb_name": "hmrs-ghr-eval-answer-20261216-dimension",
+  "split": true,
+  "part_count": 3,
+  "strategy": "agent_semantic",
+  "planner": "agent"
+ },
+ "questions": 13,
+ "arms": [
+  "ghr",
+  "vector"
+ ],
+ "per_arm": {
+  "ghr": {
+   "n": 13,
+   "correct": 12,
+   "correct_in_doc": 10,
+   "abstention_correct": 2,
+   "mean_quality": 4.77,
+   "mean_quality_in_doc": 4.73,
+   "mean_seconds": 29.2,
+   "mean_tool_calls": 2.77,
+   "none_verdicts": 0
+  },
+  "vector": {
+   "n": 13,
+   "correct": 13,
+   "correct_in_doc": 11,
+   "abstention_correct": 2,
+   "mean_quality": 4.77,
+   "mean_quality_in_doc": 4.73,
+   "mean_seconds": 50.6,
+   "mean_tool_calls": 7.69,
+   "none_verdicts": 0
+  }
+ },
+ "by_dimension": {
+  "cross_section_synthesis": {
+   "ghr": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 4.5
+   }
+  },
+  "deep_reasoning": {
+   "ghr": {
+    "correct": 1,
+    "n": 2,
+    "quality": 3.5
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 4.5
+   }
+  },
+  "doc_only_detail": {
+   "ghr": {
+    "correct": 3,
+    "n": 3,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 3,
+    "n": 3,
+    "quality": 4.67
+   }
+  },
+  "numeric_table": {
+   "ghr": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   }
+  },
+  "off_topic_abstention": {
+   "ghr": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   }
+  },
+  "simple_lookup": {
+   "ghr": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   },
+   "vector": {
+    "correct": 2,
+    "n": 2,
+    "quality": 5.0
+   }
+  }
+ },
+ "paired_ghr_vs_vector": {
+  "paired": 13,
+  "left_only": 0,
+  "right_only": 1,
+  "both": 12,
+  "neither": 0,
+  "p_exact_two_sided": 1.0
+ }
+}

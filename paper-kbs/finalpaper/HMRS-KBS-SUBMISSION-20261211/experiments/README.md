@@ -100,6 +100,10 @@ digests before every stage and refuse to run against a changed snapshot.
 - `final-pipeline/runs/HIERARCHICAL-RETRIEVAL-OPTIMIZATION-20261215.md` —
   diagnosis and system optimization plan for making hierarchical /
   catalogue-first / HMRS retrieval genuinely reliable.
+- `ghr-eval/` — 2026-12-16 post-refactor validation: Laya removed, GHR v2
+  (`kb_hier_search`) live probes, small-fixture / near-duplicate stress retrieval
+  benchmarks vs traditional vector, and the GraphQL 13-question answer-level
+  GHR-vs-vector comparison; see `ghr-eval/REPORT.md`.
 
 ## What was superseded
 

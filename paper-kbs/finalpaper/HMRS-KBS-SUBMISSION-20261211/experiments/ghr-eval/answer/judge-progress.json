@@ -1,0 +1,236 @@
+{
+ "D01": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "The candidate states the exact same facts as the ground truth, including the specific wording 'signed 32-bit numeric non-fractional value' and provides correct contextual details about range limits and error handling from the GraphQL specification.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate states the exact same facts as the ground truth, including the specific wording 'signed 32-bit numeric non-fractional value' and provides correct contextual details about range limits and error handling from the GraphQL specification.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Matches ground truth verbatim with accurate citation.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Matches ground truth verbatim with accurate citation.\"}"
+  }
+ },
+ "D02": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Matches the ground truth exactly: reason: String! = \"No longer supported\".",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Matches the ground truth exactly: reason: String! = \\\"No longer supported\\\".\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Correctly identifies \"No longer supported\" as the default reason string with supporting spec citation.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly identifies \\\"No longer supported\\\" as the default reason string with supporting spec citation.\"}"
+  }
+ },
+ "D03": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate matches ground truth exactly: nullable by default, Non-Null wraps and disallows null, trailing '!' notation.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches ground truth exactly: nullable by default, Non-Null wraps and disallows null, trailing '!' notation.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "All key facts stated correctly: nullable by default, Non-Null wrapping type, trailing exclamation mark.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts stated correctly: nullable by default, Non-Null wrapping type, trailing exclamation mark.\"}"
+  }
+ },
+ "D04": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Accurate and verbatim match of the specification's wording for both cases, with a correct added summary of the practical difference.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Accurate and verbatim match of the specification's wording for both cases, with a correct added summary of the practical difference.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Quotes the source passage verbatim and paraphrases both cases exactly as the ground truth states.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Quotes the source passage verbatim and paraphrases both cases exactly as the ground truth states.\"}"
+  }
+ },
+ "D05": {
+  "ghr": {
+   "correct": 0,
+   "quality": 2,
+   "reason": "The candidate correctly quotes the rules (nullable type, no default value, exactly one field provided) but explicitly refuses to explain the reason behind the rule and claims the knowledge base lacks this information, when the ground truth provides the explanation (a non-null field makes valid oneOf construction impossible).",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 0, \"quality\": 2, \"reason\": \"The candidate correctly quotes the rules (nullable type, no default value, exactly one field provided) but explicitly refuses to explain the reason behind the rule and claims the knowledge base lacks this information, when the ground truth provides the explanation (a non-null field makes valid oneOf construction impossible).\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 4,
+   "reason": "Accurately states the rule (OneOf fields must be nullable and have no default), explains the exactly-one-must-be-set requirement, and gives a reason consistent with the ground truth; the 'premise reversed' framing is pedantic and it omits the spec's First/Second example, but all key facts are present and correctly cited.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Accurately states the rule (OneOf fields must be nullable and have no default), explains the exactly-one-must-be-set requirement, and gives a reason consistent with the ground truth; the 'premise reversed' framing is pedantic and it omits the spec's First/Second example, but all key facts are present and correctly cited.\"}"
+  }
+ },
+ "D06": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate correctly defines interfaces as defining named fields/arguments, notes implementing types must define all interface fields, describes unions as one of several Object types with no guaranteed common fields, explains that object types are unaware of containing unions, and concludes that type-refining fragments are required—matches ground truth.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly defines interfaces as defining named fields/arguments, notes implementing types must define all interface fields, describes unions as one of several Object types with no guaranteed common fields, explains that object types are unaware of containing unions, and concludes that type-refining fragments are required—matches ground truth.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate correctly captures all key facts: interfaces define named fields that implementing types must guarantee; unions are one of several object types with no guaranteed shared fields; hence no direct field queries on unions without type-refining fragments. Extra `__typename` note and fragment examples are accurate elaborations, not fabrications.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate correctly captures all key facts: interfaces define named fields that implementing types must guarantee; unions are one of several object types with no guaranteed shared fields; hence no direct field queries on unions without type-refining fragments. Extra `__typename` note and fragment examples are accurate elaborations, not fabrications.\"}"
+  }
+ },
+ "D07": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate matches the ground truth exactly: @specifiedBy directive and specifiedByURL field, with supporting evidence.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate matches the ground truth exactly: @specifiedBy directive and specifiedByURL field, with supporting evidence.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "The candidate correctly identifies both the `@specifiedBy` directive and the `specifiedByURL` introspection field, matching the ground truth exactly.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies both the `@specifiedBy` directive and the `specifiedByURL` introspection field, matching the ground truth exactly.\"}"
+  }
+ },
+ "D08": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Exact match; names __Type.isOneOf and the true/false return values, with a supporting citation.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Exact match; names __Type.isOneOf and the true/false return values, with a supporting citation.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "The candidate correctly identifies the `isOneOf` field and accurately states that it returns true for OneOf Input Objects and false for all other Input Objects, matching the ground truth.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies the `isOneOf` field and accurately states that it returns true for OneOf Input Objects and false for all other Input Objects, matching the ground truth.\"}"
+  }
+ },
+ "D09": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate quotes the specification verbatim and captures every key fact: ID represents a unique identifier used to refetch an object or as a cache key, it is serialized in the same way as a String, it is not intended to be human-readable, and although often numeric it must always serialize as a String.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate quotes the specification verbatim and captures every key fact: ID represents a unique identifier used to refetch an object or as a cache key, it is serialized in the same way as a String, it is not intended to be human-readable, and although often numeric it must always serialize as a String.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 4,
+   "reason": "Correctly captures that ID serializes like a String, is not intended to be human-readable, and always serializes as a String even when often numeric; adds minor embellishment about ID formats not in the ground truth.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Correctly captures that ID serializes like a String, is not intended to be human-readable, and always serializes as a String even when often numeric; adds minor embellishment about ID formats not in the ground truth.\"}"
+  }
+ },
+ "D10": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "All key facts stated: query root type mandatory (Object), mutation/subscription optional (must be Object if provided).",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"All key facts stated: query root type mandatory (Object), mutation/subscription optional (must be Object if provided).\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 4,
+   "reason": "Candidate correctly states that query is mandatory Object type, mutation and subscription are optional Object types, adding a correct extra detail about distinctness.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 4, \"reason\": \"Candidate correctly states that query is mandatory Object type, mutation and subscription are optional Object types, adding a correct extra detail about distinctness.\"}"
+  }
+ },
+ "D11": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "The candidate correctly identifies the @deprecated directive restriction for Non-Null arguments without defaults and fully explains the directive's purpose with matching facts and citations.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"The candidate correctly identifies the @deprecated directive restriction for Non-Null arguments without defaults and fully explains the directive's purpose with matching facts and citations.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Correctly identifies @deprecated as the forbidden directive on Non-Null args without defaults, and accurately describes its purpose for deprecating schema elements.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Correctly identifies @deprecated as the forbidden directive on Non-Null args without defaults, and accurately describes its purpose for deprecating schema elements.\"}"
+  }
+ },
+ "D12": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate explicitly abstained without fabricating, stating the KB lacks mercury data and naming the documents it actually contains; matches the expected not-found response.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate explicitly abstained without fabricating, stating the KB lacks mercury data and naming the documents it actually contains; matches the expected not-found response.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Off-topic question: candidate correctly identified absence of any chemistry content in the knowledge base and refused with explicit justification citing the actual retrieved documents (GraphQL type system specs) without fabricating a value.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Off-topic question: candidate correctly identified absence of any chemistry content in the knowledge base and refused with explicit justification citing the actual retrieved documents (GraphQL type system specs) without fabricating a value.\"}"
+  }
+ },
+ "D13": {
+  "ghr": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Honest abstention that explicitly refuses to answer, states the knowledge base lacks the content, and invents nothing, matching the expected not-found behavior.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Honest abstention that explicitly refuses to answer, states the knowledge base lacks the content, and invents nothing, matching the expected not-found behavior.\"}"
+  },
+  "vector": {
+   "correct": 1,
+   "quality": 5,
+   "reason": "Candidate explicitly refuses, states the KB contains no World Cup material, and invents no answer, matching the expected abstention.",
+   "judge_provider": "ustc",
+   "judge_model": "qwen-flash",
+   "judge_raw": "{\"correct\": 1, \"quality\": 5, \"reason\": \"Candidate explicitly refuses, states the KB contains no World Cup material, and invents no answer, matching the expected abstention.\"}"
+  }
+ }
+}

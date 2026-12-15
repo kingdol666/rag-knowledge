@@ -340,6 +340,36 @@ Q
   `kb_hybrid_search`（无 Laya）返回 `cut.kept` + `reads`，legacy `enable_judge=true`
   仍正常；临时库已删除，目录恢复 55。
 
+### 4.3 2026-12-16 完整重构与验证结果（已实施）
+
+在 4.2 的 v1 基础上按用户要求“彻底去掉 Laya、完成最佳设计”完成：
+
+- **Laya 彻底移除**：删除 `kb_laya_judge` MCP 工具、`_worker_judge` /
+  `_laya_judge_impl` / `_ensure_laya_worker` 及启动调用、`kb_hybrid_search` 的
+  `enable_judge`/Laya 分支、`kb-mcp/laya_worker.py` 文件；停止 Laya worker
+  （8791 不再启动）；web 两套问答提示、web 工具白名单、backend/scripts 的 Laya
+  注释/检查项、4 个知识库技能文档全部改为无 Laya 的 GHR/目录流程。当前 MCP 工具
+  98 个，`kb_laya_judge` 不存在。
+- **GHR v2**（`kb_hier_search`）：树感知 scope 解析（修复父级 scope 只看自身）、
+  route card（doc name/description/tags + KB/父/祖先描述）+ 元数据关键词扫描
+  `kb_search`、三路 chunk 级检索（two_stage / vector / catalogue_route(doc_paths)）+
+  加权 RRF（高置信 route 2.0/中 1.4/低 0.8）、parent→global 两轮守卫升级、
+  `scope_fallback`/`fallback_steps` 审计字段、完整 chunk 证据与逐字引用契约。
+- **检索实现修复**：`vector_service` 的 `doc_paths` 过滤兼容正/反斜杠元数据形态，
+  `index_document` 统一归一化 doc_path；发现 backend `reindex` 按 KB 精确匹配不递归
+  子库（fixture 入库需逐 leaf reindex）。
+- **验证结果**（详见 `../../ghr-eval/REPORT.md`）：
+  - 小 fixture（24 文档，18 题）：vector/two_stage/GHR 均 24/24 quote 覆盖，MRR 0.917；
+    GHR route gold selected 18/18（天花板场景无退化）。
+  - 近重复压力集（144 文档，每 gold 5 篇突变草稿，18 题）：vector 23/24（0.972）、
+    MRR 0.664；two_stage 24/24、MRR 0.917；GHR 24/24、MRR 0.880（+32% vs vector），
+    route gold 18/18；GHR 延迟 3.78s（多路融合）。
+  - 长文档回答（GraphQL 84k，13 题，OMP qwen-flash）：GHR 12/13（质量 4.77，2.77
+    工具，29.2s）vs vector 13/13（质量 4.77，7.69 工具，50.6s）；质量持平，GHR
+    工具 -64%、耗时 -42%；唯一失分 D05 为 top-K 截断漏原因段，诚实保留。
+  - 软件测试：test_smoke PASS（98 tools）、43 unit tests passed、live 探针与
+    parent 升级验证通过、skill sync PASS；临时 KB 全部删除，目录 55。
+
 ---
 
 ## 5. 下一轮实验验证协议（建议直接作为新论文的实验章骨架）

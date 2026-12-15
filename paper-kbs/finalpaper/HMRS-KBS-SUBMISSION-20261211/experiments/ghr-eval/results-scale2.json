@@ -1,0 +1,1402 @@
+{
+ "tag": "hmrs-ghr-eval-scale5-20261216",
+ "root_id": "3f9ec101-82ca-4daf-9ed6-4b8b9754d51a",
+ "catalogue_before": 55,
+ "questions": 18,
+ "top_k": 12,
+ "decoys_per_doc": 5,
+ "build": {
+  "root_name": "hmrs-ghr-eval-scale5-20261216-root",
+  "reindex": "done",
+  "probe_count": 3
+ },
+ "summary": {
+  "vector": {
+   "questions": 18,
+   "any_gold_questions": 18,
+   "all_gold_questions": 17,
+   "any_gold_rate": 1.0,
+   "all_gold_rate": 0.944,
+   "mean_quote_coverage": 0.972,
+   "total_quotes_covered": 23,
+   "total_quotes": 24,
+   "mean_doc_recall": 0.972,
+   "mrr_first_gold": 0.664,
+   "mean_first_hit_rank": 2.22,
+   "mean_returned_chunks": 12.0,
+   "mean_returned_chars": 5668.3,
+   "mean_latency_s": 0.35
+  },
+  "two_stage": {
+   "questions": 18,
+   "any_gold_questions": 18,
+   "all_gold_questions": 18,
+   "any_gold_rate": 1.0,
+   "all_gold_rate": 1.0,
+   "mean_quote_coverage": 1.0,
+   "total_quotes_covered": 24,
+   "total_quotes": 24,
+   "mean_doc_recall": 1.0,
+   "mrr_first_gold": 0.917,
+   "mean_first_hit_rank": 1.17,
+   "mean_returned_chunks": 12.0,
+   "mean_returned_chars": 4920.8,
+   "mean_latency_s": 0.27
+  },
+  "ghr": {
+   "questions": 18,
+   "any_gold_questions": 18,
+   "all_gold_questions": 18,
+   "any_gold_rate": 1.0,
+   "all_gold_rate": 1.0,
+   "mean_quote_coverage": 1.0,
+   "total_quotes_covered": 24,
+   "total_quotes": 24,
+   "mean_doc_recall": 1.0,
+   "mrr_first_gold": 0.88,
+   "mean_first_hit_rank": 1.28,
+   "mean_returned_chunks": 12.0,
+   "mean_returned_chars": 5281.8,
+   "mean_latency_s": 3.78
+  }
+ },
+ "ghr_route": {
+  "route_gold_selected": 18,
+  "route_gold_candidate": 18,
+  "questions": 18
+ },
+ "rows": [
+  {
+   "id": "q01",
+   "query": "The Rill stand rocks on the tile floor. What does the placement note say to level it with?",
+   "question_class": "single",
+   "arms": {
+    "vector": {
+     "seconds": 0.25,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5822
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.24,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5098
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 4.01,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5365
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q02",
+   "query": "I'm setting out Rill. Which way does the tile stand face, and what finish should the displayed tiles have?",
+   "question_class": "cross",
+   "arms": {
+    "vector": {
+     "seconds": 0.34,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5997
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.24,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5265
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.74,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5239
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 8
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q03",
+   "query": "How much room should I leave between the Kite rail and the bench now that the alcove has been rearranged?",
+   "question_class": "near_duplicate",
+   "arms": {
+    "vector": {
+     "seconds": 0.31,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 3,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 5617
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.26,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4757
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.66,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4920
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q06",
+   "query": "Which side of a finished Mica title card carries the edition mark? I'm sorting cards from the production run.",
+   "question_class": "single",
+   "arms": {
+    "vector": {
+     "seconds": 0.26,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5999
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.26,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5116
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.71,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5340
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 38,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q07",
+   "query": "I need to remake the Bracken display. What paper color should I order for the caption strip, and how should I finish the fabric along the bottom?",
+   "question_class": "cross",
+   "arms": {
+    "vector": {
+     "seconds": 0.32,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 3,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 3,
+      "returned_chunks": 12,
+      "returned_chars": 5754
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.26,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4766
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.88,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4962
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 10
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q08",
+   "query": "On the Mica press proof accepted for production, how far below the title does the caption start?",
+   "question_class": "near_duplicate",
+   "arms": {
+    "vector": {
+     "seconds": 0.36,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5925
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.24,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5067
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.72,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5623
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q11",
+   "query": "When the winding forms are nested for the Spindle loan, what keeps their rims from rubbing?",
+   "question_class": "single",
+   "arms": {
+    "vector": {
+     "seconds": 0.35,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 3,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 3,
+      "returned_chunks": 12,
+      "returned_chars": 4924
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.39,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4861
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.67,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5055
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q12",
+   "query": "When the Cove swatches are sent out, what goes directly beneath the lid, and how should the raised ribs run once the swatches are hung?",
+   "question_class": "cross",
+   "arms": {
+    "vector": {
+     "seconds": 0.34,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5658
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.25,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4886
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.68,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5342
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q13",
+   "query": "How many Cove swatches can I load into each box going out after the June fitting?",
+   "question_class": "near_duplicate",
+   "arms": {
+    "vector": {
+     "seconds": 0.35,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 5805
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.25,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4924
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.67,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5341
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 10
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q16",
+   "query": "What should I use to mark the undersides of the Reed tiles from the signed display batch?",
+   "question_class": "single",
+   "arms": {
+    "vector": {
+     "seconds": 0.44,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5561
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.25,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4738
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.72,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5287
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q17",
+   "query": "For the Fold fan display, how far back does the platform sit, and which face of the production sheets should I score from?",
+   "question_class": "cross",
+   "arms": {
+    "vector": {
+     "seconds": 0.34,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5891
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.23,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4665
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.74,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5565
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q18",
+   "query": "I'm replacing a Reed tile from the signed display tray, not from the trial. Which glaze color belongs on it?",
+   "question_class": "near_duplicate",
+   "arms": {
+    "vector": {
+     "seconds": 0.31,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 3,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 3,
+      "returned_chunks": 12,
+      "returned_chars": 5549
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.24,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4860
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 4.07,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5608
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q21",
+   "query": "When I cut the blank sheets for the Mica folded samples, how should the grain run relative to the main fold?",
+   "question_class": "single",
+   "arms": {
+    "vector": {
+     "seconds": 0.24,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 5768
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.23,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4989
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.9,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5274
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 38,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q22",
+   "query": "I'm matching the Loop labels to the rings. What line goes below the caption, and is the inner edge of the ring glazed?",
+   "question_class": "cross",
+   "arms": {
+    "vector": {
+     "seconds": 0.37,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5568
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.27,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4955
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.83,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5199
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q23",
+   "query": "What paper weight should I buy for the display batch of Fold fans rather than the bench mockup?",
+   "question_class": "near_duplicate",
+   "arms": {
+    "vector": {
+     "seconds": 0.65,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 6,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 6,
+      "returned_chunks": 12,
+      "returned_chars": 5405
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.4,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 4984
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.74,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 5405
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q26",
+   "query": "What material should I use for the Twill strip's hanging loop after the second fitting?",
+   "question_class": "single",
+   "arms": {
+    "vector": {
+     "seconds": 0.45,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 4,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 4,
+      "returned_chunks": 12,
+      "returned_chars": 5370
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.26,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 4935
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.79,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 2,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 2,
+      "returned_chunks": 12,
+      "returned_chars": 4916
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q27",
+   "query": "Which end of the Kite rail is open in the revised setup, and what adhesive holds the model's tail tab?",
+   "question_class": "cross",
+   "arms": {
+    "vector": {
+     "seconds": 0.38,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 1,
+      "quote_coverage": 0.5,
+      "any_gold": true,
+      "all_gold": false,
+      "first_hit_rank": 5,
+      "doc_hits": 1,
+      "doc_recall": 0.5,
+      "doc_first_rank": 5,
+      "returned_chunks": 12,
+      "returned_chars": 5750
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.28,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4968
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.77,
+     "metrics": {
+      "n_expected": 2,
+      "quotes_covered": 2,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 3,
+      "doc_hits": 2,
+      "doc_recall": 1.0,
+      "doc_first_rank": 3,
+      "returned_chunks": 12,
+      "returned_chars": 5360
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "id": "q28",
+   "query": "How much cloth should I turn in at each side of the Twill strip under the work card signed after the second fitting?",
+   "question_class": "near_duplicate",
+   "arms": {
+    "vector": {
+     "seconds": 0.31,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5666
+     },
+     "count": 12,
+     "error": null
+    },
+    "two_stage": {
+     "seconds": 0.25,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 4740
+     },
+     "count": 12,
+     "error": null
+    },
+    "ghr": {
+     "seconds": 3.76,
+     "metrics": {
+      "n_expected": 1,
+      "quotes_covered": 1,
+      "quote_coverage": 1.0,
+      "any_gold": true,
+      "all_gold": true,
+      "first_hit_rank": 1,
+      "doc_hits": 1,
+      "doc_recall": 1.0,
+      "doc_first_rank": 1,
+      "returned_chunks": 12,
+      "returned_chars": 5272
+     },
+     "count": 12,
+     "error": null,
+     "ghr": {
+      "route_confidence": "high",
+      "route_gold_selected": true,
+      "route_gold_candidate": true,
+      "scope_fallback": null,
+      "lanes": {
+       "two_stage": 40,
+       "vector": 24,
+       "catalogue_route": 12
+      },
+      "degraded": false,
+      "errors": []
+     }
+    }
+   }
+  }
+ ]
+}

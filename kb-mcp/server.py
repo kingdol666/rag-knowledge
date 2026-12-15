@@ -59,14 +59,11 @@ def _client() -> KbClient:
 
 
 # ---------- cross-process file locks (multi-harness resource guard) ----------
-# Every harness session spawns its OWN kb-mcp instance (stdio transport). Two
-# things must therefore be guarded ACROSS instances, not just in-process:
-#   1. service auto-launch — concurrent spawns racing "backend is down" each
-#      start a backend; the loser cannot bind the port and drifts (measured
-#      2026-09-28: duplicate backends on :8765 + :8771);
-#   2. the Laya judge — each judge spawns a GPU torch subprocess (~1-2 GB
-#      commit); N instances × parallel judges re-create the commit-exhaustion
-#      WinError 1455 fail-closed seen the same day.
+# Every harness session spawns its OWN kb-mcp instance (stdio transport).
+# Service auto-launch must be guarded ACROSS instances, not just in-process:
+# concurrent spawns racing "backend is down" each start a backend; the loser
+# cannot bind the port and drifts (measured 2026-09-28: duplicate backends on
+# :8765 + :8771).
 
 def _lock_path(name: str) -> Path:
     return Path(__file__).resolve().parent / name
@@ -2554,9 +2551,8 @@ async def kb_search_vector(query: str, kb_id: str = "", top_k: int = 5,
         score_threshold: Minimum cosine similarity threshold (0~1); <=0 uses backend default (0.35). Lower to recall more chunks
         balance_kbs: Whether to balance results across KBs in cross-KB search (default False). True prevents large KBs from dominating results
         slim: true → each hit carries only a 240-char snippet instead of the
-              full chunk — the verification gate (kb_laya_judge reference mode)
-              fetches real content server-side anyway, so screening runs keep
-              the agent context small
+              full chunk; use it for screening, then kb_search_two_stage /
+              kb_doc_read / kb_hier_search for full evidence text
         wait_budget_ms: Max time to wait on backend vector stage (default 5000ms); sync work may continue after timeout.
         doc_paths: Optional list of document paths (e.g. chosen by a catalogue
               route or a hierarchical scope) to restrict the vector search to.
@@ -2632,7 +2628,7 @@ async def kb_search_two_stage(
         enable_graph_expansion: Whether to enable graph neighbor expansion
         score_threshold: Vector similarity threshold (0~1); <=0 uses backend default (0.35)
         balance_kbs: Whether to balance results across KBs in cross-KB search (default False). True prevents large KBs from dominating
-        slim: true → stage2 hits carry only a 240-char snippet (verification gate kb_laya_judge reference mode fetches real content server-side)
+        slim: true → stage2 hits carry only a 240-char snippet; keep false to return full chunk content for citation
         graph_budget_ms/vector_budget_ms: Optional backend stage budgets (milliseconds); omitted values use backend defaults of 1000/5000ms. Not hard request deadlines.
         supplement_budget_ms: Maximum wait for optional cross-KB vector supplement in milliseconds.
         response_budget_ms: Approximate MCP HTTP wait budget; supplement only receives the remaining time after primary retrieval.
@@ -2795,7 +2791,7 @@ async def kb_search_two_stage(
 # ============================================================
 # HYBRID ORCHESTRATION — server-side P1–P5 (plan 阶段 1)
 # One MCP call replaces the executor's 8-turn P0–P6 dance: dual-lane
-# fetch, merge+cap, Laya judge batches, doc-level cut, top reads —
+# fetch, merge+cap, deterministic doc-level cut, top reads —
 # all machine-side, zero LLM rounds. The knowledgebase-hybrid SKILL.md
 # keeps the manual P0–P6 spine only as the exploration path.
 # ============================================================
@@ -2873,36 +2869,29 @@ async def kb_admin_set_state(kb_id: str, state: str, reason: str = "") -> str:
 
 @mcp.tool()
 async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
-                           candidate_cap: int = 12, judge_batch: int = 6,
-                           read_top: int = 5, enable_judge: bool = False,
+                           candidate_cap: int = 12, read_top: int = 5,
                            score_threshold: float = 0.35) -> str:
-    """One-call serial hybrid retrieval: dual-lane candidates → merge+cap →
-    optional Laya judge (batched ≤6) → doc-level cut → top reads. Returns the
-    full evidence structure; the calling agent only synthesizes the answer.
+    """One-call dual-lane hybrid retrieval: vector lane + catalog lane → merge+cap
+    → deterministic doc cut → top reads. Returns the full evidence structure.
 
-    By default the Laya evidence gate is OFF: lane-merged candidates are kept
-    in rank order and the top candidates are read (measured 2026-12-15: Laya
-    admission at 0.5 lowers gold coverage and answer accuracy in the recorded
-    and live experiments). Pass enable_judge=true to use the legacy Laya path.
+    No passage-level admission gate: the merged candidates are kept in rank order
+    (both-lane docs first, then vector top8, then catalog top4) and the top
+    candidates are read. This avoids the recall loss of a hard evidence gate.
 
     Args:
         query: user question
         kb_scope: optional kb_id/path/name to restrict both lanes
         top_k: vector lane wide-net size (default 30)
-        candidate_cap: merged candidates cap before judging (both-lane docs
-            always kept, then vector top8, then catalog top4; pre_filtered
-            count is reported — never a silent drop)
-        judge_batch: refs per kb_laya_judge call (≤6, measured stdio limit)
-        read_top: how many top kept docs get a full kb_doc_read (≤2000 chars)
-        enable_judge: false (default) = deterministic lane merge without a
-            passage gate; true = legacy REAL Laya admission gate at 0.5
+        candidate_cap: merged candidates cap (both-lane docs always kept, then
+            vector top8, then catalog top4; pre_filtered count is reported —
+            never a silent drop)
+        read_top: how many top kept docs get a kb_doc_read (≤2000 chars)
         score_threshold: vector lane threshold (default 0.35)
 
     Returns:
         {success, lanes:{vector_docs,catalog_docs}, merge:{merged,from_both,
-        from_vector_only,from_catalog_only,pre_filtered}, judge:{enabled,gate,
-        batches,scored,errors}, cut:{kept:[{doc_path,kb_id,score}],dropped},
-        reads:[{doc_path,content}], elapsed_s, report}
+        from_vector_only,from_catalog_only,pre_filtered}, cut:{kept:[{doc_path,
+        kb_id,score}],dropped}, reads:[{doc_path,content}], elapsed_s, report}
     """
     t0 = time.time()
     if not query.strip():
@@ -2914,8 +2903,16 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
     # Resolve the requested scope to a KB row + descendants. The catalogue
     # lane previously matched kb_scope literally, so a parent scope listed only
     # the parent's direct docs (often zero) and a leaf scope hid siblings.
-    kbs = await client.kb_list()
-    kb_rows = kbs.get("knowledgeBases") or kbs.get("catalog") or []
+    kb_rows = []
+    try:
+        full_cat = json.loads(await kb_list(lightweight=True))
+        kb_rows = full_cat.get("catalog") or full_cat.get("knowledgeBases") or []
+    except Exception:  # noqa: BLE001
+        try:
+            kbs = await client.kb_list()
+            kb_rows = kbs.get("knowledgeBases") or kbs.get("catalog") or []
+        except Exception:  # noqa: BLE001
+            kb_rows = []
     scope_row = None
     scope_ids: set[str] = set()
     if kb_scope:
@@ -3037,88 +3034,25 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
                   "judged_candidates": [m["doc_path"] for m in kept]},
     }
 
-    # ── P4 judge: refs mode, batches ≤6, sequential (machine lock inside) ──
-    survivors: list = []
-    judge_errors: list = []
-    batches = 0
-    if enable_judge and kept:
-        refs = [{"kb_id": m["kb_id"], "doc_path": m["doc_path"]} for m in kept]
-        for i in range(0, len(refs), max(judge_batch, 1)):
-            batch = refs[i:i + max(judge_batch, 1)]
-            batches += 1
-            raw = await kb_laya_judge(
-                query=query, documents=json.dumps(batch, ensure_ascii=False),
-                criterion="evidence", threshold=0.5)
-            d = json.loads(raw) if isinstance(raw, str) else raw
-            survivors.extend(d.get("survivors", []))
-            judge_errors.extend(d.get("errors", []))
-        result["judge"] = {"batches": batches, "scored": len(survivors),
-                           "errors": judge_errors,
-                           "real_engine": not judge_errors}
-    else:
-        result["judge"] = {
-            "enabled": False, "gate": "none", "batches": 0, "scored": 0,
-            "errors": [], "real_engine": False,
-            "note": "Laya judge disabled (default); lane-merged candidates kept in rank order",
-        }
-
-    # ── P4b doc-level cut: best − 0.10, top-5 floor ──
-    # Cross-domain anchor guard (Phase-3): the cut anchor must be set by an
-    # IN-DOMAIN doc — vector-lane members (semantic relevance) or docs whose
-    # path shares query tokens. Measured: lithium docs scored 0.919 on a PV
-    # question; anchoring on them cut the truly-relevant EVA/POE docs whose
-    # paths carry none of the query keywords.
+    # ── P4b deterministic doc-level cut (no passage gate) ──
+    # Keep the lane-merge order (both-lane docs first, then vector top8, then
+    # catalog top4) up to candidate_cap.
     kept_docs, low_docs, dropped = {}, {}, []
-    if not enable_judge:
-        # Deterministic no-gate cut: keep the lane-merge order (both-lane docs
-        # first, then vector top8, then catalog top4) up to candidate_cap.
-        ordered = []
-        for m in kept:
-            key = (m.get("kb_id"), _hyb_norm(m.get("doc_path", "")))
-            sc = m.get("vector_score")
-            if sc is None:
-                sc = min(0.99, 0.1 * float(m.get("catalog_overlap") or 0))
-            kept_docs[key] = float(sc)
-            ordered.append(key)
-        for m in merged.values():
-            key = (m.get("kb_id"), _hyb_norm(m.get("doc_path", "")))
-            if key not in kept_docs:
-                low_docs[key] = float(m.get("vector_score") or 0)
-        dropped = [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
-                   for k, v in low_docs.items()]
-        kept_sorted = [(k, kept_docs[k]) for k in ordered[:max(candidate_cap, 1)]]
-    else:
-        best_by_doc: dict = {}
-        for s in survivors:
-            key = (s.get("kb_id"), _hyb_norm(s.get("doc_path", "")))
-            sc = float(s.get("score", 0) or 0)
-            if key not in best_by_doc or sc > best_by_doc[key]:
-                best_by_doc[key] = sc
-        # 阶段 3 定稿：相对切割 margin 0.15（跨域膨胀实测 ~0.9 vs 域内 0.78-0.88，
-        # 0.10 会误切域内中分段）+ kept 硬上限 candidate_cap（排序截断控上下文，
-        # top-5 floor 保关键中分段）。pre_filtered/kept 总数都进结果供审计。
-        agreed_map = {m["doc_path"]: m for m in kept if m.get("agreed")}
-        if best_by_doc:
-            cut_line = max(best_by_doc.values()) - 0.15
-            for k, v in best_by_doc.items():
-                # agreed（双信号：lane=both/目录重叠≥2/向量rank<3）按绝对阈值存活，
-                # 不受相对切割约束——复用 retain_docs 的 agreed_keys 实测语义
-                # （双独立召回信号 outrank 分布相关切割）。
-                is_agreed = any(k[1].endswith(dp) or dp.endswith(k[1])
-                                for dp in agreed_map)
-                if v >= max(0.5, cut_line if not is_agreed else 0.0):
-                    kept_docs[k] = v
-                else:
-                    low_docs[k] = v
-            for k, v in sorted(best_by_doc.items(), key=lambda x: -x[1])[:5]:
-                kept_docs[k] = kept_docs.get(k, v)
-            if len(kept_docs) > max(candidate_cap, 1):
-                over = sorted(kept_docs.items(), key=lambda x: -x[1])[max(candidate_cap, 1):]
-                for k, _ in over:
-                    low_docs[k] = kept_docs.pop(k)
-            dropped = [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
-                       for k, v in low_docs.items() if k not in kept_docs]
-        kept_sorted = sorted(kept_docs.items(), key=lambda x: -x[1])
+    ordered = []
+    for m in kept:
+        key = (m.get("kb_id"), _hyb_norm(m.get("doc_path", "")))
+        sc = m.get("vector_score")
+        if sc is None:
+            sc = min(0.99, 0.1 * float(m.get("catalog_overlap") or 0))
+        kept_docs[key] = float(sc)
+        ordered.append(key)
+    for m in merged.values():
+        key = (m.get("kb_id"), _hyb_norm(m.get("doc_path", "")))
+        if key not in kept_docs:
+            low_docs[key] = float(m.get("vector_score") or 0)
+    dropped = [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
+               for k, v in low_docs.items()]
+    kept_sorted = [(k, kept_docs[k]) for k in ordered[:max(candidate_cap, 1)]]
     result["cut"] = {
         "kept": [{"kb_id": k[0], "doc_path": k[1], "score": round(v, 4)}
                  for k, v in kept_sorted],
@@ -3138,11 +3072,38 @@ async def kb_hybrid_search(query: str, kb_scope: str = "", top_k: int = 30,
     result["reads"] = reads
     result["elapsed_s"] = round(time.time() - t0, 2)
     result["report"] = (f"lanes vec={len(vec_docs)} cat={len(cat_docs)} → merged {len(merged)} "
-                        f"(both {n_both}/vec {n_vec}/cat {n_cat}) → candidates {len(kept)} "
-                        f"(gate={'laya' if enable_judge else 'none'}, batches {batches}) → "
+                        f"(both {n_both}/vec {n_vec}/cat {n_cat}) → candidates {len(kept)} → "
                         f"kept {len(kept_docs)}, dropped {len(dropped)} "
                         f"→ read top {len(reads)}; pre_filtered {pre_filtered}")
     return _j(result)
+
+
+_GHR_STOP = frozenset({
+    "the", "and", "for", "with", "from", "that", "this", "these", "those", "into",
+    "onto", "over", "under", "about", "after", "before", "between", "during",
+    "which", "what", "when", "where", "who", "whom", "whose", "why", "how",
+    "are", "was", "were", "been", "being", "has", "have", "had", "does", "did",
+    "doing", "will", "would", "could", "should", "can", "may", "might", "must",
+    "not", "but", "all", "any", "each", "both", "other", "some", "such", "than",
+    "then", "there", "their", "they", "its", "it", "of", "to", "in", "on", "at",
+    "by", "as", "is", "be", "or", "an", "a", "if", "so", "we", "you", "your",
+    "our", "i", "me", "my", "please", "tell", "explain", "describe", "give",
+})
+
+
+def _ghr_tokens(text: str) -> set:
+    """Query/catalogue tokens: _hyb_tokens + light suffix normalization + stopwords."""
+    raw = _hyb_tokens(text)
+    out = set()
+    for tok in raw:
+        if tok in _GHR_STOP:
+            continue
+        out.add(tok)
+        if tok.isascii() and len(tok) > 3:
+            for suf in ("ings", "ing", "ed", "es", "s"):
+                if tok.endswith(suf) and len(tok) - len(suf) >= 3:
+                    out.add(tok[:-len(suf)])
+    return out
 
 
 @mcp.tool()
@@ -3153,22 +3114,24 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                          route_top_docs: int = 5,
                          escalate_below: float = 0.45,
                          max_chunk_chars: int = 2000) -> str:
-    """Guarded hierarchical retrieval (GHR v1): scope-aware chunk evidence, no Laya gate.
+    """Guarded Hierarchical Retrieval (GHR v2): catalogue-guided, chunk-level evidence.
 
-    Steps:
-      1. Resolve `kb_scope` (UUID/path/name) and its descendant sub-KBs.
-      2. Catalogue route: rank documents in the resolved scope by keyword
-         overlap with name + description; the top `route_top_docs` become a
-         soft focus set (never an exclusion set).
-      3. Chunk evidence: run `two_stage_search` (BM25+graph coarse documents ->
-         vector fine chunks) and `vector_search` inside the scope, plus a
-         `vector_search` restricted to the catalogue route docs; merge chunk
-         hits with RRF provenance.
-      4. Guarded escalation: if the scoped result is empty or its best chunk
-         score is below `escalate_below`, repeat retrieval once on the parent
-         KB (if any), otherwise globally; record `scope_fallback`.
-      5. Return full chunk content with doc_path / chunk_index / sources / RRF
-         for citation. No Laya call and no document-head truncation.
+    Uses the knowledge-base management structure end-to-end:
+      1. Resolve `kb_scope` (UUID/path/name) and EVERY descendant KB from the
+         tree-aware catalogue.
+      2. Build route cards from each document's name + description + tags +
+         its KB/shelf/ancestor names and descriptions, and fuse them with the
+         backend metadata keyword scan (`kb_search`). The top `route_top_docs`
+         become a soft focus set — never an exclusion set.
+      3. Retrieve chunk-level evidence from three lanes: `two_stage_search`
+         (BM25+graph coarse documents -> vector fine chunks), scope-wide
+         `vector_search`, and a route-focused `vector_search(doc_paths=...)`;
+         merge chunks with RRF provenance and keep full chunk text.
+      4. Guarded escalation: when the scoped result is empty or its best chunk
+         score is below `escalate_below`, retrieve once on the parent KB, then
+         globally if still weak; every detour is recorded in `scope_fallback`.
+      5. Return chunks with doc_path / chunk_index / doc_name / sources / RRF
+         and a strict verbatim citation contract. No passage-level gate.
 
     Args:
         query: user question
@@ -3193,33 +3156,35 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
             return _j({"success": False, "status": 400,
                        "error": f"{name} must be a finite non-negative number"})
     client = _client()
-    qtok = _hyb_tokens(query)
+    qtok = _ghr_tokens(query)
     inactive_ids = _kb_inactive_ids()
 
-    # ── 1. Resolve scope (tree-aware, same lookup as kb_hybrid_search) ──
+    # ── 1. Full tree-aware catalogue + scope resolution ──
+    errors: list[dict] = []
     try:
-        kbs = await client.kb_list()
+        full = json.loads(await kb_list(lightweight=True))
+        kb_rows = full.get("catalog") or full.get("knowledgeBases") or []
+        if full.get("success") is False:
+            errors.append({"lane": "catalogue", "error": str(full.get("error") or "failed")[:160]})
     except Exception as exc:  # noqa: BLE001
-        kbs = {}
-        kbs_error = f"{type(exc).__name__}: {exc}"[:200]
-    else:
-        kbs_error = None
-    kb_rows = (kbs.get("knowledgeBases") if isinstance(kbs, dict) else None) or []
+        kb_rows = []
+        errors.append({"lane": "catalogue", "error": f"{type(exc).__name__}: {exc}"[:200]})
+        try:
+            kbs = await client.kb_list()
+            kb_rows = kbs.get("knowledgeBases") or kbs.get("catalog") or []
+        except Exception:  # noqa: BLE001
+            kb_rows = []
+    kb_by_id: dict = {}
+    for k in kb_rows:
+        kid = k.get("kbId") or k.get("kb_id")
+        if kid:
+            kb_by_id[kid] = k
     scope_row = None
     scope_ids: set[str] = set()
     if kb_scope:
         scope_row = next((k for k in kb_rows
                           if kb_scope in (k.get("kbId") or k.get("kb_id"),
                                           k.get("path"), k.get("name"))), None)
-        if scope_row is None:
-            try:
-                full = json.loads(await kb_list(lightweight=True))
-                kb_rows = full.get("catalog") or full.get("knowledgeBases") or kb_rows
-            except Exception:  # noqa: BLE001
-                pass
-            scope_row = next((k for k in kb_rows
-                              if kb_scope in (k.get("kbId") or k.get("kb_id"),
-                                              k.get("path"), k.get("name"))), None)
         if scope_row is not None:
             sid = scope_row.get("kbId") or scope_row.get("kb_id")
             if sid:
@@ -3238,8 +3203,19 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 (scope_row.get("kbId") or scope_row.get("kb_id")
                  or scope_row.get("path") or kb_scope))
 
-    # ── 2. Catalogue route: query-vs-metadata keyword overlap in scope ──
-    route_rows: list[dict] = []
+    def _kb_context_text(kid: str) -> str:
+        parts, seen = [], set()
+        cur = kb_by_id.get(kid)
+        while cur and (cur.get("kbId") or cur.get("kb_id")) not in seen:
+            cid = cur.get("kbId") or cur.get("kb_id")
+            seen.add(cid)
+            parts.append(f"{cur.get('name') or ''} {cur.get('description') or ''}")
+            pid = cur.get("parentId") or cur.get("parent_id") or ""
+            cur = kb_by_id.get(pid) if pid else None
+        return " ".join(parts)
+
+    # ── 2. Catalogue route: structured route cards + metadata keyword scan ──
+    doc_meta: dict = {}
     if scope_ids:
         for k in kb_rows:
             kid = k.get("kbId") or k.get("kb_id")
@@ -3247,30 +3223,89 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 continue
             try:
                 docs = await client.kb_get_documents(kid)
-            except Exception:  # noqa: BLE001 — route is advisory
+            except Exception as exc:  # noqa: BLE001 — route is advisory
+                errors.append({"lane": "catalogue_docs", "error": f"{kid[:8]}: {exc}"[:180]})
                 continue
             for d in (docs.get("documents") or []) if isinstance(docs, dict) else []:
                 name = d.get("name") or ""
-                desc = d.get("description") or ""
                 dp = _hyb_norm(d.get("path") or d.get("doc_path") or name)
                 if not dp:
                     continue
-                overlap = len(qtok & _hyb_tokens(name + " " + desc))
-                route_rows.append({"kb_id": kid, "doc_path": dp,
-                                   "name": name, "overlap": overlap})
-    seen_route: dict = {}
-    for r in route_rows:
-        key = (r["kb_id"], r["doc_path"])
-        if key not in seen_route or r["overlap"] > seen_route[key]["overlap"]:
-            seen_route[key] = r
-    route_sorted = sorted(seen_route.values(), key=lambda r: (-r["overlap"], r["doc_path"]))
+                tags = d.get("tags") or []
+                if isinstance(tags, (list, tuple)):
+                    tags_txt = " ".join(str(t) for t in tags)
+                else:
+                    tags_txt = str(tags)
+                desc = d.get("description") or ""
+                card = f"{name} {desc} {tags_txt} {_kb_context_text(kid)}"
+                doc_meta[(kid, dp)] = {
+                    "kb_id": kid, "doc_path": dp, "name": name,
+                    "card_tokens": _ghr_tokens(card),
+                    "name_tokens": _ghr_tokens(name),
+                    "tag_tokens": _ghr_tokens(tags_txt),
+                    "description": desc,
+                }
+    meta_hits: list = []
+    meta_error = None
+    try:
+        meta_kb = ((scope_row or {}).get("path") or scope_id or "")
+        ms = await client.kb_search(query, top_k=max(int(route_top_docs) * 2, 10),
+                                    kb_id=meta_kb)
+        if isinstance(ms, dict) and ms.get("success"):
+            meta_hits = ms.get("hits") or []
+        elif isinstance(ms, dict):
+            meta_error = str(ms.get("error") or "failed")[:160]
+    except Exception as exc:  # noqa: BLE001
+        meta_error = f"{type(exc).__name__}: {exc}"[:160]
+    meta_paths: dict = {}
+    for h in meta_hits:
+        if not isinstance(h, dict):
+            continue
+        dp = _hyb_norm(h.get("path") or h.get("doc_path") or "")
+        kid = h.get("kbId") or h.get("kb_id") or ""
+        if dp:
+            meta_paths[(kid, dp)] = float(h.get("score") or 0.0)
+            if (kid, dp) not in doc_meta:
+                hname = h.get("docName") or h.get("name") or ""
+                hkb = h.get("kbName") or ""
+                hdesc = h.get("description") or ""
+                card = f"{hname} {hdesc} {hkb} {_kb_context_text(kid)}"
+                doc_meta[(kid, dp)] = {
+                    "kb_id": kid, "doc_path": dp, "name": hname,
+                    "card_tokens": _ghr_tokens(card),
+                    "name_tokens": _ghr_tokens(hname),
+                    "tag_tokens": set(),
+                    "description": hdesc,
+                }
+    route_rows = []
+    for key, doc in doc_meta.items():
+        card_hits = qtok & doc["card_tokens"]
+        name_hits = qtok & doc["name_tokens"]
+        tag_hits = qtok & doc["tag_tokens"]
+        if not card_hits and key not in meta_paths:
+            continue
+        meta_score = meta_paths.get(key, 0.0)
+        overlap = len(card_hits) + 2 * len(name_hits) + len(tag_hits)
+        score = float(overlap) + min(meta_score, 20.0) * 0.5
+        route_rows.append({
+            "kb_id": doc["kb_id"], "doc_path": doc["doc_path"], "name": doc["name"],
+            "overlap": round(score, 3), "lexical_overlap": overlap,
+            "metadata_score": round(meta_score, 3),
+            "matched_terms": sorted(card_hits)[:12],
+        })
+    route_sorted = sorted(route_rows, key=lambda r: (-r["overlap"], r["doc_path"]))
     positive_route = [r for r in route_sorted if r["overlap"] > 0]
     route_paths = [r["doc_path"] for r in positive_route[:max(int(route_top_docs), 0)]]
+    route_confidence = "low"
+    if positive_route:
+        top = positive_route[0]["overlap"]
+        second = positive_route[1]["overlap"] if len(positive_route) > 1 else 0.0
+        if top >= 3.0 or (top >= 1.0 and top - second >= 1.0):
+            route_confidence = "high"
+        else:
+            route_confidence = "medium"
 
-    # ── 3. Chunk-level retrieval across three lanes (no Laya) ──
-    errors: list[dict] = []
-    if kbs_error:
-        errors.append({"lane": "catalogue", "error": kbs_error})
+    # ── 3. Chunk-level retrieval across three lanes ──
     lanes_n: dict[str, int] = {}
 
     async def _collect(label: str, coro) -> list:
@@ -3283,7 +3318,7 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
             if isinstance(data, dict):
                 errors.append({"lane": label, "error": str(data.get("error") or "failed")[:200]})
             return []
-        if label == "two_stage":
+        if label.startswith("two_stage"):
             return (data.get("stage2") or {}).get("results") or []
         return data.get("results") or []
 
@@ -3310,6 +3345,18 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
     for label, rows in lane_lists:
         lanes_n[label] = lanes_n.get(label, 0) + len(rows)
 
+    def _lane_weight(label: str) -> float:
+        base = label.replace("_escalated", "")
+        if base == "catalogue_route":
+            if route_confidence == "high":
+                return 2.0
+            if route_confidence == "medium":
+                return 1.4
+            return 0.8
+        if label.endswith("_escalated"):
+            return 0.9
+        return 1.0
+
     def _merge(lists_in: list) -> list:
         chunks: dict = {}
         for label, rows in lists_in:
@@ -3325,7 +3372,9 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 key = (kb, dp, r.get("chunk_index", 0))
                 e = chunks.get(key)
                 if e is None:
+                    meta = doc_meta.get((kb, dp)) or {}
                     e = {"content": r.get("content") or "", "doc_path": dp,
+                         "doc_name": meta.get("name") or "",
                          "chunk_index": r.get("chunk_index", 0), "kb_id": kb,
                          "score": 0.0, "rrf": 0.0, "sources": [],
                          "stage1_score": r.get("stage1_score")}
@@ -3341,31 +3390,39 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                     e["content"] = r["content"]
                 if label not in e["sources"]:
                     e["sources"].append(label)
-                e["rrf"] += 1.0 / (60.0 + rank + 1.0)
+                e["rrf"] += _lane_weight(label) / (60.0 + rank + 1.0)
                 if e.get("stage1_score") is None and r.get("stage1_score") is not None:
                     e["stage1_score"] = r.get("stage1_score")
         return list(chunks.values())
 
     merged = _merge(lane_lists)
+    fallback_steps: list[str] = []
     scope_fallback = "scope_not_found" if scope_not_found else None
     best = max((m["score"] for m in merged), default=0.0)
-    if (not merged or best < escalate_below) and kb_scope:
-        target = None
+
+    # ── 4. Guarded escalation: parent -> global when scoped evidence is weak ──
+    if (not merged or best < escalate_below) and kb_scope and not scope_not_found:
+        targets: list[tuple[str, str]] = []
         if scope_row is not None:
             parent_id = scope_row.get("parentId") or scope_row.get("parent_id") or ""
-            if parent_id and parent_id not in inactive_ids:
-                target = parent_id
-                scope_fallback = "parent"
-        if target is None:
-            target = ""
-            scope_fallback = "global"
-        if target != scope_id:
+            if parent_id and parent_id not in inactive_ids and parent_id != scope_id:
+                targets.append(("parent", parent_id))
+        if not any(t == "" for _, t in targets):
+            targets.append(("global", ""))
+        for label, target in targets:
+            if target == scope_id:
+                continue
+            fallback_steps.append(label)
             extra = await _retrieve(target)
-            for label, rows in extra:
-                lanes_n[label + "_escalated"] = len(rows)
-                lane_lists.append((label + "_escalated", rows))
+            for lane, rows in extra:
+                lanes_n[f"{lane}_escalated"] = len(rows)
+                lane_lists.append((f"{lane}_escalated", rows))
             merged = _merge(lane_lists)
             best = max((m["score"] for m in merged), default=0.0)
+            if merged and best >= escalate_below:
+                break
+        if fallback_steps:
+            scope_fallback = "+".join(fallback_steps)
 
     merged.sort(key=lambda x: (-x["rrf"], -x["score"], x["doc_path"], x["chunk_index"]))
     results = []
@@ -3374,6 +3431,7 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
         if len(content) > max_chunk_chars:
             content = content[:int(max_chunk_chars)]
         item = {"content": content, "doc_path": e["doc_path"],
+                "doc_name": e.get("doc_name") or "",
                 "chunk_index": e["chunk_index"], "kb_id": e["kb_id"],
                 "score": round(float(e["score"]), 4),
                 "rrf": round(float(e["rrf"]), 6), "sources": e["sources"]}
@@ -3382,27 +3440,35 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
         results.append(item)
     return _j({
         "success": True,
-        "policy": "ghr-v1",
+        "policy": "ghr-v2",
         "query": query,
         "scope": {"requested": kb_scope or None,
                   "resolved_id": scope_id or None,
                   "resolved_name": (scope_row or {}).get("name") if scope_row else None,
-                  "descendant_ids": sorted(scope_ids) if scope_ids else None},
+                  "descendant_ids": sorted(scope_ids) if scope_ids else None,
+                  "descendant_count": len(scope_ids)},
         "route": {
             "candidate_docs": [{"kb_id": r["kb_id"], "doc_path": r["doc_path"],
-                                "overlap": r["overlap"]}
+                                "name": r["name"], "score": r["overlap"],
+                                "lexical_overlap": r["lexical_overlap"],
+                                "metadata_score": r["metadata_score"],
+                                "matched_terms": r["matched_terms"]}
                                for r in route_sorted[:max(int(route_top_docs), 0)]],
             "selected_docs": route_paths,
+            "confidence": route_confidence,
+            "metadata_hits": len(meta_hits),
+            "metadata_error": meta_error,
             "note": "catalogue route is a soft focus set; retrieval is never restricted to it",
         },
         "retrieval": {"lanes": lanes_n, "scope_fallback": scope_fallback,
+                      "fallback_steps": fallback_steps,
                       "degraded": bool(errors), "errors": errors,
                       "best_score": round(best, 4)},
         "results": results,
         "count": len(results),
         "citation_contract": (
-            "Answer ONLY from the returned chunks; cite doc_path + chunk_index and "
-            "quote the text verbatim; if no chunk answers the question, say the "
+            "Answer ONLY from the returned chunks; cite doc_path (+ chunk_index, doc_name) "
+            "and quote the text verbatim; if no chunk answers the question, say the "
             "knowledge base does not contain the answer."),
     })
 
@@ -3826,424 +3892,9 @@ async def kb_graph_delete_kb(kb_id: str) -> str:
     return _j(await _client().graph_delete_kb(kb_id))
 
 
-# ---------- Laya/Jev engine gate (librarian & hybrid retrieval lanes) ----------
-
-_LAYA_WORKER_URL = os.environ.get("LAYA_WORKER_URL", "http://127.0.0.1:8791")
-
-
-def _worker_judge(manifest: dict, timeout: float = 600.0) -> dict | None:
-    """POST the manifest to the resident laya-worker. Returns the verdict dict,
-    or None when the worker is unreachable (caller falls back to spawn)."""
-    import urllib.request
-    try:
-        req = urllib.request.Request(
-            f"{_LAYA_WORKER_URL}/judge",
-            data=json.dumps(manifest, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except Exception:  # noqa: BLE001 — worker down/busy → spawn fallback
-        return None
-
-
-def _laya_judge_impl(query: str, documents: list, criterion: str,
-                     threshold: float, max_segment_chars: int,
-                     max_evidence_chars: int) -> str:
-    """Segment + score the supplied documents with the REAL local Laya engine.
-
-    Shells out to the librarian's complete_recall.py under backend/.venv
-    (the MinerU env hosting laya + GPU torch) — fail-closed: a missing
-    interpreter/output yields status=error, never an implicit pass.
-    """
-    import subprocess
-    import tempfile
-    repo = Path(__file__).resolve().parents[1]
-    py = repo / "backend" / ".venv" / "Scripts" / "python.exe"
-    if not py.exists():
-        py = repo / "backend" / ".venv" / "bin" / "python"
-    cr = (repo / ".claude" / "skills" / "knowledgebase-librarian"
-          / "scripts" / "complete_recall.py")
-    if not py.exists() or not cr.exists():
-        return _j({"status": "error", "real_engine": False, "survivors": [],
-                   "evidence_pack": "",
-                   "errors": [{"error": f"missing {'interpreter' if not py.exists() else 'complete_recall.py'}"}]})
-    manifest = {"query": query, "engine": "laya", "criterion": criterion,
-                "threshold": threshold, "max_segment_chars": max_segment_chars,
-                "max_evidence_chars": max_evidence_chars,
-                "doc_relative_margin": 0.10, "doc_top_k_floor": 3,
-                "require_lexical_anchor": True,
-                "knowledge_bases": [], "documents": documents}
-    # ── 阶段 2：常驻 laya-worker 优先（模型常驻，单批 1-2s）──
-    # worker 不可达时静默回退 spawn 模式（fail-closed 语义不变）。
-    # 注意 impl 的输出契约 = run_manifest 原始 dict（status 在 jev 子键里），
-    # worker 返回的就是同一 shape，原样回传即可。
-    worker_verdict = _worker_judge(manifest)
-    if isinstance(worker_verdict, dict) and "jev" in worker_verdict:
-        return _j(worker_verdict)
-    with tempfile.TemporaryDirectory() as td:
-        inp = Path(td) / "manifest.json"
-        outp = Path(td) / "verdict.json"
-        inp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
-        try:
-            # stdin=DEVNULL 必须: 子进程继承 MCP stdio 管道会在 Windows 上阻塞
-            # (实测 900s 超时); 判卷引擎不读 stdin。
-            env = dict(os.environ)
-            env.setdefault("PYTHONUTF8", "1")
-            proc = subprocess.run(
-                [str(py), str(cr), "--input", str(inp), "--output", str(outp)],
-                capture_output=True, text=True, timeout=900, cwd=str(repo),
-                stdin=subprocess.DEVNULL, env=env)
-        except subprocess.TimeoutExpired:
-            return _j({"status": "error", "real_engine": False, "survivors": [],
-                       "evidence_pack": "",
-                       "errors": [{"error": "laya_judge_timeout_900s"}]})
-        if not outp.exists():
-            return _j({"status": "error", "real_engine": False, "survivors": [],
-                       "evidence_pack": "",
-                       "errors": [{"error": f"judge exited {proc.returncode}",
-                                   "stderr": (proc.stderr or "")[-400:]}]})
-        return outp.read_text(encoding="utf-8")
-
-
-# Serialize Laya judge invocations: each call spawns a GPU torch subprocess
-# (~1-2 GB commit). Measured 2026-09-28 (OMP mode-B test): an agent retry loop
-# fired 5 concurrent judges → 5 torch processes → commit exhaustion
-# (WinError 1455) → engine fail-closed machine-wide. One judge at a time.
-_laya_judge_lock = asyncio.Lock()
-
-
-@mcp.tool()
-async def kb_laya_judge(query: str, documents: "list | str", criterion: str = "auto",
-                        threshold: float = 0.5,
-                        max_evidence_chars: int = 40000,
-                        include_text: bool = False,
-                        relevance_check: bool = True,
-                        relevance_threshold: float = 0.45) -> str:
-    """REAL Laya evidence gate for retrieval flows (librarian/hybrid lanes).
-
-    Segments every supplied document and scores every segment with the local
-    Laya engine (GPU, fail-closed): noul >= threshold survives; missing model
-    or bad scores reject the candidate.
-
-    ⭐ Reference mode (preferred — keeps document text out of the agent
-    context): each documents entry may be just {"kb_id", "doc_path"} (or
-    {"doc_id"}) WITHOUT content — this tool fetches every body ITSELF
-    server-side, judges, and returns only survivor provenance + the merged
-    evidence_pack. Full fetch failure on every reference = unavailable
-    (fail-closed). Pass content explicitly only for text that did not come
-    from the KB (e.g. an inline snippet).
-
-    Args:
-        query: the retrieval question.
-        documents: JSON array string. Preferred entry shape: {"kb_id", "doc_path"}
-                   (reference mode); legacy {"kb_id","doc_path","content"} still
-                   works (content given = no fetch).
-        criterion: auto (intent heuristic) | evidence (lookup/factual) | instance (enumeration).
-        threshold: survival threshold, default 0.5.
-        max_evidence_chars: char cap of the returned evidence_pack.
-        include_text: false (default) → survivors carry provenance + score only
-                   (compact, safe for thin host bridges that truncate large tool
-                   results); true → survivors also carry segment text and the
-                   full per-segment result_list is included.
-
-    Returns: {status, real_engine, criterion, threshold, candidate_count,
-    scored_count, survivor_count, docs_with_yes, survivors[] (provenance +
-    score), evidence_pack (merged content — the ONE full-content return),
-    fetch_errors[], errors[]} — the engine verdict is final. result_list
-    (every scored segment, with text) only with include_text=true.
-    """
-    # documents accepts a native list OR a JSON-encoded array string (double
-    # encoding was a measured agent trap: single-backslash Windows paths die
-    # in the inner json.loads and the generic error read as "engine down").
-    criterion_in = (criterion or "auto").strip().lower()
-    if criterion_in not in {"auto", "evidence", "instance"}:
-        return _j({"status": "bad_request", "error_kind": "bad_request",
-                   "real_engine": False, "survivors": [], "evidence_pack": "",
-                   "errors": [{"error": f"invalid criterion: {criterion!r}",
-                               "error_kind": "bad_request",
-                               "hint": "criterion must be auto, evidence, or instance"}]})
-    criterion = criterion_in
-    if isinstance(documents, str):
-        try:
-            docs = json.loads(documents)
-        except Exception as exc:
-            return _j({"status": "bad_request", "error_kind": "bad_request",
-                       "real_engine": False, "survivors": [],
-                       "evidence_pack": "",
-                       "errors": [{"error": f"bad documents: {exc}",
-                                   "error_kind": "bad_request",
-                                   "hint": ("documents must be a JSON array of "
-                                            "{kb_id, doc_path} objects; use forward "
-                                            "slashes in doc_path (Windows backslashes "
-                                            "are illegal JSON escapes when unescaped)")}]})
-    else:
-        docs = documents
-    if not isinstance(docs, list):
-        return _j({"status": "bad_request", "error_kind": "bad_request",
-                   "real_engine": False, "survivors": [], "evidence_pack": "",
-                   "errors": [{"error": "documents must be a JSON array of objects",
-                               "error_kind": "bad_request"}]})
-    docs = [d for d in docs if isinstance(d, dict)]
-    # Normalize Windows backslash separators so the web-layer doc resolver and
-    # JSON round-trips both accept the path (forward slashes resolve identically).
-    for d in docs:
-        if isinstance(d.get("doc_path"), str) and "\\" in d["doc_path"]:
-            d["doc_path"] = d["doc_path"].replace("\\", "/")
-
-    # ── Reference mode ──────────────────────────────────────────────────────
-    # Entries may carry {kb_id, doc_path} (or doc_id) WITHOUT content: the
-    # server fetches each body ITSELF so raw document text never enters the
-    # calling agent's context. Only the merged evidence_pack + survivor
-    # provenance come back (once, at the end). Fetch failures are fail-closed:
-    # the affected document is dropped and reported in errors.
-    fetch_errors: list = []
-    need = [d for d in docs if not (d.get("content") or "").strip()]
-    if need:
-        sem = asyncio.Semaphore(4)
-
-        async def _fetch(d: dict):
-            async with sem:
-                try:
-                    dp = d.get("doc_path", "")
-                    if dp and "/" in dp:
-                        # Web layer resolves prefixed paths via `path`; the
-                        # kb_id+doc_path combo 400s there (param drift, 2026-11-15).
-                        # limit is lines: a huge limit lets max_chars (not the
-                        # 200-line default) bound the fetched body — otherwise a
-                        # long document's evidence after line 200 is never judged.
-                        r = await _client().kb_doc_read(
-                            path=dp, max_chars=40000, limit=100000)
-                    else:
-                        r = await _client().kb_doc_read(
-                            kb_id=d.get("kb_id", ""), doc_path=dp,
-                            doc_id=d.get("doc_id", ""), max_chars=40000, limit=100000)
-                except Exception as exc:  # noqa: BLE001
-                    return d, None, str(exc)[:160]
-                if isinstance(r, dict) and r.get("success") and (r.get("content") or "").strip():
-                    return d, r.get("content"), None
-                return d, None, str((r or {}).get("error") or "empty content")[:160]
-
-        for d, content, err in await asyncio.gather(*[_fetch(d) for d in need]):
-            if content:
-                d["content"] = content
-            else:
-                fetch_errors.append({"doc_path": d.get("doc_path") or d.get("doc_id") or "",
-                                     "error": f"fetch failed: {err}"})
-        docs = [d for d in docs if (d.get("content") or "").strip()]
-        if not docs and fetch_errors:
-            return _j({"status": "unavailable", "real_engine": False, "survivors": [],
-                       "evidence_pack": "",
-                       "errors": [{"error": "all reference fetches failed (fail-closed)"}] + fetch_errors})
-
-    # ── 独立相关性预检（BGE-M3，跨语言）────────────────────────────────────
-    # Laya 是单语证据模型：中文 query 对英文库会把 0.9 量级的 "yes" 洒到
-    # 不相关文档（BUG-04）。这里先用平台多语向量给「库内是否存在相关文档」
-    # 一个独立判定：无文档过阈值 → 直接拒答，不进入 Laya；有文档过阈值 →
-    # 只用这些文档判卷，并按向量相关度重排 survivor（门控分数不再决定排序）。
-    # 向量通道不可用时跳过预检（保持旧行为），响应里如实标注。
-    relevance: dict[str, float] = {}
-    relevance_error = ""
-    if relevance_check and docs:
-        paths = [str(d.get("doc_path") or "") for d in docs if d.get("doc_path")]
-        kb_ids = {str(d.get("kb_id") or "") for d in docs if d.get("kb_id")}
-        # doc_path 常是裸文件名（gan.md），而 Chroma 元数据是全路径；用 doc_paths
-        # 过滤会全部失配（实测 relevance=空）。单一 KB 时按 kb_id 检索，再把
-        # 命中同时按全路径和 basename 建索引。
-        scope_kb = next(iter(kb_ids)) if len(kb_ids) == 1 else ""
-        if paths:
-            try:
-                vr = await _client().vector_search(
-                    query, kb_id=scope_kb,
-                    top_k=max(20, len(paths) * 5),
-                    score_threshold=0.01)
-                if isinstance(vr, dict) and vr.get("success"):
-                    for hit in vr.get("results") or []:
-                        p = str(hit.get("doc_path") or "").replace("\\", "/")
-                        if not p:
-                            continue
-                        score = float(hit.get("score") or 0.0)
-                        relevance[p] = max(relevance.get(p, 0.0), score)
-                        base = p.rsplit("/", 1)[-1]
-                        relevance["@" + base] = max(relevance.get("@" + base, 0.0), score)
-                else:
-                    relevance_error = str((vr or {}).get("error") or "vector_search_failed")[:160]
-            except Exception as exc:  # noqa: BLE001 — 预检失败不阻断 Laya
-                relevance_error = str(exc)[:160]
-        if relevance:
-            def _rel(d: dict) -> float:
-                p = str(d.get("doc_path") or "").replace("\\", "/")
-                return max(relevance.get(p, 0.0),
-                           relevance.get("@" + p.rsplit("/", 1)[-1], 0.0))
-            relevant = [d for d in docs if _rel(d) >= relevance_threshold]
-            if not relevant and len(kb_ids) == 1:
-                top = sorted(((k, v) for k, v in relevance.items() if not k.startswith("@")),
-                             key=lambda kv: -kv[1])[:8]
-                return _j({
-                    "status": "not_found", "real_engine": True,
-                    "engine": "laya+bge-m3", "criterion": criterion,
-                    "threshold": threshold,
-                    "relevance_threshold": relevance_threshold,
-                    "reason": "no_relevant_document",
-                    "scored_count": 0, "survivor_count": 0, "docs_with_yes": 0,
-                    "survivors": [], "evidence_pack": "",
-                    "relevance": [{"doc_path": p, "score": round(s, 4)}
-                                  for p, s in top],
-                    "note": ("BGE-M3 found no document above relevance_threshold; "
-                             "refused before Laya scoring."),
-                })
-            if relevant:
-                # 单 KB：只用相关文档判卷；跨 KB：保留全部文档，相关度仅用于排序
-                # （全局 top-k 可能没覆盖所有候选，不能据此丢弃文档）。
-                if len(kb_ids) == 1:
-                    docs = relevant
-            for d in docs:
-                d["_relevance"] = _rel(d)
-
-    # ── 阶段 2+多任务修复：常驻 worker 优先，且**跳过机器文件锁** ──
-    # worker 内部队列天然串行（多实例判卷在同一队列排队），文件锁只为
-    # spawn 兜底路径存在。实测教训（2026-10-07 S6 并发测试）：持锁客户端
-    # 被杀会留下孤儿锁，stale 900s 窗口内全部判卷 busy——多任务场景不可接受。
-    # 锁的防显存耗尽语义由 worker 单进程 + 队列接管（2026-09-28 事故的根因
-    # 是多 GPU 子进程并发，worker 模式下不存在）。
-    manifest = {"query": query, "engine": "laya", "criterion": criterion,
-                "threshold": threshold, "max_segment_chars": 3000,
-                "max_evidence_chars": max_evidence_chars,
-                # BUG-04: 文档级相对裁剪（best-0.10）只在本工具默认开启；
-                # complete_recall CLI 保持旧的绝对阈值行为。
-                "doc_relative_margin": 0.10, "doc_top_k_floor": 3,
-                "require_lexical_anchor": True,
-                "knowledge_bases": [], "documents": docs}
-    worker_verdict = await asyncio.to_thread(_worker_judge, manifest)
-    if isinstance(worker_verdict, dict) and "jev" in worker_verdict:
-        raw = _j(worker_verdict)
-    else:
-        # Machine-wide guard（仅 spawn 兜底路径）: the in-process lock only
-        # serializes THIS instance, but every harness session runs its own
-        # kb-mcp. Two sessions judging concurrently = two GPU torch processes
-        # = the commit exhaustion that fail-closed the machine on 2026-09-28.
-        jlock = _lock_path(".laya_judge.lock")
-        got_machine_lock = _acquire_file_lock(jlock, stale_s=900, poll_s=2, wait_s=600)
-        if not got_machine_lock:
-            return _j({"status": "unavailable", "real_engine": False, "survivors": [],
-                       "evidence_pack": "",
-                       "errors": [{"error": "laya_judge_busy: another session holds the "
-                                            "machine-wide judge lock (waited 600s); "
-                                            "retry once later or report the blind spot"}]})
-        try:
-            async with _laya_judge_lock:
-                raw = await asyncio.to_thread(
-                    _laya_judge_impl, query, docs, criterion, threshold, 3000, max_evidence_chars)
-        finally:
-            _release_file_lock(jlock)
-    if not include_text:
-        try:
-            verdict = json.loads(raw)
-        except Exception:
-            return raw  # non-JSON error payload — pass through untouched
-        # Success payload = complete_recall.run_manifest wrapper:
-        # {jev:{status,real_engine,criterion,threshold,scores,...}, survivors[],
-        #  result_list, evidence_pack, provenance, catalog, unscanned, ...}
-        # (no top-level "status" — that key only exists on error payloads).
-        if isinstance(verdict, dict) and isinstance(verdict.get("jev"), dict):
-            jev = verdict["jev"]
-            survivors_in = verdict.get("survivors") or jev.get("survivors") or []
-
-            # 有 BGE-M3 预检时按「文档相关度 → Laya 分数」排序：Laya 只负责
-            # 段落准入，不再决定文档顺序（跨语言下它的排序不可靠）。
-            doc_rel = {(str(d.get("doc_path") or "")).replace("\\", "/"): float(d.get("_relevance") or 0.0)
-                       for d in docs}
-            if relevance:
-                survivors_in = sorted(
-                    survivors_in,
-                    key=lambda s: (-doc_rel.get(str(s.get("doc_path") or "").replace("\\", "/"), 0.0),
-                                   -float(s.get("score") or 0.0)))
-
-            def _prov(s: dict) -> dict:
-                return {k: s.get(k) for k in
-                        ("kb_id", "doc_id", "doc_path", "candidate_id",
-                         "part_index", "section_path", "start_line",
-                         "end_line", "score") if k in s}
-
-            survivors = [_prov(s) for s in survivors_in]
-            docs_yes = {json.dumps([s.get("kb_id"), s.get("doc_path")], ensure_ascii=False)
-                        for s in survivors_in}
-            compact = {
-                "status": jev.get("status", "ok"),
-                "real_engine": jev.get("real_engine"),
-                "real_jev": jev.get("real_jev"),
-                "engine": verdict.get("engine") or jev.get("engine"),
-                "backend": jev.get("backend"),
-                "criterion": jev.get("criterion") or verdict.get("criterion"),
-                "threshold": jev.get("threshold"),
-                "candidate_count": verdict.get("candidate_count"),
-                "scored_count": len(jev.get("scores") or []),
-                "survivor_count": len(survivors),
-                "docs_with_yes": len(docs_yes),
-                "gate": jev.get("gate"),
-                "doc_relative_cut": jev.get("doc_relative_cut"),
-                "survivors": survivors,
-                "evidence_pack": verdict.get("evidence_pack", ""),
-                "relevance_check": bool(relevance),
-                "relevance_threshold": relevance_threshold if relevance_check else None,
-                "relevance_error": relevance_error or None,
-                "errors": (jev.get("errors") or []) + fetch_errors,
-                "note": "compact verdict (include_text=false): segment text and "
-                        "per-segment result_list omitted; re-run with "
-                        "include_text=true or kb_doc_read the survivors for text",
-            }
-            return _j(compact)
-        return raw  # error payload or unknown shape — pass through untouched
-    return raw
-
-
 # ---------- entry ----------
-def _ensure_laya_worker(timeout_s: float = 120.0) -> bool:
-    """阶段 2：常驻判卷 worker 探活 + 分离拉起（plan：单批 10-12s → 1-2s）。
-
-    worker 独立进程跑在 backend/.venv（laya SDK + torch 所在环境），端口绑定
-    即单例锁。模型加载 ~10-40s 在启动预热里完成，第一批判卷即热。
-    """
-    import urllib.request
-    try:
-        with urllib.request.urlopen(f"{_LAYA_WORKER_URL}/health", timeout=2) as resp:
-            if resp.status == 200:
-                print(f"[kb-mcp]   laya-worker: OK ({_LAYA_WORKER_URL})", file=sys.stderr)
-                return True
-    except Exception:  # noqa: BLE001 — not running → launch
-        pass
-
-    py = Path(__file__).resolve().parents[1] / "backend" / ".venv" / "Scripts" / "python.exe"
-    me = Path(__file__).resolve()
-    if not py.exists():
-        print("[kb-mcp]   laya-worker: backend/.venv missing — skip", file=sys.stderr)
-        return False
-    print("[kb-mcp]   laya-worker: not running → launching resident worker…", file=sys.stderr)
-    flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
-    import subprocess
-    subprocess.Popen(
-        [str(py), str(me.parent / "laya_worker.py")],
-        cwd=str(me.parent), creationflags=flags,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    deadline = time.time() + timeout_s
-    while time.time() < deadline:
-        time.sleep(3)
-        try:
-            with urllib.request.urlopen(f"{_LAYA_WORKER_URL}/health", timeout=2) as resp:
-                if resp.status == 200:
-                    print(f"[kb-mcp]   laya-worker: ready ({time.time()-deadline+timeout_s:.0f}s)", file=sys.stderr)
-                    return True
-        except Exception:  # noqa: BLE001
-            continue
-    print("[kb-mcp]   laya-worker: not ready after timeout — judges fall back to spawn", file=sys.stderr)
-    return False
-
-
 def main():
     _startup_health_check_and_launch()
-    try:
-        _ensure_laya_worker()
-    except Exception as exc:  # noqa: BLE001 — worker is an accelerator, never a blocker
-        print(f"[kb-mcp]   laya-worker: ensure failed ({exc}) — spawn fallback stays", file=sys.stderr)
     if "--http" in sys.argv:
         # SSE mode: port via KB_MCP_HTTP_PORT (the SDK FastMCP does not read
         # FASTMCP_PORT env, and 8000 collides with other dev services).

@@ -283,7 +283,7 @@ def check_stdio_server(name: str, cfg: dict) -> dict:
             raise RuntimeError("tools/list returned zero tools")
         out.update(ok=True, tools=len(tools),
                    sample=[t for t in tools if t in
-                           ("kb_list", "kb_search_vector", "kb_doc_read", "kb_laya_judge")],
+                           ("kb_list", "kb_search_vector", "kb_doc_read", "kb_hier_search")],
                    seconds=round(time.perf_counter() - t0, 1))
     except Exception as exc:  # noqa: BLE001 — keep diagnostics non-sensitive
         out["error"] = (str(exc) if isinstance(exc, (RuntimeError, TimeoutError))

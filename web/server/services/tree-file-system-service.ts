@@ -1448,11 +1448,10 @@ export class TreeFileSystemService {
     // Metadata-miss fallback: files written to disk WITHOUT tree registration
     // (experience docs are created by the backend experience service and never
     // synced into .tree-fs.json) were unreadable through /api/kb/document —
-    // the Laya judge's server-side reference fetch rides this endpoint, so
-    // every unregistered hit was fail-closed out of retrieval (measured
-    // 2026-10-05: 10 experience docs across 9 KBs, whole judge batches
-    // dropped). readDocument() resolves by path on disk anyway, so accept a
-    // physically-existing, storage-root-contained file the metadata lost.
+    // server-side retrieval readers ride this endpoint, so every unregistered
+    // doc was dropped from retrieval (measured 2026-10-05: 10 experience docs
+    // across 9 KBs). readDocument() resolves by path on disk anyway, so accept
+    // a physically-existing, storage-root-contained file the metadata lost.
     return (await this.existsUnregistered(resolved)) ? resolved : null
   }
 

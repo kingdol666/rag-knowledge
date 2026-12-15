@@ -22,20 +22,19 @@ description: "Smart incremental installation wizard for the RAG Knowledge Platfo
 | 4 | 5 | Project dependencies: install only missing backend/web/mcp/cli | [incremental-install.md](references/incremental-install.md) §Project Dependencies |
 | 4a | 5 | GPU-adaptive torch install + mandatory match verification | [gpu-and-torch.md](references/gpu-and-torch.md) §Install |
 | 5 | 6 | Model download: only missing BGE-M3 / MinerU | [incremental-install.md](references/incremental-install.md) §Models |
-| 5b | — | Laya decision engine (GPU, hosted in the MinerU venv) | below |
 | 6 | 7 | Configuration: ask only about missing items; write config.yml + .env | [configuration.md](references/configuration.md) §Phase 6 |
 | 6b | 7b | MinerU deployment mode: remote API (default) / local; verify health | [mineru-mode.md](references/mineru-mode.md) |
 | 7 | 8 | ragctl registration: skip if already registered | [configuration.md](references/configuration.md) §Phase 7 |
 | 8 | 9 | MCP registration: optional; skipped by default | [configuration.md](references/configuration.md) §Phase 8 |
 | 9 | 10 | Neo4j (local install, no Docker needed): skip if running | [neo4j-local.md](references/neo4j-local.md) |
 | 10 | 11 | Service startup: skip if already healthy | `ragctl up` |
-| 11 | 12 | Full-chain validation: health + MCP pre-check + torch match + Laya device | below |
+| 11 | 12 | Full-chain validation: health + MCP pre-check + torch match | below |
 
 Phase 2 skip condition: if Phase 1's `ragctl check` runs successfully (CWD is already inside the project), `<RAG_ROOT>` is determined — skip Phase 2.
 
 ## Fast path (Phase 1c)
 
-After `ragctl check`, if ALL of the following hold → jump straight to Phase 11 validation; install/download/ask nothing: core deps ✅ (uv, Node ≥18, Python 3.12) · project files ✅ (config.yml, .env, backend, web, kb-mcp) · deps ✅ (backend/.venv, web/node_modules, kb-mcp/.venv) · `node scripts/detect_gpu.cjs --verify-torch` → `torch_match: ok` · BGE-M3 cached (snapshots/ contains pytorch_model.bin > 1GB) · Laya ✅ (Phase 5b skip condition) · services running (backend + web healthy). Report: "Environment fully ready — no install/download needed; verifying connectivity (Phase 11)."
+After `ragctl check`, if ALL of the following hold → jump straight to Phase 11 validation; install/download/ask nothing: core deps ✅ (uv, Node ≥18, Python 3.12) · project files ✅ (config.yml, .env, backend, web, kb-mcp) · deps ✅ (backend/.venv, web/node_modules, kb-mcp/.venv) · `node scripts/detect_gpu.cjs --verify-torch` → `torch_match: ok` · BGE-M3 cached (snapshots/ contains pytorch_model.bin > 1GB) · services running (backend + web healthy). Report: "Environment fully ready — no install/download needed; verifying connectivity (Phase 11)."
 
 ## Phase 0 + 1 — GPU detection, then audit
 
@@ -52,15 +51,6 @@ Extract ✅/⚠️/❌ from the output; classify into core dependencies / projec
 ## Phase 5 — Incremental Model Download
 
 BGE-M3: verify the cache (snapshots/ contains pytorch_model.bin > 1GB) → skip if valid, otherwise `ragctl model --source <source>`. MinerU: `curl localhost:<port>/api/v1/mineru/status` → skip if `available:true`, otherwise `ragctl mineru-model`. Cache verification logic: [incremental-install.md](references/incremental-install.md) §Models.
-
-## Phase 5b — Laya Decision Engine (GPU, hosted in the MinerU venv)
-
-The three retrieval modes (A vector-first / B librarian / C parallel-A+B) judge every segment with the Laya engine; since 2026-09-27 it is hosted in `backend/.venv` — which already carries GPU torch, and Laya auto-selects CUDA when available (single-segment verdict ≈0.05s vs ~2s on CPU). **Skip condition**: the backend/.venv python can `import laya` AND `model/laya/model.safetensors` exists AND the GPU verdict smoke (step 3) passes.
-1. **Package**: `uv pip install --python backend/.venv/Scripts/python.exe laya==0.3.20` (torch/transformers<5/numpy/hub/safetensors already in the MinerU env).
-2. **Model**: `python scripts/ensure_laya_model.py` (idempotent; repo-local `model/laya`, skipped when complete).
-3. **GPU verdict smoke (mandatory)**: under the backend/.venv python, import jev_filter (librarian scripts dir on sys.path) and print `jev_filter._load_laya().device` — expect `cuda`; if `cpu`, re-check Phase 4a torch CUDA match.
-
-**Interpreter rule (fail-closed)**: all judging scripts (search `vector_jev_search`, librarian `complete_recall`/`jev_filter`, hybrid `hybrid_search`, parallel orchestrator `scripts/124_mode_c_parallel.py`) MUST run under the backend/.venv python — runners resolve it automatically (`resolve_laya_python()`, override with `RAG_LAYA_PYTHON`); a bare `python` without `laya` fails closed with `JevUnavailable`, never silent degradation.
 
 ## Phase 6b — MinerU Deployment Mode (remote API default / local)
 
@@ -83,11 +73,10 @@ mcp__kb-mcp__kb_project_status()          # ready==true = double-healthy; ready=
 mcp__kb-mcp__kb_list(lightweight=true)    # smoke: MCP↔backend returns real data (non-empty, non-error)
 mcp__kb-mcp__backend_status()             # backend + MinerU availability
 node scripts/detect_gpu.cjs --verify-torch   # torch_match: ok
-backend/.venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'.claude/skills/knowledgebase-librarian/scripts'); import jev_filter; print(jev_filter._load_laya().device)"   # expect: cuda
 ```
 Full pre-flight flow: [mcp-preflight-check.md](../knowledgebase/references/mcp-preflight-check.md).
 
-Completion report: component ✅ lines (Backend / Web / Neo4j if enabled / MinerU if enabled / Laya GPU verdict), GPU + torch version, RAG_ROOT + storage path, the incremental actions actually performed this run (installs/downloads/skips), ragctl command list (status/up/down/logs/check/version/update), Web UI URL — and it must name the Phase 11 checks actually performed, including `mcp__kb-mcp__kb_project_status` (ready==true).
+Completion report: component ✅ lines (Backend / Web / Neo4j if enabled / MinerU if enabled), GPU + torch version, RAG_ROOT + storage path, the incremental actions actually performed this run (installs/downloads/skips), ragctl command list (status/up/down/logs/check/version/update), Web UI URL — and it must name the Phase 11 checks actually performed, including `mcp__kb-mcp__kb_project_status` (ready==true).
 
 ## Never
 
