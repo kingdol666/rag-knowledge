@@ -43,18 +43,46 @@ interface BackendHarness {
   hint?: string
 }
 
+// R9 fix (P-10): the Python backend probes every engine CLI (`--version`,
+// 2-10s each) on a cold cache. The old 20s timeout aborted before the backend
+// answered, so this endpoint reported `backend_reachable:false` on cold/warm
+// boundaries. Now: 45s timeout, 60s positive cache (per backend URL), 5s
+// negative cache and single-flight de-duplication of concurrent callers.
+type BackendPayload = { default?: string; harnesses?: BackendHarness[] }
+const BACKEND_TIMEOUT_MS = 45_000
+const BACKEND_CACHE_TTL_MS = 60_000
+const BACKEND_NEGATIVE_TTL_MS = 5_000
+let backendCache: { at: number; url: string; ok: boolean; payload: BackendPayload | null } | null = null
+let backendInflight: { url: string; promise: Promise<BackendPayload | null> } | null = null
+
+async function fetchBackendHarnesses(backendUrl: string): Promise<BackendPayload | null> {
+  if (backendCache && backendCache.url === backendUrl) {
+    const age = Date.now() - backendCache.at
+    if (backendCache.ok && age < BACKEND_CACHE_TTL_MS) return backendCache.payload
+    if (!backendCache.ok && age < BACKEND_NEGATIVE_TTL_MS) return null
+  }
+  if (backendInflight && backendInflight.url === backendUrl) return backendInflight.promise
+  const promise = (async (): Promise<BackendPayload | null> => {
+    try {
+      const payload = await $fetch<BackendPayload>(`${backendUrl}/api/v1/meditation/harnesses`, {
+        timeout: BACKEND_TIMEOUT_MS,
+      })
+      backendCache = { at: Date.now(), url: backendUrl, ok: true, payload }
+      return payload
+    } catch {
+      backendCache = { at: Date.now(), url: backendUrl, ok: false, payload: null }
+      return null
+    } finally {
+      if (backendInflight && backendInflight.promise === promise) backendInflight = null
+    }
+  })()
+  backendInflight = { url: backendUrl, promise }
+  return promise
+}
+
 export default defineEventHandler(async () => {
   const backendUrl = getDynamicBackendUrl()
-
-  let backendPayload: { default?: string; harnesses?: BackendHarness[] } | null = null
-  try {
-    backendPayload = await $fetch<{ default?: string; harnesses?: BackendHarness[] }>(
-      `${backendUrl}/api/v1/meditation/harnesses`,
-      { timeout: 20000 },
-    )
-  } catch {
-    backendPayload = null
-  }
+  const backendPayload = await fetchBackendHarnesses(backendUrl)
 
   const backendById = new Map<string, BackendHarness>()
   for (const h of backendPayload?.harnesses || []) backendById.set(h.id, h)

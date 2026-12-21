@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,11 +13,15 @@ from app.models.search_models import (
     BatchIndexDocumentRequest,
     BatchVectorSearchRequest,
     ContextRequest,
+    EmbedTextRequest,
     IndexDocumentRequest,
     ReindexRequest,
+    RerankRequest,
     TwoStageSearchRequest,
     VectorSearchRequest,
 )
+from app.services.embedding_service import EmbeddingService
+from app.services.reranker_service import RerankerService
 from app.services.storage_reader_service import storage_reader, StorageReaderService
 from app.services.two_stage_search_service import (
     PrimarySearchUnavailable, _vector_runner, two_stage_search_service,
@@ -190,6 +195,7 @@ async def two_stage_search(req: TwoStageSearchRequest) -> dict[str, Any]:
             balance_kbs=req.balance_kbs,
             graph_budget_ms=req.graph_budget_ms,
             vector_budget_ms=req.vector_budget_ms,
+            allow_scope_fallback=req.allow_scope_fallback,
         )
     except PrimarySearchUnavailable as exc:
         if exc.status == "capacity_exhausted":
@@ -198,6 +204,64 @@ async def two_stage_search(req: TwoStageSearchRequest) -> dict[str, Any]:
         raise HTTPException(503, "Primary search wait timed out; synchronous work may still be running",
                             headers={"Retry-After": "1"}) from exc
     return {"success": True, **result}
+
+
+@router.post("/rerank")
+async def rerank(req: RerankRequest) -> dict[str, Any]:
+    """Cross-encoder 重排：对 GHR 内容门保留的候选 chunk 打分（0..1）。
+
+    `scores` 与 `candidates` 一一对应（含空文本，分数为 0），`ranking` 是按分数
+    降序的下标。重排模型不可用时返回 503 `reranker_unavailable`，由调用方降级。
+    """
+    texts = [str(t) for t in (req.candidates or [])]
+    if not texts:
+        return {"success": True, "model": RerankerService.model_name(),
+                "scores": [], "ranking": [], "count": 0, "ms": 0.0}
+    if not RerankerService.is_available():
+        raise HTTPException(503, detail={
+            "error": "reranker_unavailable",
+            "detail": "reranker is disabled or its model could not be loaded",
+            "retrieval": {"degraded": True, "degraded_reasons": ["reranker_unavailable"]},
+        })
+    t0 = time.perf_counter()
+    scores = await asyncio.to_thread(RerankerService.rerank, req.query, texts)
+    ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    if scores is None or len(scores) != len(texts):
+        raise HTTPException(503, detail={
+            "error": "reranker_failed",
+            "detail": "reranker inference failed; caller should keep its ordering",
+            "retrieval": {"degraded": True, "degraded_reasons": ["reranker_failed"]},
+        })
+    order = sorted(range(len(scores)), key=lambda i: (-scores[i], i))
+    if req.top_n:
+        order = order[: int(req.top_n)]
+    return {"success": True, "model": RerankerService.model_name(),
+            "scores": [round(float(s), 6) for s in scores],
+            "ranking": order, "count": len(scores), "ms": ms}
+
+
+@router.post("/embed")
+async def embed_texts(req: EmbedTextRequest) -> dict[str, Any]:
+    """任意文本向量化（与向量索引同一模型，L2 归一化；点积即余弦）。
+
+    供 kb-mcp 的 GHR 目录发现计算 query↔目录卡相似度。
+    """
+    texts = [str(t)[:2000] for t in (req.texts or [])]
+    if not texts:
+        return {"success": True, "model": config.embedding_model_name,
+                "dimensions": 0, "embeddings": [], "count": 0, "ms": 0.0}
+    t0 = time.perf_counter()
+    vecs = await asyncio.to_thread(EmbeddingService.embed, texts)
+    ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    if not vecs or len(vecs) != len(texts):
+        raise HTTPException(503, detail={
+            "error": "embedding_unavailable",
+            "detail": "embedding model unavailable",
+            "retrieval": {"degraded": True, "degraded_reasons": ["embedding_unavailable"]},
+        })
+    return {"success": True, "model": config.embedding_model_name,
+            "dimensions": len(vecs[0]), "embeddings": vecs,
+            "count": len(vecs), "ms": ms}
 
 
 @router.post("/context")
@@ -615,11 +679,17 @@ async def reindex(req: ReindexRequest) -> dict[str, Any]:
 
 @router.get("/stats")
 async def search_stats(kb_id: str | None = None) -> dict[str, Any]:
-    """向量索引统计。"""
+    """向量索引统计。
+
+    R9 fix (P-05): get_stats() walks every collection calling count() under
+    the Chroma lock — run it in the threadpool instead of the event loop so a
+    slow stats sweep cannot stall /api/v1/health or other requests.
+    """
     vs = _get_vs()
     if not vs:
         return {"success": True, "stats": {}}
-    return {"success": True, "stats": vs.get_stats(kb_id)}
+    stats = await asyncio.to_thread(vs.get_stats, kb_id)
+    return {"success": True, "stats": stats}
 
 
 @router.delete("/kb/{kb_id}", dependencies=[Depends(verify_token)])
@@ -643,12 +713,18 @@ async def delete_kb_vectors(kb_id: str, kb_path: str = "", path_only: bool = Fal
         return {"success": True, "kb_id": kb_id, "kb_path": kb_path,
                 "cleaned": [], "note": "vector service not ready — nothing to delete"}
     cleaned = []
-    for cand in candidates:
+    # The split-brain sweep (ancestor collections, see VectorService.delete_kb)
+    # runs ONCE per request — on the last candidate — instead of once per
+    # candidate; and the Chroma work runs off the event loop: measured
+    # 2026-12-19, deleting 56 KBs inline blocked every request (health
+    # included) for 30+ minutes.
+    last = len(candidates) - 1
+    for i, cand in enumerate(candidates):
         try:
             if path_only:
-                vs.delete_kb_path_only(cand)
+                await asyncio.to_thread(vs.delete_kb_path_only, cand)
             else:
-                vs.delete_kb(cand, kb_path=kb_path)
+                await asyncio.to_thread(vs.delete_kb, cand, kb_path if i == last else "")
             cleaned.append(cand)
             logger.info("Deleted vector collection for %s (path_only=%s)", cand, path_only)
         except Exception as e:
@@ -686,5 +762,9 @@ async def delete_document_vectors(
             logger.info("Deleted vector chunks for %s in %s", doc_path, kb_id)
         except Exception as e:
             logger.warning("delete_document vectors failed for %s: %s", doc_path, e)
+    # A moved/renamed document keeps its old path in the BM25 keyword index
+    # unless the index is invalidated. GHR's two_stage lane would otherwise
+    # keep returning the removed old-path document until the next full rebuild.
+    two_stage_search_service.invalidate_keyword_index()
     return {"success": True, "kb_id": kb_id, "doc_path": doc_path,
             "cleaned": deleted_chunks}

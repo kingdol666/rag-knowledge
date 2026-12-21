@@ -11,7 +11,8 @@
  * retrieval or ingestion steps itself.
  *
  * Selectable knobs (all optional except prompt, see GET /api/kb/agent/meta):
- *   harness    — engine id, default `claude` (in-process Claude Agent SDK)
+ *   harness    — engine id, default `KB_AGENT_DEFAULT_HARNESS` env or `omp`
+ *                (see utils/kb-agent-defaults.ts)
  *   permission — mode id, default `bypassPermissions` (highest: unattended,
  *                no human to answer prompts on a machine-to-machine call)
  *   mode       — `sync` (default): hold the HTTP request until the turn
@@ -36,9 +37,10 @@ import { defineEventHandler, createError, readBody } from 'h3'
 import { randomUUID } from 'crypto'
 import { engineTurn, getEngine, normalizeEngine, getChatMeta } from '~/server/engines'
 import { getProjectRoot } from '~/server/utils/claude-config'
-import { buildAgentChatPreamble } from '~/server/utils/kb-instruction'
+import { buildAgentChatPreamble, buildOmpKbToolHint } from '~/server/utils/kb-instruction'
 import { registerTask, settleTask } from '~/server/utils/agent-task-registry'
-import { normalizeKbMcpToolName } from '~/server/utils/kb-mcp-tools'
+import { extractKbMcpToolsFromValue, normalizeKbMcpToolName } from '~/server/utils/kb-mcp-tools'
+import { DEFAULT_KB_AGENT_HARNESS, DEFAULT_KB_AGENT_PERMISSION } from '~/server/utils/kb-agent-defaults'
 
 interface AgentChatBody {
   prompt?: string
@@ -53,8 +55,8 @@ interface AgentChatBody {
 const DEFAULT_TIMEOUT_MS = 600_000
 const MAX_TIMEOUT_MS = 600_000
 const MAX_PROMPT_CHARS = 16_000
-const DEFAULT_HARNESS = 'claude'
-const DEFAULT_PERMISSION = 'bypassPermissions'
+const DEFAULT_HARNESS = DEFAULT_KB_AGENT_HARNESS
+const DEFAULT_PERMISSION = DEFAULT_KB_AGENT_PERMISSION
 
 /** Full-native toolset: the KB agent may use its skills (Skill/Task), repo
  *  reads, and every mounted MCP server. Only ToolSearch is banned — a pure
@@ -103,14 +105,24 @@ async function executeTurn(req: TurnRequest): Promise<Record<string, any>> {
       allowedTools: AGENT_TOOLS,
       disallowedTools: AGENT_DISALLOWED,
       maxTurns: 40,
-      fullPromptText: buildAgentChatPreamble() + req.task,
+      // OMP reaches kb-mcp through the kb_mcp namespace (OMP ≥19.8): name the
+      // call form so the first turn is a retrieval, not namespace discovery.
+      fullPromptText: buildAgentChatPreamble()
+        + (req.engine === 'omp' ? buildOmpKbToolHint() : '') + req.task,
       requireKbMcp: true,
       signal: abort.signal,
     })) {
       if (msg.type === 'assistant') {
         for (const block of (msg.message?.content ?? []) as Array<Record<string, any>>) {
           if (block?.type === 'tool_use' && block?.name) {
-            toolsUsed.push(normalizeKbMcpToolName(block.name) || String(block.name))
+            const direct = normalizeKbMcpToolName(block.name)
+            const embedded = direct ? [] : extractKbMcpToolsFromValue(block.input)
+            if (embedded.length) {
+              // OMP virtual-device calls carry the real MCP tool in arguments.
+              for (const kbName of embedded) toolsUsed.push(kbName)
+            } else {
+              toolsUsed.push(direct || String(block.name))
+            }
           }
           if (block?.type === 'text' && block?.text) {
             partialText += String(block.text)
@@ -133,7 +145,9 @@ async function executeTurn(req: TurnRequest): Promise<Record<string, any>> {
       error: timedOut
         ? `agent turn timed out after ${req.timeoutMs}ms`
         : `agent turn failed: ${errText}`,
-      hint: '确认 web 层已配置 ANTHROPIC_API_KEY 且 kb-mcp 可用',
+      hint: /ECONNREFUSED|Connection refused/i.test(errText) && req.engine === 'claude'
+        ? 'claude harness 依赖本机 Claude 代理(ANTHROPIC_BASE_URL,常见为 127.0.0.1:15721)运行;改传 harness=omp(或设 KB_AGENT_DEFAULT_HARNESS=omp)即可,无需该代理'
+        : '确认所选 harness 可用(GET /api/harnesses)且 kb-mcp 可用;默认 harness 可用 KB_AGENT_DEFAULT_HARNESS 环境变量配置',
       ...(partialText.trim() ? { partial_text: partialText.trim() } : {}),
       ...(toolsUsed.length ? { tools_used: toolsUsed } : {}),
     }

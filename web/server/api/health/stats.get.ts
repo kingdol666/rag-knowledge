@@ -28,18 +28,10 @@ export default defineEventHandler(async (): Promise<HealthStats> => {
     graph: { node_count: 0, edge_count: 0 },
   }
 
-  // 1. Backend health
   const backendUrl = getDynamicBackendUrl()
-  try {
-    const resp = await $fetch<{ status: string }>(`${backendUrl}/api/v1/health`, {
-      timeout: 3000,
-    }).catch(() => null)
-    result.backend = { status: resp ? 'healthy' : 'unreachable', port: backendUrl.split(':').pop() }
-  } catch {
-    result.backend = { status: 'down', port: backendUrl.split(':').pop() }
-  }
+  const backendPort = backendUrl.split(':').pop()
 
-  // 2. KB + doc count from local storage (use runtime-paths for correct resolution in Nitro dev mode)
+  // 1. KB + doc count from local storage (sync, cheap — no network)
   const treePath = join(getTreeStorageAbsolutePath(), '.tree-fs.json')
   try {
     if (existsSync(treePath)) {
@@ -58,37 +50,37 @@ export default defineEventHandler(async (): Promise<HealthStats> => {
     }
   } catch { /* storage not available */ }
 
-  // 3. Graph stats + health from backend
-  try {
-    const gStats = await $fetch<{ success?: boolean; stats?: { node_count?: number; edge_count?: number } }>(
-      `${backendUrl}/api/v1/graph/stats`, { timeout: 3000 }
-    ).catch(() => null)
-    if (gStats?.success && gStats.stats) {
-      result.graph.node_count = gStats.stats.node_count || 0
-      result.graph.edge_count = gStats.stats.edge_count || 0
-    }
-    const gHealth = await $fetch<{ success?: boolean; health?: { available?: boolean } }>(
-      `${backendUrl}/api/v1/graph/health`, { timeout: 2000 }
-    ).catch(() => null)
-    result.neo4j.available = !!(gHealth?.success && gHealth?.health?.available)
-  } catch { /* graph not available */ }
+  // 2-3b. Backend-dependent probes run IN PARALLEL (R9 fix P-15): the old
+  // serial chain waited up to 3+3+2+3 = 11s on a slow backend and always
+  // reported degraded/0-coverage because the later probes timed out.
+  const settle = <T,>(p: Promise<T>) =>
+    p.then((value) => ({ ok: true as const, value })).catch(() => ({ ok: false as const, value: null }))
+  const [healthR, gStatsR, gHealthR, sStatsR] = await Promise.all([
+    settle($fetch<{ status: string }>(`${backendUrl}/api/v1/health`, { timeout: 5000 })),
+    settle($fetch<{ success?: boolean; stats?: { node_count?: number; edge_count?: number } }>(`${backendUrl}/api/v1/graph/stats`, { timeout: 5000 })),
+    settle($fetch<{ success?: boolean; health?: { available?: boolean } }>(`${backendUrl}/api/v1/graph/health`, { timeout: 5000 })),
+    settle($fetch<{ success?: boolean; stats?: { collections?: Array<{ collection: string; chunk_count: number }> } }>(`${backendUrl}/api/v1/search/stats`, { timeout: 5000 })),
+  ])
 
-  // 3b. Vector coverage from backend search stats (collections with chunks)
-  try {
-    const sStats = await $fetch<{ success?: boolean; stats?: { collections?: Array<{ collection: string; chunk_count: number }> } }>(
-      `${backendUrl}/api/v1/search/stats`, { timeout: 3000 }
-    ).catch(() => null)
-    if (sStats?.success && sStats.stats?.collections && result.vector.total_docs > 0) {
-      const indexedKbs = sStats.stats.collections.filter(c => c.chunk_count > 0).length
-      if (result.storage.kb_count > 0) {
-        result.vector.indexed_docs = Math.round((indexedKbs / result.storage.kb_count) * result.vector.total_docs)
-        result.vector.indexed_docs = Math.min(result.vector.indexed_docs, result.vector.total_docs)
-      }
-      result.vector.coverage_pct = result.vector.total_docs > 0
-        ? Math.round((result.vector.indexed_docs / result.vector.total_docs) * 100)
-        : 0
+  result.backend = { status: healthR.ok && healthR.value ? 'healthy' : 'unreachable', port: backendPort }
+  const gStats = gStatsR.value
+  if (gStats?.success && gStats.stats) {
+    result.graph.node_count = gStats.stats.node_count || 0
+    result.graph.edge_count = gStats.stats.edge_count || 0
+  }
+  const gHealth = gHealthR.value
+  result.neo4j.available = !!(gHealth?.success && gHealth?.health?.available)
+  const sStats = sStatsR.value
+  if (sStats?.success && sStats.stats?.collections && result.vector.total_docs > 0) {
+    const indexedKbs = sStats.stats.collections.filter(c => c.chunk_count > 0).length
+    if (result.storage.kb_count > 0) {
+      result.vector.indexed_docs = Math.round((indexedKbs / result.storage.kb_count) * result.vector.total_docs)
+      result.vector.indexed_docs = Math.min(result.vector.indexed_docs, result.vector.total_docs)
     }
-  } catch { /* search stats not available */ }
+    result.vector.coverage_pct = result.vector.total_docs > 0
+      ? Math.round((result.vector.indexed_docs / result.vector.total_docs) * 100)
+      : 0
+  }
 
   // 4. Aggregate status
   if (result.backend.status === 'healthy' && result.vector.coverage_pct >= 50) {

@@ -4,17 +4,18 @@
  * Discovery surface for the KB system's outward-facing agent chat API
  * (POST /api/kb/agent/chat): which harnesses an external caller may select,
  * which permission modes each supports, and the defaults applied when the
- * caller omits them (harness=claude, permission=bypassPermissions — the
- * highest, unattended-friendly mode).
+ * caller omits them (harness = KB_AGENT_DEFAULT_HARNESS env or `omp`,
+ * permission=bypassPermissions — the highest, unattended-friendly mode).
  *
  * Auth: global web token middleware (Bearer), same as every /api/* route.
  */
 import { defineEventHandler } from 'h3'
 import { CHAT_CAPABLE_IDS, getChatMeta } from '~/server/engines'
 import { PERMISSION_MODES } from '~/server/utils/claude-config'
+import { DEFAULT_KB_AGENT_HARNESS, DEFAULT_KB_AGENT_PERMISSION } from '~/server/utils/kb-agent-defaults'
 
-const DEFAULT_HARNESS = 'claude'
-const DEFAULT_PERMISSION = 'bypassPermissions'
+const DEFAULT_HARNESS = DEFAULT_KB_AGENT_HARNESS
+const DEFAULT_PERMISSION = DEFAULT_KB_AGENT_PERMISSION
 
 export default defineEventHandler(async () => {
   const engines = CHAT_CAPABLE_IDS.map((id) => {

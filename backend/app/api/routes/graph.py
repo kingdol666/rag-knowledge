@@ -1,6 +1,7 @@
 """知识图谱 API 路由（v3 — 文档/KB/标签为中心，无 NER）。"""
 from __future__ import annotations
 
+import asyncio
 import logging
 from functools import wraps
 from typing import Any
@@ -74,15 +75,17 @@ def _handle_graph_unavailable(func):
 
 @router.get("/health")
 async def graph_health() -> dict[str, Any]:
-    """图谱依赖健康探测（永不抛错）。"""
-    return {"success": True, "health": graph_service.health()}
+    """图谱依赖健康探测（永不抛错）。同步 Neo4j 驱动调用放到线程池（P-05）。"""
+    health = await asyncio.to_thread(graph_service.health)
+    return {"success": True, "health": health}
 
 
 @router.get("/stats")
 @_handle_graph_unavailable
 async def graph_stats() -> dict[str, Any]:
     _guard_graph_enabled()
-    return {"success": True, "stats": graph_service.get_stats()}
+    stats = await asyncio.to_thread(graph_service.get_stats)
+    return {"success": True, "stats": stats}
 
 
 # ── 搜索查询 ───────────────────────────────────────────────────

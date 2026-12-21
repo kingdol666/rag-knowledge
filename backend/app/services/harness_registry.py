@@ -574,17 +574,21 @@ def wrap_windows_cmd(argv: list[str]) -> list[str]:
 # ── 可用性探测（与拉起同源；结果缓存 30s） ────────────────────────────
 
 _PROBE_CACHE: dict[str, dict] = {}
-_PROBE_CACHE_TTL = 30.0
-# 按 event loop 分键的探测锁（跨 loop 安全：测试/多 worker 各自持锁）
-_PROBE_LOCKS: dict[int, asyncio.Lock] = {}
+# R9 fix (P-10/P-20): cold probing spawns every engine CLI (~2s each); a 30s TTL
+# expired mid-request and every /api/harnesses call re-probed serially (32s
+# cold). 120s TTL + per-harness locks + concurrent probing keep the endpoint
+# well inside the web layer's 20s timeout.
+_PROBE_CACHE_TTL = 120.0
+# 按 (event loop, harness) 分键的探测锁（跨 loop 安全；不同引擎可并行探测）
+_PROBE_LOCKS: dict[tuple[int, str], asyncio.Lock] = {}
 
 
-def _probe_lock() -> asyncio.Lock:
-    loop = asyncio.get_running_loop()
-    lock = _PROBE_LOCKS.get(id(loop))
+def _probe_lock(harness_id: str) -> asyncio.Lock:
+    key = (id(asyncio.get_running_loop()), harness_id)
+    lock = _PROBE_LOCKS.get(key)
     if lock is None:
         lock = asyncio.Lock()
-        _PROBE_LOCKS[id(loop)] = lock
+        _PROBE_LOCKS[key] = lock
     return lock
 
 
@@ -621,7 +625,7 @@ async def probe_harness(harness_id: str, force: bool = False) -> dict:
     if cached and not force and now - cached.get("_probed_at", 0) < _PROBE_CACHE_TTL:
         return {k: v for k, v in cached.items() if not k.startswith("_")}
 
-    async with _probe_lock():
+    async with _probe_lock(harness_id):
         cached = _PROBE_CACHE.get(harness_id)
         if cached and not force and time.time() - cached.get("_probed_at", 0) < _PROBE_CACHE_TTL:
             return {k: v for k, v in cached.items() if not k.startswith("_")}
@@ -846,15 +850,20 @@ async def list_harnesses() -> list[dict[str, Any]]:
     """注册表全景（含实时可用性）—— API /harnesses 端点与前端下拉的数据源。
 
     available = installed && 无配置问题（前端据此灰显不可选项）。
+    各引擎并行探测（per-harness 锁 + 120s 缓存），冷探测从串行 ~32s 降到单个
+    最慢 CLI 的 ~2-10s。
     """
-    out = []
-    for hid in HARNESS_IDS:
-        entry = HARNESS_REGISTRY[hid]
+    async def _safe_probe(hid: str) -> dict:
         try:
-            probe = await probe_harness(hid)
-        except Exception as e:
+            return await probe_harness(hid)
+        except Exception as e:  # noqa: BLE001 — 单个引擎探测失败不影响目录
             logger.warning("probe %s failed: %s", hid, e)
-            probe = {"installed": False, "error": str(e)}
+            return {"installed": False, "error": str(e)}
+
+    probes = await asyncio.gather(*(_safe_probe(hid) for hid in HARNESS_IDS))
+    out = []
+    for hid, probe in zip(HARNESS_IDS, probes):
+        entry = HARNESS_REGISTRY[hid]
         installed = bool(probe.get("installed"))
         issues = configuration_issues(hid, probe) if installed else []
         out.append({
@@ -882,15 +891,16 @@ async def list_harnesses() -> list[dict[str, Any]]:
 async def startup_probe_all() -> dict[str, Any]:
     """启动时全量可用性检查：预热探测缓存 + 汇总（供 lifespan 与 /health 用）。
 
-    非 fatal：探测失败只记 warn，绝不阻塞服务启动。逐引擎串行 spawn
-    `--version`（各 10s 上限），全部完成通常 <30s。
+    非 fatal：探测失败只记 warn，绝不阻塞服务启动。逐引擎并行 spawn
+    `--version`（各 10s 上限），全部完成通常 <15s（R9：串行实测 32s）。
     """
-    results: dict[str, dict] = {}
-    for hid in HARNESS_IDS:
+    async def _safe(hid: str) -> dict:
         try:
-            results[hid] = await probe_harness(hid)
+            return await probe_harness(hid)
         except Exception as e:  # noqa: BLE001 — 启动探测不得失败
-            results[hid] = {"installed": False, "error": str(e)}
+            return {"installed": False, "error": str(e)}
+
+    results: dict[str, dict] = dict(zip(HARNESS_IDS, await asyncio.gather(*(_safe(h) for h in HARNESS_IDS))))
     available = [hid for hid in HARNESS_IDS
                  if results[hid].get("installed")
                  and not configuration_issues(hid, results[hid])]

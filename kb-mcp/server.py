@@ -30,6 +30,8 @@ import time
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from kb_client import KbClient
 
@@ -185,6 +187,8 @@ async def _auto_index_saved(parent_id: str, result: object) -> object:
     """
     if not isinstance(result, dict):
         return result
+    # save_parsed wrote new documents: drop the cached catalogue so GHR sees them.
+    _invalidate_catalog()
 
     def path_key(path: str) -> str:
         return path.replace("\\", "/")
@@ -527,17 +531,59 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
     descend level by level; never list documents of a parent that still has
     unvisited sub-KBs. Leaf shelves go to kb_get_documents(view="groups" first)."""
     client = _client()
-    data = await client.kb_list()
-    top_kbs = (data.get("knowledgeBases", []) if isinstance(data, dict) else [])
+    data = None
+    top_error = None
+    for _attempt in range(4):
+        try:
+            candidate = await client.kb_list()
+            if not isinstance(candidate, dict):
+                raise RuntimeError("non-object catalog response")
+            if candidate.get("success") is False:
+                raise RuntimeError(str(candidate.get("error") or "catalog read failed")[:160])
+            if not isinstance(candidate.get("knowledgeBases"), list):
+                candidate["knowledgeBases"] = candidate.get("catalog") or []
+            # An empty top-level list can be a transient read of an in-flight
+            # metadata write; retry briefly before returning it as real.
+            if not candidate["knowledgeBases"] and _attempt < 3:
+                await asyncio.sleep(0.25 * (_attempt + 1))
+                continue
+            data = candidate
+            top_error = None
+            break
+        except Exception as exc:  # noqa: BLE001 — transient web read failure
+            top_error = f"{type(exc).__name__}: {exc}"[:200]
+            if _attempt < 3:
+                await asyncio.sleep(0.25 * (_attempt + 1))
+    if data is None:
+        return _j({"success": False, "error": "catalog_unavailable",
+                   "detail": top_error})
+    top_kbs = data.get("knowledgeBases", [])
 
     def _pid(e: dict) -> str:
         v = e.get("parent_id") or e.get("parentId") or ""
         return v if isinstance(v, str) else str(v or "")
 
-    # Fetch sub-KBs from the full tree (kb_list alone returns only root KBs)
+    # Fetch sub-KBs from the full tree (kb_list alone returns only root KBs).
+    # A transient tree-read failure used to be swallowed, returning a partial
+    # catalogue (top-level KBs only) that looked like a valid success. Retry
+    # and surface the error instead of silently dropping nested KBs.
     sub_kbs = []
-    try:
-        tree = await client.fs_get_tree()
+    sub_kbs_error = None
+    tree = None
+    for _attempt in range(4):
+        try:
+            candidate_tree = await client.fs_get_tree()
+            if isinstance(candidate_tree, dict) and candidate_tree.get("success") is False:
+                raise RuntimeError(str(candidate_tree.get("error") or "tree read failed")[:160])
+            tree = candidate_tree
+            sub_kbs_error = None
+            break
+        except Exception as exc:  # noqa: BLE001 — retry transient web/MCP failures
+            sub_kbs_error = f"{type(exc).__name__}: {exc}"[:200]
+            if _attempt < 3:
+                await asyncio.sleep(0.25 * (_attempt + 1))
+    if tree is not None:
+        tree_data = tree.get("tree") if isinstance(tree, dict) and "tree" in tree else tree
         def _collect_kb_nodes(nodes):
             if not isinstance(nodes, list):
                 return
@@ -557,10 +603,8 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
                             "parentId": par_id,
                         })
                 _collect_kb_nodes(n.get("children", []))
-        tree_list = tree if isinstance(tree, list) else ([tree] if isinstance(tree, dict) else [])
+        tree_list = tree_data if isinstance(tree_data, list) else ([tree_data] if isinstance(tree_data, dict) else [])
         _collect_kb_nodes(tree_list)
-    except Exception:
-        pass
 
     if lightweight:
         if not isinstance(data, dict) or not data.get("success"):
@@ -589,8 +633,12 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
             want_root = parent_id == KB_ROOT_SENTINEL
             catalog = [kb for kb in catalog
                        if (_pid(kb) == "" if want_root else _pid(kb) == parent_id)]
-        return _j({"success": True, "count": len(catalog),
-                   "parent_filter": parent_id or "all", "catalog": catalog})
+        payload = {"success": True, "count": len(catalog),
+                   "parent_filter": parent_id or "all", "catalog": catalog}
+        if sub_kbs_error:
+            payload["partial"] = True
+            payload["subcatalog_error"] = sub_kbs_error
+        return _j(payload)
 
     if isinstance(data, dict) and "knowledgeBases" in data:
         for skb in sub_kbs:
@@ -601,6 +649,9 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
             data["knowledgeBases"] = [kb for kb in data["knowledgeBases"]
                                       if (_pid(kb) == "" if want_root else _pid(kb) == parent_id)]
         data["count"] = len(data["knowledgeBases"])
+        if sub_kbs_error:
+            data["partial"] = True
+            data["subcatalog_error"] = sub_kbs_error
     return _j(data)
 
 
@@ -608,7 +659,7 @@ async def kb_list(lightweight: bool = False, parent_id: str = "") -> str:
 async def kb_create(name: str, description: str = "", parent_id: str = "") -> str:
     """Create a new knowledge base. parent_id is an optional tree folder UUID for nesting (omit for root). Returns knowledgeBase with id (UUID) and path -- both work as kb_id in other tools."""
     result = await _client().kb_create(name, description, parent_id)
-    _kb_exists_cache_clear()
+    _invalidate_catalog()
     return _j(result)
 
 
@@ -617,7 +668,7 @@ async def kb_update(kb_id: str, name: str = "", description: str = "") -> str:
     """Update a knowledge base's name and/or description. kb_id accepts path or UUID."""
     if (err := _require_kb(kb_id)): return err
     result = await _client().kb_update(kb_id, name, description)
-    _kb_exists_cache_clear()
+    _invalidate_catalog()
     return _j(result)
 
 
@@ -626,7 +677,7 @@ async def kb_delete(kb_id: str) -> str:
     """Delete an entire knowledge base and all its contents (irreversible). kb_id accepts either the path string or the UUID returned by kb_create."""
     if (err := _require_kb(kb_id)): return err
     result = await _client().kb_delete(kb_id)
-    _kb_exists_cache_clear()
+    _invalidate_catalog()
     # Fire-and-forget: clean up graph + vectors
     asyncio.create_task(_auto_unindex_kb(kb_id))
     return _j(result)
@@ -848,6 +899,7 @@ async def kb_doc_create(kb_id: str, name: str, content: str, description: str = 
     避免创建后二次调用（原实现无 tags 参数, 传入被静默丢弃）。"""
     if (err := _require_kb(kb_id)): return err
     result = await _client().kb_doc_create(kb_id, name, content, description)
+    _invalidate_catalog()
     # Fire-and-forget auto-indexing
     if isinstance(result, dict) and result.get("success"):
         doc = result.get("document", {})
@@ -876,7 +928,9 @@ async def kb_doc_update_meta(kb_id: str, doc_path: str, name: str = "", descript
     """Update a document's metadata (name, description)."""
     if (err := _require_kb(kb_id)): return err
     if (err := _require_param("doc_path", doc_path)): return err
-    return _j(await _client().kb_doc_update_meta(kb_id, doc_path, name, description))
+    result = await _client().kb_doc_update_meta(kb_id, doc_path, name, description)
+    _invalidate_catalog()
+    return _j(result)
 
 
 @mcp.tool()
@@ -912,6 +966,7 @@ async def kb_doc_delete(kb_id: str, doc_path: str) -> str:
     # Resolve BEFORE deletion — after the file is gone the shelf no longer lists it.
     full_path = await _resolve_doc_full_path(client, kb_id, doc_path)
     result = await client.kb_doc_delete(kb_id, doc_path)
+    _invalidate_catalog()
     # Fire-and-forget: clean up graph + vectors (don't block the response)
     asyncio.create_task(_auto_unindex_doc(kb_id, full_path))
     return _j(result)
@@ -923,6 +978,7 @@ async def kb_doc_batch_delete(kb_id: str, doc_paths: list) -> str:
     client = _client()
     full_paths = [await _resolve_doc_full_path(client, kb_id, str(dp)) for dp in doc_paths]
     result = await client.kb_doc_batch_delete(kb_id, doc_paths)
+    _invalidate_catalog()
     # Fire-and-forget: clean up graph + vectors for each doc (full paths)
     for dp in full_paths:
         asyncio.create_task(_auto_unindex_doc(kb_id, dp))
@@ -952,7 +1008,9 @@ async def kb_doc_move(doc_path: str, target_kb_id: str) -> str:
     ``kb_find_duplicates``."""
     if (err := _require_param("doc_path", doc_path)): return err
     if (err := _require_kb(target_kb_id)): return err
-    return _j(await _client().kb_doc_move(doc_path, target_kb_id))
+    result = await _client().kb_doc_move(doc_path, target_kb_id)
+    _invalidate_catalog()
+    return _j(result)
 
 
 # ============================================================
@@ -1036,7 +1094,9 @@ async def fs_upload_file(file_path: str, parent_id: str = "", description: str =
 
     **Atomic**: ONLY uploads the file + writes .tree-fs.json + .knowledge-base.yml (with file ID).
     Does NOT index. Use kb_index_document separately if needed."""
-    return _j(await _client().fs_upload_file(file_path, parent_id, description))
+    result = await _client().fs_upload_file(file_path, parent_id, description)
+    _invalidate_catalog()
+    return _j(result)
 
 
 # ============================================================
@@ -1378,7 +1438,9 @@ async def kb_doc_update_tags(kb_id: str, doc_path: str, tags: list) -> str:
     """Update a document's tags. kb_id accepts UUID; doc_path accepts full path or bare filename."""
     if (err := _require_kb(kb_id)): return err
     if (err := _require_param("doc_path", doc_path)): return err
-    return _j(await _client().kb_doc_update_tags(kb_id, doc_path, tags))
+    result = await _client().kb_doc_update_tags(kb_id, doc_path, tags)
+    _invalidate_catalog()
+    return _j(result)
 
 
 @mcp.tool()
@@ -2615,6 +2677,7 @@ async def kb_search_two_stage(
     vector_budget_ms: float | None = None,
     supplement_budget_ms: float = 2000.0,
     response_budget_ms: float = 15000.0,
+    allow_scope_fallback: bool = True,
 ) -> str:
     """Two-stage precision search: first broad search to locate candidate documents, then vector fine-search for chunks.
 
@@ -2632,6 +2695,10 @@ async def kb_search_two_stage(
         graph_budget_ms/vector_budget_ms: Optional backend stage budgets (milliseconds); omitted values use backend defaults of 1000/5000ms. Not hard request deadlines.
         supplement_budget_ms: Maximum wait for optional cross-KB vector supplement in milliseconds.
         response_budget_ms: Approximate MCP HTTP wait budget; supplement only receives the remaining time after primary retrieval.
+        allow_scope_fallback: When a leaf-scoped search is empty/weak, search the
+            parent subtree once (default True, recorded in retrieval.scope_fallback).
+            Set False to keep the requested leaf scope strict (GHR manages its own
+            guarded escalation and disables this lane-local fallback).
 
     Returns:
         {success, stage1: {candidates}, stage2: {results}, total_results}
@@ -2673,6 +2740,7 @@ async def kb_search_two_stage(
                     graph_budget_ms=budgets["graph_budget_ms"],
                     vector_budget_ms=budgets["vector_budget_ms"],
                     timeout=initial_wait,
+                    allow_scope_fallback=allow_scope_fallback,
                 )
     except TimeoutError:
         return _j({"success": False, "status": 504, "error_kind": "timeout",
@@ -3106,32 +3174,678 @@ def _ghr_tokens(text: str) -> set:
     return out
 
 
-@mcp.tool()
-async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
+_GHR_PART_RE = re.compile(r"\s*\(part\s+\d+\s+of\s+\d+\)(?=\.[A-Za-z0-9]+$)", re.I)
+
+
+def _ghr_source_name(name: str) -> str:
+    """Strip the production split-part suffix so all parts share one card."""
+    return _GHR_PART_RE.sub("", str(name or "").strip())
+
+
+def _ghr_source_key(kb_id: str, doc_path: str) -> tuple:
+    base = str(doc_path or "").replace("\\", "/").rsplit("/", 1)[-1]
+    return (str(kb_id or ""), _ghr_source_name(base))
+
+
+# ── GHR v2.4: metadata cache, tenant ACL, scope discovery, gate helpers ────────
+#
+# Everything below is shared by the MCP tool `kb_hier_search` and the loopback
+# `/internal/ghr` route, so the Web UI and MCP callers run the same algorithm
+# under the same access rules.
+
+_GHR_META_TTL = float(os.environ.get("KB_GHR_META_TTL", "10"))
+_ghr_meta_cache: dict = {}
+
+
+def _invalidate_catalog() -> None:
+    """Drop every cached view of the KB catalogue (existence + GHR metadata).
+
+    Called by the kb-mcp mutation tools (KB CRUD, document create/update/
+    delete/move, uploads) so the next GHR search sees the new tree at once;
+    changes made outside kb-mcp become visible after `_GHR_META_TTL` seconds.
+    """
+    _kb_exists_cache_clear()
+    _ghr_meta_cache.clear()
+
+
+async def _ghr_cached(key: str, producer):
+    """Short-TTL cache for catalogue / document-metadata reads.
+
+    Returns (value, cache_hit). A producer returning None (failed read) is
+    never cached.
+    """
+    hit = _ghr_meta_cache.get(key)
+    if hit and time.time() - hit[0] < _GHR_META_TTL:
+        return hit[1], True
+    value = await producer()
+    if value is not None:
+        _ghr_meta_cache[key] = (time.time(), value)
+        if len(_ghr_meta_cache) > 512:
+            for old in sorted(_ghr_meta_cache, key=lambda k: _ghr_meta_cache[k][0])[:256]:
+                _ghr_meta_cache.pop(old, None)
+    return value, False
+
+
+async def _ghr_catalog_rows(errors: list | None = None):
+    """Lightweight catalogue rows via the public kb_list tool (None on failure)."""
+    try:
+        full = json.loads(await kb_list(lightweight=True))
+    except Exception as exc:  # noqa: BLE001
+        if errors is not None:
+            errors.append({"lane": "catalogue", "error": f"{type(exc).__name__}: {exc}"[:200]})
+        return None
+    if not isinstance(full, dict) or full.get("success") is False:
+        if errors is not None:
+            errors.append({"lane": "catalogue",
+                           "error": str((full or {}).get("error") or "failed")[:160]})
+        return None
+    return {"rows": full.get("catalog") or full.get("knowledgeBases") or []}
+
+
+def _kid(k: dict) -> str:
+    return k.get("kbId") or k.get("kb_id") or ""
+
+
+def _kparent(k: dict) -> str:
+    return k.get("parentId") or k.get("parent_id") or ""
+
+
+def _kb_descendants(kb_rows: list, seeds: set) -> set:
+    """Seeds plus every transitive child (by parentId links)."""
+    out = {s for s in seeds if s}
+    changed = True
+    while changed:
+        changed = False
+        for k in kb_rows:
+            kid = _kid(k)
+            if kid and kid not in out and _kparent(k) in out:
+                out.add(kid)
+                changed = True
+    return out
+
+
+def _kb_ancestors(kb_rows: list, kid: str) -> set:
+    parent_of = {_kid(k): _kparent(k) for k in kb_rows if _kid(k)}
+    out: set = set()
+    cur = parent_of.get(kid, "")
+    while cur and cur not in out:
+        out.add(cur)
+        cur = parent_of.get(cur, "")
+    return out
+
+
+# ── Tenant ACL ────────────────────────────────────────────────────────────────
+#
+# Registry: storage/tree-file-system/.kb-acl.json (next to .kb-states.json)
+#   {"enabled": true,
+#    "tenants": {"acme": {"label": "Acme Corp", "roots": ["<kb_id | path | name>"]}},
+#    "bindings": {"role:admin": ["*"], "username:alice": ["acme"], "default": []}}
+# A principal (resolved from its access token by the backend auth service) may
+# search the union of its tenants' subtrees. No matching binding and no default
+# => denied (fail closed). Missing/disabled registry => platform-wide as before.
+
+_ACL_PATH = Path(__file__).resolve().parents[1] / "storage" / "tree-file-system" / ".kb-acl.json"
+_ANON = {"id": "anonymous", "username": "anonymous", "role": "anonymous"}
+_principal_cache: dict = {}
+_PRINCIPAL_TTL = 60.0
+
+
+def _acl_read() -> dict | None:
+    """Load the tenant registry; None when absent, unreadable or disabled."""
+    try:
+        if not _ACL_PATH.exists():
+            return None
+        reg = json.loads(_ACL_PATH.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 — a broken registry must never crash retrieval
+        return None
+    if (not isinstance(reg, dict) or not reg.get("enabled")
+            or not isinstance(reg.get("tenants"), dict)
+            or not isinstance(reg.get("bindings"), dict)):
+        return None
+    return reg
+
+
+def _acl_write(reg: dict) -> None:
+    _ACL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _ACL_PATH.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+    _principal_cache.clear()
+
+
+def _acl_validate(reg: dict) -> str | None:
+    """Return the first validation error, or None when the registry is well-formed."""
+    if not isinstance(reg.get("tenants"), dict) or not isinstance(reg.get("bindings"), dict):
+        return "tenants and bindings must be JSON objects"
+    for key, tenant in reg["tenants"].items():
+        roots = tenant.get("roots") if isinstance(tenant, dict) else None
+        if not isinstance(roots, list) or not roots or not all(
+                isinstance(r, str) and r.strip() for r in roots):
+            return f"tenant {key!r} needs a non-empty roots list of KB id/path/name"
+    for key, tenants in reg["bindings"].items():
+        kind, _, name = str(key).partition(":")
+        if key != "default" and (kind not in ("id", "username", "role") or not name.strip()):
+            return (f"binding key {key!r} must be 'default', 'id:<id>', "
+                    "'username:<name>' or 'role:<role>'")
+        if not isinstance(tenants, list) or not tenants:
+            return f"binding {key!r} must be a non-empty list of tenant keys or ['*']"
+        for t in tenants:
+            if t != "*" and t not in reg["tenants"]:
+                return f"binding {key!r} references unknown tenant {t!r}"
+    return None
+
+
+def _acl_allowed_tenants(reg: dict, principal: dict) -> list | None:
+    """Tenant keys the principal may search; None = unrestricted ('*')."""
+    bindings = reg.get("bindings") or {}
+    allowed: list = []
+    for key in (f"id:{principal.get('id', '')}", f"username:{principal.get('username', '')}",
+                f"role:{principal.get('role', '')}"):
+        val = bindings.get(key)
+        if isinstance(val, list):
+            allowed.extend(str(v) for v in val)
+    if not allowed:
+        val = bindings.get("default")
+        if not isinstance(val, list):
+            return []  # enabled registry without any matching binding: deny
+        allowed = [str(v) for v in val]
+    if "*" in allowed:
+        return None
+    seen: list = []
+    for t in allowed:
+        if t in (reg.get("tenants") or {}) and t not in seen:
+            seen.append(t)
+    return seen
+
+
+def _acl_tenant_kb_ids(reg: dict, kb_rows: list, tenant_keys: list) -> set:
+    """All KB ids inside the given tenants (roots + descendants)."""
+    seeds: set = set()
+    for key in tenant_keys:
+        for ref in ((reg.get("tenants") or {}).get(key) or {}).get("roots") or []:
+            ref = str(ref or "").strip()
+            if not ref:
+                continue
+            for k in kb_rows:
+                kid = _kid(k)
+                if kid and ref in (kid, k.get("path"), k.get("name")):
+                    seeds.add(kid)
+    return _kb_descendants(kb_rows, seeds)
+
+
+def _mcp_service_token() -> str:
+    return (os.environ.get("MCP_AUTH_TOKEN") or os.environ.get("KB_AUTH_TOKEN") or "").strip()
+
+
+async def _resolve_principal(token: str) -> dict:
+    """Access token -> {id, username, role}; anonymous when absent or invalid.
+
+    The token is sent only in the JSON body of the backend verify endpoint and
+    is never logged.
+    """
+    token = (token or "").strip()
+    if token.lower().startswith("bearer "):
+        token = token[7:].strip()
+    if not token:
+        return dict(_ANON)
+    cached = _principal_cache.get(token)
+    if cached and time.time() - cached[0] < _PRINCIPAL_TTL:
+        return dict(cached[1])
+    principal = dict(_ANON)
+    try:
+        data = await _client().auth_verify(token)
+        user = data.get("user") if isinstance(data, dict) else None
+        if isinstance(data, dict) and data.get("valid") and isinstance(user, dict):
+            principal = {"id": str(user.get("id") or ""),
+                         "username": str(user.get("username") or ""),
+                         "role": str(user.get("role") or "")}
+    except Exception:  # noqa: BLE001 — identity service down => least privilege
+        pass
+    _principal_cache[token] = (time.time(), dict(principal))
+    if len(_principal_cache) > 256:
+        _principal_cache.pop(next(iter(_principal_cache)))
+    return principal
+
+
+async def _mcp_principal() -> dict:
+    """Identity of MCP callers: the service account behind the MCP token."""
+    return await _resolve_principal(_mcp_service_token())
+
+
+async def _acl_snapshot(reg: dict) -> dict:
+    """Registry + resolved tenant roots (for the management tools / Web panel)."""
+    errors: list = []
+    rows, _ = await _ghr_cached("catalog", lambda: _ghr_catalog_rows(errors))
+    kb_rows = (rows or {}).get("rows") or []
+    resolved = {}
+    for key, tenant in (reg.get("tenants") or {}).items():
+        roots = []
+        for ref in tenant.get("roots") or []:
+            hit = next((k for k in kb_rows
+                        if ref in (_kid(k), k.get("path"), k.get("name"))), None)
+            roots.append({"ref": ref, "kb_id": _kid(hit) if hit else None,
+                          "name": (hit or {}).get("name")})
+        resolved[key] = {"label": tenant.get("label") or key, "roots": roots,
+                         "kb_count": len(_acl_tenant_kb_ids(reg, kb_rows, [key]))}
+    return {"success": True,
+            "acl": {"enabled": bool(reg.get("enabled")),
+                    "tenants": reg.get("tenants") or {},
+                    "bindings": reg.get("bindings") or {}},
+            "resolved": resolved,
+            "catalog_error": errors[0]["error"] if errors else None}
+
+
+async def _acl_update(enabled: bool | None = None, tenants: dict | None = None,
+                      bindings: dict | None = None) -> dict:
+    """Replace the provided registry sections after validating the merged result."""
+    reg = _acl_read() or {}
+    merged = {"enabled": bool(reg.get("enabled")) if enabled is None else bool(enabled),
+              "tenants": tenants if tenants is not None else (reg.get("tenants") or {}),
+              "bindings": bindings if bindings is not None else (reg.get("bindings") or {})}
+    err = _acl_validate(merged)
+    if err:
+        return {"success": False, "status": 400, "error": f"invalid_acl_registry: {err}"}
+    merged["tenants"] = {str(k): dict(v) for k, v in merged["tenants"].items()}
+    merged["bindings"] = {str(k): list(v) for k, v in merged["bindings"].items()}
+    merged["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    _acl_write(merged)
+    snap = await _acl_snapshot(merged)
+    if (merged["enabled"] and "role:service" not in merged["bindings"]
+            and "default" not in merged["bindings"]):
+        snap["warnings"] = [
+            "The MCP service identity has no binding: MCP retrieval is denied until "
+            "'role:service' (or a 'default' entry) is bound to a tenant or ['*']."]
+    return snap
+
+
+# ── Query-only scope discovery ────────────────────────────────────────────────
+
+
+def _has_cjk(text: str) -> bool:
+    return any("\u4e00" <= ch <= "\u9fff" for ch in text)
+
+
+# Discovery qualification: (signal, "abs" | "rel", margin). A KB qualifies when
+# any signal places it within the margin of the best KB for that signal.
+_DISCOVER_MARGINS = (("content", "abs", 0.10), ("dense", "abs", 0.05),
+                     ("lexical", "rel", 0.50), ("metadata", "rel", 0.50))
+# "auto" probes chunk content only inside the top-K KBs of the catalogue ranking.
+_DISCOVER_PROBE_SHORTLIST = 8
+
+
+async def _ghr_discover(client, query: str, qtok: set, kb_rows: list, inactive_ids: set,
+                        mode: str, top_n: int, score_threshold: float, probe_k: int):
+    """Rank KBs for an unscoped query and pick the best disjoint subtrees.
+
+    Signals (rank-fused, RRF): query<->card dense similarity, IDF-weighted card
+    overlap, metadata keyword hits, and — for mode="auto" — a platform-wide
+    balanced content probe (best chunk cosine per KB). Mode "meta" uses the
+    catalogue only. Returns (discovery, selected_scope_ids, errors).
+    """
+    errors: list = []
+    rows = [k for k in kb_rows if _kid(k) and _kid(k) not in inactive_ids]
+    empty = {"mode": mode, "selected_ids": [], "fallback": "platform",
+             "kb_candidates": [], "searched_kb_count": 0, "signals": {}, "ms": 0}
+    if not rows:
+        return empty, [], errors
+    t0 = time.perf_counter()
+    children_of: dict = {}
+    for k in rows:
+        p = _kparent(k)
+        if p:
+            children_of.setdefault(p, set()).add(_kid(k))
+    cards = []
+    for k in rows:
+        name = str(k.get("name") or "")
+        path = str(k.get("path") or "")
+        desc = str(k.get("description") or "")
+        cards.append({
+            "kb_id": _kid(k), "name": name, "path": path,
+            "doc_count": int(k.get("doc_count") or k.get("documentCount") or 0),
+            "leaf": _kid(k) not in children_of,
+            "card_tokens": _ghr_tokens(" ".join([name, path.replace("/", " "), desc])),
+            "name_tokens": _ghr_tokens(name),
+            "text": f"{name}. {path.replace('/', ' > ')}. {desc}"[:600],
+            "lexical": 0.0, "metadata": 0.0, "dense": 0.0, "content": 0.0, "score": 0.0})
+    allowed = {c["kb_id"] for c in cards}
+
+    freq: dict = {}
+    for c in cards:
+        for tok in c["card_tokens"]:
+            freq[tok] = freq.get(tok, 0) + 1
+    n_cards = len(cards)
+
+    def _idf(tok: str) -> float:
+        return math.log((n_cards + 1.0) / (freq.get(tok, 0) + 1.0)) + 1.0
+
+    for c in cards:
+        c["lexical"] = round(
+            sum(_idf(t) for t in qtok & c["card_tokens"])
+            + 2.0 * sum(_idf(t) for t in qtok & c["name_tokens"]), 3)
+
+    meta_query = (query if _has_cjk(query)
+                  else " ".join(sorted(t for t in qtok if t.isascii() and len(t) >= 2))[:400] or query)
+
+    async def _meta():
+        try:
+            ms = await client.kb_search(meta_query, top_k=30, kb_id="")
+            return (ms.get("hits") or []) if isinstance(ms, dict) and ms.get("success") else []
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"lane": "discovery_metadata",
+                           "error": f"{type(exc).__name__}: {exc}"[:160]})
+            return []
+
+    async def _dense():
+        try:
+            emb = await client.embed_texts([query] + [c["text"] for c in cards])
+            if not isinstance(emb, dict) or emb.get("success") is False:
+                errors.append({"lane": "discovery_dense", "error": str(
+                    (emb.get("error") if isinstance(emb, dict) else None) or "embed_failed")[:160]})
+                return None
+            vecs = emb.get("embeddings")
+            if not isinstance(vecs, list) or len(vecs) != len(cards) + 1:
+                errors.append({"lane": "discovery_dense", "error": "unexpected embedding shape"})
+                return None
+            return vecs
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"lane": "discovery_dense",
+                           "error": f"{type(exc).__name__}: {exc}"[:160]})
+            return None
+
+    meta_hits, vecs = await asyncio.gather(_meta(), _dense())
+    by_id = {c["kb_id"]: c for c in cards}
+    for h in meta_hits:
+        if not isinstance(h, dict):
+            continue
+        kid = h.get("kbId") or h.get("kb_id") or ""
+        if kid in allowed:
+            try:
+                sc = float(h.get("score") or 0.0)
+            except (TypeError, ValueError):
+                sc = 0.0
+            by_id[kid]["metadata"] = max(by_id[kid]["metadata"], min(sc, 20.0))
+    if vecs is not None:
+        qv = [float(x) for x in vecs[0]]
+        qn = math.sqrt(sum(x * x for x in qv)) or 1.0
+        for i, c in enumerate(cards):
+            cv = [float(x) for x in vecs[i + 1]]
+            cn = math.sqrt(sum(x * x for x in cv)) or 1.0
+            c["dense"] = round(max(0.0, min(1.0, sum(a * b for a, b in zip(qv, cv)) / (qn * cn))), 4)
+
+    def _rrf(signal_names: tuple) -> None:
+        """Add each signal's reciprocal-rank credit to every card's score."""
+        for sig in signal_names:
+            ranked = sorted((c for c in cards if c[sig] > 0), key=lambda c: (-c[sig], c["path"]))
+            for rank, c in enumerate(ranked):
+                c["score"] += 1.0 / (60.0 + rank + 1.0)
+
+    probed: list = []
+    if mode == "auto":
+        # Phase 1: the catalogue alone picks a shortlist; phase 2 probes content
+        # only inside it. A platform-wide content probe would touch every
+        # tenant's index and cost seconds on a large catalogue (measured
+        # 2026-12-19: 6-28 s on 50-247 collections).
+        for c in cards:
+            c["score"] = 0.0
+        _rrf(("dense", "lexical", "metadata"))
+        shortlist = [c for c in sorted(cards, key=lambda c: (-c["score"], c["path"]))
+                     if c["score"] > 0][:_DISCOVER_PROBE_SHORTLIST]
+        probed = [c["kb_id"] for c in shortlist]
+
+        async def _probe_one(c: dict):
+            try:
+                vs = await client.vector_search(query, kb_id=c["kb_id"], top_k=3,
+                                                score_threshold=score_threshold, balance_kbs=True)
+                rows = ((vs.get("results") or []) if isinstance(vs, dict)
+                        and vs.get("success") else [])
+            except Exception as exc:  # noqa: BLE001
+                errors.append({"lane": "discovery_probe",
+                               "error": f"{c['kb_id'][:8]}: {type(exc).__name__}: {exc}"[:160]})
+                rows = []
+            best = 0.0
+            for r in rows:
+                if isinstance(r, dict):
+                    try:
+                        best = max(best, float(r.get("score") or 0.0))
+                    except (TypeError, ValueError):
+                        pass
+            c["content"] = round(best, 4)
+
+        await asyncio.gather(*[_probe_one(c) for c in shortlist])
+        for c in cards:
+            c["score"] = 0.0
+        _rrf(("content", "dense", "lexical", "metadata"))
+    else:
+        for c in cards:
+            c["score"] = 0.0
+        _rrf(("dense", "lexical", "metadata"))
+
+    signals = {}
+    for sig in ("content", "dense", "lexical", "metadata"):
+        ranked = sorted((c for c in cards if c[sig] > 0), key=lambda c: (-c[sig], c["path"]))
+        signals[sig] = {"max": round(ranked[0][sig], 4) if ranked else 0.0, "kbs": len(ranked)}
+
+    # A KB is only a real candidate when at least one signal puts it close to
+    # the best KB on that signal; otherwise a weak second tenant would always
+    # be searched (dense similarity alone is positive for every KB).
+    qualifies: set = set()
+    for sig, kind, margin in _DISCOVER_MARGINS:
+        best = signals[sig]["max"]
+        if best <= 0:
+            continue
+        for c in cards:
+            v = c[sig]
+            if v <= 0:
+                continue
+            if (v >= best - margin) if kind == "abs" else (v >= best * margin):
+                qualifies.add(c["kb_id"])
+
+    order = sorted(cards, key=lambda c: (-c["score"], c["path"]))
+    selected: list = []
+    covered: set = set()
+    for c in order:
+        if c["score"] <= 0 or c["kb_id"] not in qualifies:
+            continue
+        kid = c["kb_id"]
+        if kid in covered:
+            continue
+        pick = c
+        # Prefer the more specific node when a descendant scores nearly as well.
+        descendants = [d for d in order
+                       if d["score"] > 0 and kid in _kb_ancestors(rows, d["kb_id"])]
+        if descendants and descendants[0]["score"] >= 0.8 * c["score"]:
+            pick = descendants[0]
+        if pick["kb_id"] in covered:
+            continue
+        selected.append(pick["kb_id"])
+        covered |= (_kb_descendants(rows, {pick["kb_id"]})
+                    | _kb_ancestors(rows, pick["kb_id"]))
+        if len(selected) >= max(int(top_n), 1):
+            break
+
+    disc = {"mode": mode, "selected_ids": selected,
+            "fallback": None if selected else "platform",
+            "kb_candidates": [dict(
+                {k: (round(v, 4) if isinstance(v, float) else v) for k, v in c.items()
+                 if k not in ("card_tokens", "name_tokens", "text")},
+                selected=c["kb_id"] in selected) for c in order[:10]],
+            "searched_kb_count": len(_kb_descendants(rows, set(selected))) if selected else 0,
+            "signals": signals,
+            "probed": probed,
+            "qualifying_kbs": len(qualifies),
+            "ms": round((time.perf_counter() - t0) * 1000.0, 1)}
+    if not selected:
+        errors.append({"lane": "discovery",
+                       "error": "no scope candidate qualified; searched the whole allowed platform"})
+    return disc, selected, errors
+
+
+# ── Adaptive content gate + chunk answerability ───────────────────────────────
+
+_ADAPT_CLAMP_LOW = 0.40
+_ADAPT_CLAMP_HIGH = 0.62
+# R9 fix (P-07): the top selected chunk must have at least some lexical
+# grounding in the query (specific-term coverage / answer-type / lexical
+# overlap). A top chunk whose answerability is exactly zero is an embedding
+# neighbour only — flag low confidence / abstain even if it clears the cosine
+# floor (e.g. off-topic query "量子色动力学..." -> 0.5491 with answerability 0).
+_GHR_ANSWERABILITY_FLOOR = 0.05
+
+_GHR_ANSWER_CUES = [
+    ("time",
+     re.compile(r"何时|什么时候|哪[一二三四五六七八九十\d]*[年月日]|几[年月日]|截止|期限|时长|多久|多长|日期|时间"
+                r"|\bwhen\b|\bwhich (year|month|date|quarter)\b|\bwhat (year|month|date|deadline)\b"
+                r"|\bhow long\b|\bdeadline\b|\btime ?frame\b|\bturnaround\b", re.I),
+     re.compile(r"\d{4}|\b\d{1,2}[/.-]\d{1,2}\b|\d{1,2}\s*月\s*\d{1,2}\s*[日号]?|\d{1,2}\s*日"
+                r"|\b\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
+                r"|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b"
+                r"|\d+\s*(工作日|营业日|日历日|小时|天|周|星期|个月|年|days?|weeks?|months?|years?|hours?)\b"
+                r"|第[一二三四五六七八九十\d]+[季周月]", re.I)),
+    ("quantity",
+     re.compile(r"多少|几个|几家|几份|数量|总额|金额|占比|比例|百分比|几分之"
+                r"|\bhow (many|much)\b|\bnumber of\b|\bwhat (number|amount|percentage|rate|portion|share)\b"
+                r"|\bcount\b|\btotal\b|\bcost\b|\bbudget\b|\bpercentage\b|\bratio\b", re.I),
+     re.compile(r"\d")),
+    ("person",
+     re.compile(r"谁|哪[位名家些]|负责(人|人是谁)|\bwho\b|\bwhich (author|researcher|person|team|company|vendor|owner)\b",
+                re.I), None),
+]
+
+_GHR_SPECIFIC_RE = re.compile(
+    r"\d+(?:[.,]\d+)*%?|[A-Za-z][A-Za-z0-9_\-]{2,}|\"[^\"]{2,40}\"|[\u4e00-\u9fff]+")
+_GHR_CJK_FUNC = set("的了吗呢是在和与及或有无不很都也就而等其之对从被把给让向于以为这那哪什么怎样如何多少几谁请问个们来去说道要会能还且但并")
+_GHR_LATIN_GENERIC = _GHR_STOP | {"document", "documents", "policy", "policies", "section",
+                                  "chapter", "describe", "describes", "mentioned"}
+
+
+def _ghr_specific_terms(text: str) -> set:
+    """Specific query/content terms: numbers, long Latin terms, quoted strings,
+    and CJK content bigrams (function-character bigrams dropped)."""
+    out: set = set()
+    for m in _GHR_SPECIFIC_RE.finditer(text or ""):
+        tok = m.group(0)
+        if tok[0].isdigit():
+            out.add(tok)
+        elif tok[0].isascii():
+            low = tok.lower().strip('"')
+            if len(low) >= 4 and low not in _GHR_LATIN_GENERIC and not low.startswith('"'):
+                out.add(low)
+        else:
+            run = tok.strip()
+            if len(run) <= 2:
+                if not any(ch in _GHR_CJK_FUNC for ch in run):
+                    out.add(run)
+            else:
+                out.update(run[i:i + 2] for i in range(len(run) - 1)
+                           if not any(ch in _GHR_CJK_FUNC for ch in run[i:i + 2]))
+    return out
+
+
+def _ghr_answerability(query: str, content: str, lexical_overlap: float) -> tuple:
+    """Heuristic (query, chunk) answerability in [0, 1] plus the answer-type flag.
+
+    Specific-term coverage (numbers, long Latin terms, quoted strings, CJK
+    content bigrams) and an answer-type check: a question asking for a
+    quantity/time needs a chunk that actually contains a number/date. Returns
+    (score, question_type, type_match) where type_match is None when the
+    question carries no verifiable type cue.
+    """
+    terms = _ghr_specific_terms(query)
+    qtype, type_ok = None, None
+    for name, cue, evidence in _GHR_ANSWER_CUES:
+        if cue.search(query):
+            qtype = name
+            type_ok = bool(evidence.search(content)) if evidence is not None else None
+            break
+    coverage = 0.0
+    if terms:
+        coverage = len(terms & _ghr_specific_terms(content)) / len(terms)
+    type_part = type_ok if type_ok is not None else lexical_overlap
+    return round(0.6 * coverage + 0.4 * float(type_part), 4), qtype, type_ok
+
+
+def _ghr_pool_stats(values: list) -> dict:
+    """Robust stats of the candidate-pool similarities (null-distribution proxy)."""
+    if not values:
+        return {"n": 0, "median": 0.0, "mad": 0.0, "q25": 0.0, "q75": 0.0, "min": 0.0, "max": 0.0}
+    s = sorted(float(v) for v in values)
+
+    def _quantile(p: float) -> float:
+        if len(s) == 1:
+            return s[0]
+        pos = p * (len(s) - 1)
+        lo = int(math.floor(pos))
+        hi = min(lo + 1, len(s) - 1)
+        return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+    med = _quantile(0.5)
+    mad = 1.4826 * (lambda d: sorted(d)[len(d) // 2] if len(d) % 2 else
+                    0.5 * (sorted(d)[len(d) // 2 - 1] + sorted(d)[len(d) // 2]))(
+                        [abs(v - med) for v in s])
+    return {"n": len(s), "median": round(med, 4), "mad": round(mad, 4),
+            "q25": round(_quantile(0.25), 4), "q75": round(_quantile(0.75), 4),
+            "min": round(s[0], 4), "max": round(s[-1], 4)}
+
+
+async def _ghr_search_impl(query: str, kb_scope: str = "", top_k: int = 12,
                          candidate_cap: int = 12, stage1_top_k: int = 20,
                          stage2_top_k: int = 5, score_threshold: float = 0.35,
                          enable_graph_expansion: bool = True,
                          route_top_docs: int = 5,
                          escalate_below: float = 0.45,
-                         max_chunk_chars: int = 2000) -> str:
-    """Guarded Hierarchical Retrieval (GHR v2): catalogue-guided, chunk-level evidence.
+                         enable_escalation: bool = False,
+                         max_chunk_chars: int = 2000,
+                         result_relative_cutoff: float = 0.60,
+                         result_min_score: float = 0.48,
+                         scope_policy: str = "strict",
+                         secondary_doc_chunk_cap: int = 2,
+                         confidence_threshold: float = 0.50,
+                         scope_discovery: str = "meta",
+                         discovery_top_k: int = 8,
+                         gate_mode: str = "fixed",
+                         adaptive_k: float = 3.0,
+                         adaptive_z_min: float = 3.0,
+                         answerability_weight: float = 0.0,
+                         rerank: bool = False,
+                         rerank_min_score: float = 0.0,
+                         principal: dict | None = None) -> str:
+    """Governed Hierarchical Retrieval (GHR v2.4, content-first fusion): scope-aware
+    evidence allocation over the KB management tree with tenant access control,
+    query-only scope discovery, a governed source budget and a content gate.
 
-    Uses the knowledge-base management structure end-to-end:
-      1. Resolve `kb_scope` (UUID/path/name) and EVERY descendant KB from the
-         tree-aware catalogue.
-      2. Build route cards from each document's name + description + tags +
-         its KB/shelf/ancestor names and descriptions, and fuse them with the
-         backend metadata keyword scan (`kb_search`). The top `route_top_docs`
-         become a soft focus set — never an exclusion set.
-      3. Retrieve chunk-level evidence from three lanes: `two_stage_search`
-         (BM25+graph coarse documents -> vector fine chunks), scope-wide
-         `vector_search`, and a route-focused `vector_search(doc_paths=...)`;
-         merge chunks with RRF provenance and keep full chunk text.
-      4. Guarded escalation: when the scoped result is empty or its best chunk
-         score is below `escalate_below`, retrieve once on the parent KB, then
-         globally if still weak; every detour is recorded in `scope_fallback`.
-      5. Return chunks with doc_path / chunk_index / doc_name / sources / RRF
-         and a strict verbatim citation contract. No passage-level gate.
+    Defaults were calibrated on the dev half of the 2026-12-19 governance arena
+    (see review/governance-arena-v24-20261219/calibration.json): the optional
+    stages stay opt-in because they did not improve the held-out metrics.
+
+    Pipeline:
+      1. Identity + ACL: the caller is resolved from its access token (MCP: the
+         service account; Web: the logged-in user). When a tenant registry is
+         enabled, a scope outside the caller's tenants is refused (403
+         `scope_forbidden`) and unscoped queries only search allowed tenants.
+      2. Scope: resolve `kb_scope` (UUID/path/name) and EVERY descendant KB.
+         Explicit scopes are STRICT by default (an unresolvable scope returns no
+         evidence instead of searching the platform); `scope_policy="guarded"`
+         (or legacy `enable_escalation=True`) opts into parent/root escalation.
+         Without `kb_scope`, scope discovery ranks KBs by catalogue cards
+         (dense + lexical + metadata) and searches only the top
+         `discovery_top_k` disjoint subtrees; `scope_discovery="auto"` adds a
+         content probe inside the catalogue shortlist (more accurate but
+         slower), `"off"` is the legacy whole-platform search.
+      3. Content lanes (`two_stage_search` + `vector_search`) run per selected
+         scope; catalogue/document metadata is loaded lazily (only KBs that
+         contributed content or metadata hits) behind a short-TTL cache, and is
+         only a weak prior on chunks the content lanes actually found.
+      4. Rank by cosine + small route/lexical priors (+ optional answerability
+         bonus); allocate across source documents with a hard
+         `secondary_doc_chunk_cap` for every non-primary source doc.
+      5. Content gate: `fixed` drops chunks below
+         `max(result_min_score, result_relative_cutoff * top_sim)`; `adaptive`
+         derives the absolute floor from the candidate pool's own similarity
+         distribution (median + k*MAD, clamped) and flags low z-scores. The top
+         chunk is always preserved and marked `low_confidence` /
+         `abstain_recommended` when evidence is weak.
+      6. Optional cross-encoder `rerank` of the kept chunks (backend service;
+         the pre-rerank order is kept when the reranker is unavailable).
+      7. Return a verbatim citation contract, per-result provenance and a
+         `trace` (steps, scope boundary, gate pool, dropped items).
 
     Args:
         query: user question
@@ -3141,44 +3855,128 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
         stage1_top_k / stage2_top_k: two-stage coarse/fine sizes
         score_threshold: vector/two-stage similarity threshold (default 0.35)
         enable_graph_expansion: pass through to two_stage_search
-        route_top_docs: number of catalogue route documents to focus on
-        escalate_below: best-score threshold under which scope escalation runs
+        route_top_docs: maximum catalogue source-doc groups used as a weak
+            prior (0 disables the route prior; ablation knob)
+        escalate_below: best cosine threshold under which guarded escalation runs
+        enable_escalation: legacy opt-in for guarded parent/global escalation
+            (default False; explicit True also enables guarded escalation)
         max_chunk_chars: per-chunk content cap (default 2000)
+        result_relative_cutoff: content-gate ratio applied to the selected top
+            cosine (default 0.60; 0 disables the relative gate)
+        result_min_score: absolute content-gate cosine floor (default 0.48;
+            0 disables the absolute floor)
+        scope_policy: "strict" (default; never leave the requested scope) or
+            "guarded" (allow parent/root escalation when evidence is weak)
+        secondary_doc_chunk_cap: hard chunk budget per non-primary source
+            document (default 2; must be >= 1)
+        confidence_threshold: top-similarity floor below which the response is
+            flagged low-confidence / abstain_recommended (default 0.50)
+        scope_discovery: behaviour without kb_scope: "meta" (default: catalogue
+            cards only), "auto" (catalogue + shortlisted content probe),
+            "off" (legacy whole-platform search)
+        discovery_top_k: max disjoint subtrees searched after discovery (default 8)
+        gate_mode: "fixed" (default) or "adaptive" (pool-derived absolute floor)
+        adaptive_k: adaptive absolute floor = pool median + k * MAD (default 3.0)
+        adaptive_z_min: top-chunk z-score below which evidence is low-confidence
+            in adaptive mode (default 3.0)
+        answerability_weight: weight of the answerability bonus in the fused
+            score, 0..0.1 (default 0 = off)
+        rerank: cross-encoder rerank of the kept chunks (default False)
+        rerank_min_score: drop reranked chunks below this rerank score
+            (default 0 = reorder only)
+        principal: resolved caller identity (internal; set by the entry points)
     """
     if not query.strip():
         return _j({"success": False, "error": "query must not be empty"})
+    policy = str(scope_policy or "strict").strip().lower()
+    if policy not in ("strict", "guarded"):
+        return _j({"success": False, "status": 400,
+                   "error": "scope_policy must be 'strict' or 'guarded'"})
     numeric = {"top_k": top_k, "candidate_cap": candidate_cap,
                "stage1_top_k": stage1_top_k, "stage2_top_k": stage2_top_k,
                "score_threshold": score_threshold, "route_top_docs": route_top_docs,
-               "escalate_below": escalate_below, "max_chunk_chars": max_chunk_chars}
+               "escalate_below": escalate_below, "max_chunk_chars": max_chunk_chars,
+               "result_relative_cutoff": result_relative_cutoff,
+               "result_min_score": result_min_score,
+               "secondary_doc_chunk_cap": secondary_doc_chunk_cap,
+               "confidence_threshold": confidence_threshold,
+               "discovery_top_k": discovery_top_k, "adaptive_k": adaptive_k,
+               "adaptive_z_min": adaptive_z_min,
+               "answerability_weight": answerability_weight,
+               "rerank_min_score": rerank_min_score}
     for name, value in numeric.items():
         if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             return _j({"success": False, "status": 400,
                        "error": f"{name} must be a finite non-negative number"})
+    if int(secondary_doc_chunk_cap) < 1:
+        return _j({"success": False, "status": 400,
+                   "error": "secondary_doc_chunk_cap must be >= 1"})
+    secondary_cap = int(secondary_doc_chunk_cap)
+    escalation_allowed = bool(enable_escalation) or policy == "guarded"
+    effective_scope_policy = "guarded" if escalation_allowed else "strict"
+    discovery_mode = str(scope_discovery or "meta").strip().lower()
+    if discovery_mode not in ("auto", "meta", "off"):
+        return _j({"success": False, "status": 400,
+                   "error": "scope_discovery must be 'auto', 'meta' or 'off'"})
+    gmode = str(gate_mode or "fixed").strip().lower()
+    if gmode not in ("fixed", "adaptive"):
+        return _j({"success": False, "status": 400,
+                   "error": "gate_mode must be 'fixed' or 'adaptive'"})
+    if int(discovery_top_k) < 1:
+        return _j({"success": False, "status": 400, "error": "discovery_top_k must be >= 1"})
+    disc_top = int(discovery_top_k)
+    ans_w = float(answerability_weight)
+    if ans_w > 0.1:
+        return _j({"success": False, "status": 400,
+                   "error": "answerability_weight must be <= 0.1"})
+    principal = principal or dict(_ANON)
+    t_start = time.perf_counter()
     client = _client()
     qtok = _ghr_tokens(query)
     inactive_ids = _kb_inactive_ids()
+    _, question_type, _ = _ghr_answerability(query, "", 0.0)
+    timing = {"catalog_ms": 0.0, "discovery_ms": 0.0, "content_ms": 0.0, "docs_ms": 0.0,
+              "rerank_ms": 0.0, "total_ms": 0.0, "catalog_cache_hit": False,
+              "doc_cache_hits": 0, "doc_fetches": 0}
+    steps: list[dict] = []
 
-    # ── 1. Full tree-aware catalogue + scope resolution ──
+    def _step(name: str, t0: float, detail: str = "") -> None:
+        steps.append({"step": name, "ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                      "detail": detail})
+
+    # ── 1. Tree-aware catalogue (short-TTL cache) + tenant ACL + scope ──
     errors: list[dict] = []
-    try:
-        full = json.loads(await kb_list(lightweight=True))
-        kb_rows = full.get("catalog") or full.get("knowledgeBases") or []
-        if full.get("success") is False:
-            errors.append({"lane": "catalogue", "error": str(full.get("error") or "failed")[:160]})
-    except Exception as exc:  # noqa: BLE001
-        kb_rows = []
-        errors.append({"lane": "catalogue", "error": f"{type(exc).__name__}: {exc}"[:200]})
+    t_cat = time.perf_counter()
+    catalog, cat_hit = await _ghr_cached("catalog", lambda: _ghr_catalog_rows(errors))
+    timing["catalog_cache_hit"] = bool(cat_hit)
+    kb_rows = list((catalog or {}).get("rows") or [])
+    if catalog is None:
         try:
             kbs = await client.kb_list()
             kb_rows = kbs.get("knowledgeBases") or kbs.get("catalog") or []
         except Exception:  # noqa: BLE001
             kb_rows = []
-    kb_by_id: dict = {}
-    for k in kb_rows:
-        kid = k.get("kbId") or k.get("kb_id")
-        if kid:
-            kb_by_id[kid] = k
+    timing["catalog_ms"] = round((time.perf_counter() - t_cat) * 1000.0, 1)
+    _step("scope_resolve", t_cat, f"rows={len(kb_rows)} cache={bool(cat_hit)}")
+    kb_by_id = {_kid(k): k for k in kb_rows if _kid(k)}
+
+    # Tenant ACL: with an enabled registry the searchable tree is the union of
+    # the caller's tenants; "*" keeps the whole platform (admins / service).
+    acl_reg = _acl_read()
+    allowed_ids: set | None = None
+    acl_info = {"enforced": False,
+                "principal": {k: principal.get(k, "") for k in ("id", "username", "role")},
+                "allowed_tenants": None, "scope_tenants": [], "allowed_kb_count": None}
+    if acl_reg:
+        tenants = _acl_allowed_tenants(acl_reg, principal)
+        if tenants is None:
+            acl_info.update(enforced=True, allowed_tenants=["*"])
+        else:
+            allowed_ids = _acl_tenant_kb_ids(acl_reg, kb_rows, tenants)
+            acl_info.update(enforced=True, allowed_tenants=tenants,
+                            allowed_kb_count=len(allowed_ids))
+            kb_rows = [k for k in kb_rows if _kid(k) in allowed_ids]
+
     scope_row = None
     scope_ids: set[str] = set()
     if kb_scope:
@@ -3186,47 +3984,239 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                           if kb_scope in (k.get("kbId") or k.get("kb_id"),
                                           k.get("path"), k.get("name"))), None)
         if scope_row is not None:
-            sid = scope_row.get("kbId") or scope_row.get("kb_id")
-            if sid:
-                scope_ids.add(sid)
-                changed = True
-                while changed:
-                    changed = False
-                    for k in kb_rows:
-                        kid = k.get("kbId") or k.get("kb_id")
-                        if (kid and kid not in scope_ids
-                                and (k.get("parentId") or k.get("parent_id")) in scope_ids):
-                            scope_ids.add(kid)
-                            changed = True
+            scope_ids = _kb_descendants(kb_rows, {_kid(scope_row)})
     scope_not_found = bool(kb_scope) and scope_row is None
+    acl_restricted = acl_info["enforced"] and acl_info["allowed_tenants"] != ["*"]
+    if scope_not_found and acl_restricted:
+        # "Outside my tenants" and "does not exist" are indistinguishable to the
+        # caller: an enforced registry must not leak catalogue enumeration.
+        return _j({"success": False, "status": 403, "error": "scope_forbidden",
+                   "detail": "requested scope is outside the caller's allowed tenants",
+                   "scope": {"requested": kb_scope, "policy": effective_scope_policy,
+                             "acl": acl_info}})
+    if scope_row is not None and acl_restricted:
+        sid = _kid(scope_row)
+        acl_info["scope_tenants"] = [
+            t for t in acl_info["allowed_tenants"] if sid in _acl_tenant_kb_ids(acl_reg, kb_rows, [t])]
+    # A scope that cannot be resolved must never widen into a platform search:
+    # strict returns no evidence; only guarded callers keep the legacy fallback.
+    scope_unresolved = scope_not_found and not escalation_allowed
     scope_id = ("" if scope_row is None else
                 (scope_row.get("kbId") or scope_row.get("kb_id")
                  or scope_row.get("path") or kb_scope))
 
+    # ── Content lanes start immediately; catalogue/metadata work overlaps ──
+    # route_top_docs>0 keeps the legacy lane key for observability (count 0):
+    # catalogue routing is a weak prior now, not a separate vector lane.
+    route_top = max(int(route_top_docs), 0)
+    lanes_n: dict[str, int] = {"catalogue_route": 0} if route_top > 0 else {}
+    two_stage_fallback_dropped = 0
+
+    async def _collect(label: str, coro) -> list:
+        nonlocal two_stage_fallback_dropped
+        try:
+            data = await coro
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"lane": label, "error": f"{type(exc).__name__}: {exc}"[:200]})
+            return []
+        if not isinstance(data, dict) or data.get("success") is False:
+            if isinstance(data, dict):
+                errors.append({"lane": label, "error": str(data.get("error") or "failed")[:200]})
+            return []
+        if label.startswith("two_stage"):
+            raw = (data.get("stage2") or {}).get("results") or []
+            good = []
+            for r in raw:
+                if not isinstance(r, dict):
+                    continue
+                # Stage1 fallback previews (500-char chunk_index=0 rows scaled by
+                # BM25/weight) are not chunk evidence; never fuse them.
+                if str(r.get("score_source") or "") == "stage1":
+                    two_stage_fallback_dropped += 1
+                    continue
+                try:
+                    sc = float(r.get("score") or 0.0)
+                except (TypeError, ValueError):
+                    sc = 0.0
+                if not math.isfinite(sc) or sc <= 0.0 or sc > 1.2:
+                    two_stage_fallback_dropped += 1
+                    continue
+                good.append(r)
+            return good
+        return data.get("results") or []
+
+    async def _retrieve(kbid: str):
+        jobs = [
+            ("two_stage", _collect("two_stage", client.two_stage_search(
+                query, kb_id=kbid, stage1_top_k=int(stage1_top_k),
+                stage2_top_k=int(stage2_top_k),
+                enable_graph_expansion=enable_graph_expansion,
+                score_threshold=score_threshold, balance_kbs=True,
+                allow_scope_fallback=False))),
+            ("vector", _collect("vector", client.vector_search(
+                query, kb_id=kbid, top_k=max(int(top_k) * 3, 36),
+                score_threshold=score_threshold, balance_kbs=True))),
+        ]
+        values = await asyncio.gather(*[job[1] for job in jobs])
+        return [(job[0], rows) for job, rows in zip(jobs, values)]
+
+    # Unscoped queries: discover the candidate subtrees first (catalogue cards
+    # + optional content probe), then search only inside them.
+    discovery = None
+    disc_scopes: list = []
+    if not kb_scope and discovery_mode != "off" and not scope_unresolved:
+        t_disc = time.perf_counter()
+        discovery, disc_scopes, disc_errors = await _ghr_discover(
+            client, query, qtok, kb_rows, inactive_ids, discovery_mode, disc_top,
+            score_threshold, max(int(top_k) * 3, 36))
+        errors.extend(disc_errors)
+        timing["discovery_ms"] = round((time.perf_counter() - t_disc) * 1000.0, 1)
+        _step("discovery", t_disc, f"mode={discovery_mode} selected={len(disc_scopes)} "
+                                   f"fallback={discovery.get('fallback')}")
+        for kid in disc_scopes:
+            scope_ids |= _kb_descendants(kb_rows, {kid})
+
+    async def _retrieve_many(kbids: list):
+        """Content lanes over several disjoint scopes concurrently."""
+        if not kbids:
+            return await _retrieve("")
+        lists = await asyncio.gather(*[_retrieve(k) for k in kbids])
+        return [lane for lanes in lists for lane in lanes]
+
+    async def _no_content():
+        return []
+
+    if scope_unresolved:
+        content_task = asyncio.create_task(_no_content())
+    elif kb_scope:
+        content_task = asyncio.create_task(_retrieve(scope_id))
+    else:
+        # discovery fallback ("platform") and mode "off" search every allowed KB
+        content_task = asyncio.create_task(_retrieve_many(disc_scopes))
+
+    # Defence in depth, enforced again when lanes are merged: under a restricted
+    # identity every chunk must come from an allowed KB, and a strict explicit
+    # scope only from its own subtree (a backend lane can never widen it).
+    kb_filter: set | None = None
+    if acl_restricted:
+        kb_filter = allowed_ids or set()
+    elif scope_ids and not escalation_allowed:
+        kb_filter = scope_ids
+
     def _kb_context_text(kid: str) -> str:
+        # Route cards use KB/folder NAMES only, never ancestor descriptions:
+        # a parent description that mentions a sub-KB (e.g. "RAG, CRAG") would
+        # otherwise make every document under that parent match those tokens.
         parts, seen = [], set()
         cur = kb_by_id.get(kid)
         while cur and (cur.get("kbId") or cur.get("kb_id")) not in seen:
             cid = cur.get("kbId") or cur.get("kb_id")
             seen.add(cid)
-            parts.append(f"{cur.get('name') or ''} {cur.get('description') or ''}")
+            parts.append(str(cur.get("name") or ""))
             pid = cur.get("parentId") or cur.get("parent_id") or ""
             cur = kb_by_id.get(pid) if pid else None
         return " ".join(parts)
 
-    # ── 2. Catalogue route: structured route cards + metadata keyword scan ──
+    # ── 2. Catalogue route: metadata keyword scan (weak prior only) ──
+    # Content retrieval is already running in `content_task`. The metadata scan
+    # runs in parallel; document metadata is loaded lazily once the content
+    # lanes are back (see below), so only KBs that actually contributed pay.
+    t_content0 = time.perf_counter()
     doc_meta: dict = {}
-    if scope_ids:
-        for k in kb_rows:
-            kid = k.get("kbId") or k.get("kb_id")
-            if not kid or kid not in scope_ids or kid in inactive_ids:
-                continue
+
+    def _scope_hint(kid: str) -> str:
+        return str((kb_by_id.get(kid) or {}).get("path") or kid or "")
+
+    meta_targets = ([((scope_row or {}).get("path") or scope_id or "")]
+                    if kb_scope and not scope_unresolved
+                    else ([] if kb_scope else ([_scope_hint(k) for k in disc_scopes] or [""])))
+
+    async def _metadata_scan():
+        hits: list = []
+        err = None
+        try:
+            # Feed the metadata scan only stopword-filtered query terms for Latin
+            # queries; the raw natural-language question lets "the/are/what" match
+            # nearly every document description and swamp the route score. CJK
+            # queries stay raw because the metadata service tokenizes CJK runs.
+            if _has_cjk(query):
+                meta_query = query
+            else:
+                meta_query = " ".join(sorted(t for t in qtok if t.isascii() and len(t) >= 2))[:400] or query
+            scans = await asyncio.gather(*[
+                client.kb_search(meta_query, top_k=max(int(route_top_docs) * 2, 10), kb_id=t)
+                for t in meta_targets])
+            for ms in scans:
+                if isinstance(ms, dict) and ms.get("success"):
+                    hits.extend(ms.get("hits") or [])
+                elif isinstance(ms, dict) and err is None:
+                    err = str(ms.get("error") or "failed")[:160]
+        except Exception as exc:  # noqa: BLE001
+            err = f"{type(exc).__name__}: {exc}"[:160]
+        return hits, err
+
+    meta_task = asyncio.create_task(_metadata_scan())
+
+    async def _fetch_docs(kid: str):
+        """Document metadata of one KB behind the short-TTL cache.
+
+        Failed reads return (kid, None, error) and are never cached."""
+        err_box: list = []
+
+        async def _load():
             try:
-                docs = await client.kb_get_documents(kid)
+                data = await client.kb_get_documents(kid)
             except Exception as exc:  # noqa: BLE001 — route is advisory
-                errors.append({"lane": "catalogue_docs", "error": f"{kid[:8]}: {exc}"[:180]})
+                err_box.append(f"{type(exc).__name__}: {exc}"[:180])
+                return None
+            if (not isinstance(data, dict) or "documents" not in data
+                    or data.get("success") is False):
+                msg = (data.get("error") if isinstance(data, dict) else None) or "failed"
+                err_box.append(str(msg)[:180])
+                return None
+            return {"documents": [d for d in (data.get("documents") or [])
+                                  if isinstance(d, dict)]}
+
+        data, hit = await _ghr_cached(f"docs:{kid}", _load)
+        if hit:
+            timing["doc_cache_hits"] += 1
+        else:
+            timing["doc_fetches"] += 1
+        return kid, data, (err_box[0] if err_box else None)
+
+    lane_lists = await content_task
+    for label, rows in lane_lists:
+        lanes_n[label] = lanes_n.get(label, 0) + len(rows)
+    timing["content_ms"] = round((time.perf_counter() - t_content0) * 1000.0, 1)
+    _step("content", t_content0, f"chunks={sum(len(r) for _, r in lane_lists)}")
+    meta_hits, meta_error = await meta_task
+
+    # Lazy metadata: only KBs that contributed content or a metadata hit pay the
+    # document-metadata round trip (root scopes no longer fan out to every
+    # descendant KB).
+    need_kbs = {r.get("kb_id") or "" for _, rows in lane_lists
+                for r in rows if isinstance(r, dict)}
+    need_kbs |= {(h.get("kbId") or h.get("kb_id") or "")
+                 for h in meta_hits if isinstance(h, dict)}
+    need_kbs.discard("")
+    need_kbs = {k for k in need_kbs if k not in inactive_ids}
+    if kb_scope and scope_ids:
+        need_kbs &= scope_ids
+    fetched_docs = []
+    t_docs = time.perf_counter()
+    if need_kbs:
+        doc_sem = asyncio.Semaphore(6)
+
+        async def _fetch_limited(kid: str):
+            async with doc_sem:
+                return await _fetch_docs(kid)
+
+        fetched_docs = await asyncio.gather(*[_fetch_limited(kid) for kid in sorted(need_kbs)])
+        for kid, docs, err in fetched_docs:
+            if err:
+                errors.append({"lane": "catalogue_docs", "error": f"{kid[:8]}: {err}"[:180]})
                 continue
-            for d in (docs.get("documents") or []) if isinstance(docs, dict) else []:
+            for d in (docs.get("documents") or []):
                 name = d.get("name") or ""
                 dp = _hyb_norm(d.get("path") or d.get("doc_path") or name)
                 if not dp:
@@ -3241,22 +4231,13 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 doc_meta[(kid, dp)] = {
                     "kb_id": kid, "doc_path": dp, "name": name,
                     "card_tokens": _ghr_tokens(card),
-                    "name_tokens": _ghr_tokens(name),
+                    "name_tokens": _ghr_tokens(_ghr_source_name(name)),
                     "tag_tokens": _ghr_tokens(tags_txt),
                     "description": desc,
                 }
-    meta_hits: list = []
-    meta_error = None
-    try:
-        meta_kb = ((scope_row or {}).get("path") or scope_id or "")
-        ms = await client.kb_search(query, top_k=max(int(route_top_docs) * 2, 10),
-                                    kb_id=meta_kb)
-        if isinstance(ms, dict) and ms.get("success"):
-            meta_hits = ms.get("hits") or []
-        elif isinstance(ms, dict):
-            meta_error = str(ms.get("error") or "failed")[:160]
-    except Exception as exc:  # noqa: BLE001
-        meta_error = f"{type(exc).__name__}: {exc}"[:160]
+    timing["docs_ms"] = round((time.perf_counter() - t_docs) * 1000.0, 1)
+    _step("metadata", t_docs, f"kbs={len(need_kbs)} fetches={timing['doc_fetches']} "
+                              f"cache_hits={timing['doc_cache_hits']}")
     meta_paths: dict = {}
     for h in meta_hits:
         if not isinstance(h, dict):
@@ -3273,29 +4254,69 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 doc_meta[(kid, dp)] = {
                     "kb_id": kid, "doc_path": dp, "name": hname,
                     "card_tokens": _ghr_tokens(card),
-                    "name_tokens": _ghr_tokens(hname),
+                    "name_tokens": _ghr_tokens(_ghr_source_name(hname)),
                     "tag_tokens": set(),
                     "description": hdesc,
                 }
+    # Group split parts of the same source document (e.g. "book (part 3 of 23).md")
+    # so one long document cannot occupy every route slot; route cards become
+    # source-document cards, and route becomes a weak prior on content chunks.
+    path_group: dict = {}
+    groups: dict = {}
+    for (kid, dp), d in doc_meta.items():
+        gk = _ghr_source_key(kid, dp)
+        path_group[(kid, dp)] = gk
+        g = groups.get(gk)
+        if g is None:
+            g = {"kb_id": kid, "source_key": gk[1], "doc_paths": [],
+                 "name": _ghr_source_name(d["name"]), "card_tokens": set(),
+                 "name_tokens": set(d["name_tokens"]), "tag_tokens": set(),
+                 "description": d.get("description") or "", "doc_path": dp}
+            groups[gk] = g
+        g["doc_paths"].append(dp)
+        g["card_tokens"] |= d["card_tokens"]
+        g["tag_tokens"] |= d["tag_tokens"]
+        if dp < g["doc_path"]:
+            g["doc_path"] = dp
+
+    meta_group_score: dict = {}
+    for (kid, dp), sc in meta_paths.items():
+        gk = path_group.get((kid, dp)) or _ghr_source_key(kid, dp)
+        meta_group_score[gk] = max(meta_group_score.get(gk, 0.0), float(sc or 0.0))
+
+    group_freq: dict[str, int] = {}
+    for g in groups.values():
+        for tok in (g["card_tokens"] | g["name_tokens"] | g["tag_tokens"]):
+            group_freq[tok] = group_freq.get(tok, 0) + 1
+    n_groups = max(len(groups), 1)
+
+    def _route_idf(tok: str) -> float:
+        return math.log((n_groups + 1.0) / (group_freq.get(tok, 0) + 1.0)) + 1.0
+
     route_rows = []
-    for key, doc in doc_meta.items():
-        card_hits = qtok & doc["card_tokens"]
-        name_hits = qtok & doc["name_tokens"]
-        tag_hits = qtok & doc["tag_tokens"]
-        if not card_hits and key not in meta_paths:
+    for gk, g in groups.items():
+        card_hits = qtok & g["card_tokens"]
+        name_hits = qtok & g["name_tokens"]
+        tag_hits = qtok & g["tag_tokens"]
+        meta_score = meta_group_score.get(gk, 0.0)
+        if not card_hits and meta_score <= 0:
             continue
-        meta_score = meta_paths.get(key, 0.0)
-        overlap = len(card_hits) + 2 * len(name_hits) + len(tag_hits)
-        score = float(overlap) + min(meta_score, 20.0) * 0.5
+        overlap = round(
+            sum(_route_idf(t) for t in card_hits)
+            + 2.0 * sum(_route_idf(t) for t in name_hits)
+            + sum(_route_idf(t) for t in tag_hits), 3)
+        score = float(overlap) + min(meta_score, 20.0) * 0.25
         route_rows.append({
-            "kb_id": doc["kb_id"], "doc_path": doc["doc_path"], "name": doc["name"],
+            "kb_id": g["kb_id"], "doc_path": g["doc_path"], "name": g["name"],
+            "source_key": g["source_key"], "doc_paths": sorted(g["doc_paths"]),
             "overlap": round(score, 3), "lexical_overlap": overlap,
             "metadata_score": round(meta_score, 3),
             "matched_terms": sorted(card_hits)[:12],
         })
     route_sorted = sorted(route_rows, key=lambda r: (-r["overlap"], r["doc_path"]))
     positive_route = [r for r in route_sorted if r["overlap"] > 0]
-    route_paths = [r["doc_path"] for r in positive_route[:max(int(route_top_docs), 0)]]
+    selected_route = positive_route[:route_top] if route_top else []
+    route_paths = [r["doc_path"] for r in selected_route]
     route_confidence = "low"
     if positive_route:
         top = positive_route[0]["overlap"]
@@ -3304,64 +4325,26 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
             route_confidence = "high"
         else:
             route_confidence = "medium"
+    route_prior: dict = {}
+    if route_top and positive_route:
+        max_overlap = max(r["overlap"] for r in positive_route) or 1.0
+        for r in positive_route:
+            route_prior[(r["kb_id"], r["source_key"])] = min(
+                1.0, max(0.0, float(r["overlap"]) / max_overlap))
 
-    # ── 3. Chunk-level retrieval across three lanes ──
-    lanes_n: dict[str, int] = {}
-
-    async def _collect(label: str, coro) -> list:
-        try:
-            data = await coro
-        except Exception as exc:  # noqa: BLE001
-            errors.append({"lane": label, "error": f"{type(exc).__name__}: {exc}"[:200]})
-            return []
-        if not isinstance(data, dict) or data.get("success") is False:
-            if isinstance(data, dict):
-                errors.append({"lane": label, "error": str(data.get("error") or "failed")[:200]})
-            return []
-        if label.startswith("two_stage"):
-            return (data.get("stage2") or {}).get("results") or []
-        return data.get("results") or []
-
-    async def _retrieve(kbid: str):
-        jobs = [
-            ("two_stage", _collect("two_stage", client.two_stage_search(
-                query, kb_id=kbid, stage1_top_k=int(stage1_top_k),
-                stage2_top_k=int(stage2_top_k),
-                enable_graph_expansion=enable_graph_expansion,
-                score_threshold=score_threshold, balance_kbs=True))),
-            ("vector", _collect("vector", client.vector_search(
-                query, kb_id=kbid, top_k=max(int(top_k) * 2, 20),
-                score_threshold=score_threshold, balance_kbs=True))),
-        ]
-        if route_paths and kbid == (scope_id or ""):
-            jobs.append(("catalogue_route", _collect("catalogue_route", client.vector_search(
-                query, kb_id=kbid, top_k=max(int(top_k), 5),
-                score_threshold=score_threshold, balance_kbs=False,
-                doc_paths=route_paths))))
-        values = await asyncio.gather(*[job[1] for job in jobs])
-        return [(job[0], rows) for job, rows in zip(jobs, values)]
-
-    lane_lists = await _retrieve(scope_id)
-    for label, rows in lane_lists:
-        lanes_n[label] = lanes_n.get(label, 0) + len(rows)
-
-    def _lane_weight(label: str) -> float:
-        base = label.replace("_escalated", "")
-        if base == "catalogue_route":
-            if route_confidence == "high":
-                return 2.0
-            if route_confidence == "medium":
-                return 1.4
-            return 0.8
-        if label.endswith("_escalated"):
-            return 0.9
-        return 1.0
+    # ── 3. Content lanes (two-stage + scope-wide vector), already awaited above ──
 
     def _merge(lists_in: list) -> list:
+        nonlocal two_stage_fallback_dropped
         chunks: dict = {}
         for label, rows in lists_in:
+            base_label = label.replace("_escalated", "")
+            weight = 0.9 if label.endswith("_escalated") else 1.0
             for rank, r in enumerate(rows):
                 if not isinstance(r, dict):
+                    continue
+                if base_label == "two_stage" and str(r.get("score_source") or "") == "stage1":
+                    two_stage_fallback_dropped += 1
                     continue
                 dp = _hyb_norm(r.get("doc_path") or "")
                 if not dp:
@@ -3369,46 +4352,166 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 kb = r.get("kb_id") or ""
                 if kb and kb in inactive_ids:
                     continue
-                key = (kb, dp, r.get("chunk_index", 0))
-                e = chunks.get(key)
-                if e is None:
-                    meta = doc_meta.get((kb, dp)) or {}
-                    e = {"content": r.get("content") or "", "doc_path": dp,
-                         "doc_name": meta.get("name") or "",
-                         "chunk_index": r.get("chunk_index", 0), "kb_id": kb,
-                         "score": 0.0, "rrf": 0.0, "sources": [],
-                         "stage1_score": r.get("stage1_score")}
-                    chunks[key] = e
+                if kb_filter is not None and kb not in kb_filter:
+                    continue
                 try:
                     sc = float(r.get("score") or 0.0)
                 except (TypeError, ValueError):
                     sc = 0.0
-                if sc > e["score"]:
-                    e["score"] = sc
+                if not math.isfinite(sc) or sc > 1.2:
+                    two_stage_fallback_dropped += 1
+                    continue
+                if sc < 0.0:
+                    sc = 0.0
+                key = (kb, dp, r.get("chunk_index", 0))
+                e = chunks.get(key)
+                if e is None:
+                    meta = doc_meta.get((kb, dp)) or {}
+                    gk = path_group.get((kb, dp)) or _ghr_source_key(kb, dp)
+                    content = str(r.get("content") or "")
+                    lexical_ratio = (
+                        len(qtok & _ghr_tokens(content)) / max(len(qtok), 1)
+                        if qtok else 0.0)
+                    ans_score, _, ans_type_ok = _ghr_answerability(query, content, lexical_ratio)
+                    e = {"content": content, "doc_path": dp,
+                         "doc_name": meta.get("name") or "",
+                         "chunk_index": r.get("chunk_index", 0), "kb_id": kb,
+                         "similarity": 0.0, "score": 0.0, "fused_score": 0.0,
+                         "rrf": 0.0, "sources": [],
+                         "stage1_score": r.get("stage1_score"),
+                         "source_group": gk,
+                         "route_prior": route_prior.get(gk, 0.0),
+                         "lexical_overlap": round(lexical_ratio, 3),
+                         "answerability": ans_score,
+                         "answer_type_match": ans_type_ok}
+                    chunks[key] = e
+                if sc > e["similarity"]:
+                    e["similarity"] = sc
                 if (r.get("content") and
                         len(str(r.get("content"))) > len(str(e["content"] or ""))):
                     e["content"] = r["content"]
                 if label not in e["sources"]:
                     e["sources"].append(label)
-                e["rrf"] += _lane_weight(label) / (60.0 + rank + 1.0)
+                e["rrf"] += weight / (60.0 + rank + 1.0)
                 if e.get("stage1_score") is None and r.get("stage1_score") is not None:
-                    e["stage1_score"] = r.get("stage1_score")
-        return list(chunks.values())
+                    e["stage1_score"] = r["stage1_score"]
+        out = []
+        for e in chunks.values():
+            sim = min(max(float(e.get("similarity") or 0.0), 0.0), 1.0)
+            e["similarity"] = round(sim, 4)
+            e["score"] = round(sim, 4)
+            e["fused_score"] = round(
+                sim + 0.04 * float(e.get("route_prior") or 0.0)
+                + 0.03 * float(e.get("lexical_overlap") or 0.0)
+                + ans_w * float(e.get("answerability") or 0.0), 6)
+            e["rrf"] = round(float(e["rrf"]), 6)
+            out.append(e)
+        return out
+
+    def _select_top(merged_rows: list, cap: int) -> list:
+        if not merged_rows:
+            return []
+        cap = max(int(cap), 1)
+        ranked = sorted(
+            merged_rows,
+            key=lambda x: (-x["fused_score"], -x["similarity"],
+                           x["doc_path"], x["chunk_index"]))
+        by_group: dict = {}
+        for c in ranked:
+            by_group.setdefault(c["source_group"], []).append(c)
+        group_order = sorted(
+            by_group.items(),
+            key=lambda kv: (-kv[1][0]["fused_score"], -kv[1][0]["similarity"], str(kv[0])))
+        primary_group = group_order[0][0] if group_order else None
+        top_sim = max((c["similarity"] for c in ranked), default=0.0)
+        cutoff = max(0.35, top_sim * 0.85)
+        secondary = [
+            g for g, cs in group_order[1:]
+            if cs and cs[0]["similarity"] >= cutoff
+        ]
+        reserves = []
+        max_secondary = 1
+        for g in secondary[:max_secondary]:
+            reserves.extend(by_group[g][:min(2, secondary_cap)])
+        if cap >= 4:
+            reserves = reserves[:max(2, cap // 2)]
+        selected = []
+        seen = set()
+
+        def _key(c):
+            return (c["kb_id"], c["doc_path"], c["chunk_index"])
+
+        def _add(c):
+            k = _key(c)
+            if k in seen:
+                return False
+            seen.add(k)
+            selected.append(c)
+            return True
+
+        for c in reserves:
+            if len(selected) >= cap:
+                break
+            _add(c)
+        group_count: dict = {}
+        for c in selected:
+            group_count[c["source_group"]] = group_count.get(c["source_group"], 0) + 1
+
+        def _secondary_allowed(c) -> bool:
+            g = c["source_group"]
+            return g == primary_group or group_count.get(g, 0) < secondary_cap
+
+        for c in ranked:
+            if len(selected) >= cap:
+                break
+            if _key(c) in seen or not _secondary_allowed(c):
+                continue
+            if _add(c):
+                group_count[c["source_group"]] = group_count.get(c["source_group"], 0) + 1
+        if len(selected) < cap:
+            for c in ranked:
+                if len(selected) >= cap:
+                    break
+                if _key(c) in seen or not _secondary_allowed(c):
+                    continue
+                _add(c)
+        selected.sort(
+            key=lambda x: (-x["fused_score"], -x["similarity"],
+                           x["doc_path"], x["chunk_index"]))
+        return selected
 
     merged = _merge(lane_lists)
     fallback_steps: list[str] = []
     scope_fallback = "scope_not_found" if scope_not_found else None
-    best = max((m["score"] for m in merged), default=0.0)
+    best = max((m["similarity"] for m in merged), default=0.0)
 
-    # ── 4. Guarded escalation: parent -> global when scoped evidence is weak ──
-    if (not merged or best < escalate_below) and kb_scope and not scope_not_found:
+    # ── 4. Guarded escalation: parent -> repository root when scoped evidence is weak ──
+    # "Global" must mean the root ancestor of this scope, never an empty kb_id:
+    # an empty kb_id searches every KB on the platform (other projects/tenants).
+    def _scope_root(kid: str) -> str:
+        cur = kb_by_id.get(kid)
+        seen: set[str] = set()
+        while cur and kid not in seen:
+            seen.add(kid)
+            pid = cur.get("parentId") or cur.get("parent_id") or ""
+            if not pid or pid in inactive_ids or pid not in kb_by_id:
+                break
+            kid = pid
+            cur = kb_by_id.get(kid)
+        return kid or scope_id
+
+    if (not merged or best < escalate_below) and escalation_allowed and kb_scope and not scope_not_found:
         targets: list[tuple[str, str]] = []
+        target_ids: set[str] = set()
         if scope_row is not None:
             parent_id = scope_row.get("parentId") or scope_row.get("parent_id") or ""
             if parent_id and parent_id not in inactive_ids and parent_id != scope_id:
                 targets.append(("parent", parent_id))
-        if not any(t == "" for _, t in targets):
-            targets.append(("global", ""))
+                target_ids.add(parent_id)
+        root_target = _scope_root(scope_id)
+        if (root_target and root_target != scope_id and root_target not in inactive_ids
+                and root_target not in target_ids):
+            targets.append(("global", root_target))
         for label, target in targets:
             if target == scope_id:
                 continue
@@ -3418,59 +4521,442 @@ async def kb_hier_search(query: str, kb_scope: str = "", top_k: int = 12,
                 lanes_n[f"{lane}_escalated"] = len(rows)
                 lane_lists.append((f"{lane}_escalated", rows))
             merged = _merge(lane_lists)
-            best = max((m["score"] for m in merged), default=0.0)
+            best = max((m["similarity"] for m in merged), default=0.0)
             if merged and best >= escalate_below:
                 break
         if fallback_steps:
             scope_fallback = "+".join(fallback_steps)
 
-    merged.sort(key=lambda x: (-x["rrf"], -x["score"], x["doc_path"], x["chunk_index"]))
+    out_cap = max(int(candidate_cap), 1)
+    t_sel = time.perf_counter()
+    chosen = _select_top(merged, out_cap)
+    gate_ratio = float(result_relative_cutoff)
+    gate_min = float(result_min_score)
+    conf_threshold = float(confidence_threshold)
+    selected_before_gate = len(chosen)
+    top_selected = max((float(c.get("similarity") or 0.0) for c in chosen), default=0.0)
+
+    def _kb_label(kid: str) -> dict:
+        row = kb_by_id.get(kid) or {}
+        return {"kb_name": str(row.get("name") or ""), "kb_path": str(row.get("path") or "")}
+
+    # Candidate-pool similarity distribution = the scope's own null model.
+    pool = _ghr_pool_stats([float(m.get("similarity") or 0.0) for m in merged])
+    gated = gate_ratio > 0.0 or gate_min > 0.0 or gmode == "adaptive"
+    abs_floor = gate_min
+    adaptive_info = None
+    z_top = None
+    if gmode == "adaptive" and pool.get("n"):
+        sigma = max(float(pool.get("mad") or 0.0), 0.01)
+        abs_floor = min(max(float(pool["median"]) + float(adaptive_k) * sigma,
+                            _ADAPT_CLAMP_LOW), _ADAPT_CLAMP_HIGH)
+        if chosen:
+            z_top = (top_selected - float(pool["median"])) / sigma
+        adaptive_info = {"k": float(adaptive_k), "z_min": float(adaptive_z_min),
+                         "z_top": round(z_top, 2) if z_top is not None else None,
+                         "abs_floor": round(abs_floor, 4),
+                         "clamp_low": _ADAPT_CLAMP_LOW, "clamp_high": _ADAPT_CLAMP_HIGH}
+    gate_floor = 0.0
+    gate_dropped = 0
+    dropped_items: list = []
+    if chosen and gated:
+        gate_floor = max(abs_floor, top_selected * gate_ratio)
+        kept = [c for c in chosen if float(c.get("similarity") or 0.0) >= gate_floor]
+        if not kept:
+            kept = [chosen[0]]
+        gate_dropped = len(chosen) - len(kept)
+        kept_ids = {id(c) for c in kept}
+        dropped_items = [
+            {"kb_id": c["kb_id"], **_kb_label(c["kb_id"]), "doc_path": c["doc_path"],
+             "doc_name": c.get("doc_name") or "", "chunk_index": c["chunk_index"],
+             "score": round(float(c["similarity"]), 4)}
+            for c in chosen if id(c) not in kept_ids]
+        chosen = kept
+    confidence_limit = max(conf_threshold, abs_floor)
+    # P-07: lexical grounding of the top-ranked selected chunk (chosen is
+    # sorted by fused_score desc). Zero answerability => not evidence.
+    top_answerability = float(chosen[0].get("answerability") or 0.0) if chosen else 0.0
+    answerability_low = bool(chosen) and top_answerability < _GHR_ANSWERABILITY_FLOOR
+    low_reasons: list = []
+    if chosen:
+        if top_selected < confidence_limit:
+            low_reasons.append("top_similarity_below_threshold")
+        if z_top is not None and z_top < float(adaptive_z_min):
+            low_reasons.append("adaptive_z_below_min")
+        if answerability_low:
+            low_reasons.append("answerability_below_floor")
+    low_confidence = bool(chosen) and bool(low_reasons)
+    abstain_recommended = (not chosen) or low_confidence
+    if not chosen:
+        confidence_level = "none"
+    elif low_confidence:
+        confidence_level = "low"
+    elif top_selected < 0.65:
+        confidence_level = "medium"
+    else:
+        confidence_level = "high"
+    _step("select_gate", t_sel, f"candidates={selected_before_gate} kept={len(chosen)} "
+                                f"floor={round(gate_floor, 4)} mode={gmode if gated else 'ungated'}")
+
+    # ── 5. Optional cross-encoder rerank of the kept chunks (graceful degrade) ──
+    rerank_info = None
+    if rerank:
+        t_rr = time.perf_counter()
+        rerank_info = {"model": "backend:/api/v1/search/rerank", "applied": False,
+                       "dropped": 0, "error": None, "ms": 0.0}
+        if chosen:
+            try:
+                rr = await client.rerank(query, [str(c.get("content") or "")[:2000] for c in chosen])
+                scores = rr.get("scores") if isinstance(rr, dict) else None
+                if (isinstance(rr, dict) and rr.get("success")
+                        and isinstance(scores, list) and len(scores) == len(chosen)):
+                    rr_scores = [float(s) for s in scores]
+                    rerank_info["model"] = f"backend:{rr.get('model') or 'cross-encoder'}"
+                    for c, s in zip(chosen, rr_scores):
+                        c["rerank_score"] = s
+                    order = sorted(range(len(chosen)),
+                                   key=lambda i: (-rr_scores[i], -chosen[i]["fused_score"], i))
+                    keep = [i for i in order if rr_scores[i] >= float(rerank_min_score)]
+                    if not keep:
+                        keep = [order[0]]
+                    rerank_info.update(applied=True, dropped=len(chosen) - len(keep))
+                    chosen = [chosen[i] for i in keep]
+                else:
+                    rerank_info["error"] = str(
+                        (rr or {}).get("error") if isinstance(rr, dict) else "rerank_failed"
+                    )[:160]
+            except Exception as exc:  # noqa: BLE001 — rerank is optional
+                rerank_info["error"] = f"{type(exc).__name__}: {exc}"[:160]
+        rerank_info["ms"] = round((time.perf_counter() - t_rr) * 1000.0, 1)
+        timing["rerank_ms"] = rerank_info["ms"]
+        _step("rerank", t_rr, f"applied={rerank_info['applied']} dropped={rerank_info['dropped']}")
+
+    selected_group_counts: dict = {}
+    for e in chosen:
+        g = e.get("source_group")
+        selected_group_counts[g] = selected_group_counts.get(g, 0) + 1
+    primary_group = chosen[0].get("source_group") if chosen else None
+
+    def _group_label(g) -> dict:
+        return {"kb_id": g[0] if g else "", "source": g[1] if g else ""}
+
+    secondary_sources = [
+        {**_group_label(g), "chunks": n}
+        for g, n in sorted(selected_group_counts.items(),
+                           key=lambda kv: (-kv[1], str(kv[0])))
+        if g != primary_group
+    ]
     results = []
-    for e in merged[:max(int(candidate_cap), 1)]:
+    for e in chosen:
         content = str(e.get("content") or "")
         if len(content) > max_chunk_chars:
             content = content[:int(max_chunk_chars)]
+        label = _kb_label(e["kb_id"])
         item = {"content": content, "doc_path": e["doc_path"],
                 "doc_name": e.get("doc_name") or "",
                 "chunk_index": e["chunk_index"], "kb_id": e["kb_id"],
-                "score": round(float(e["score"]), 4),
-                "rrf": round(float(e["rrf"]), 6), "sources": e["sources"]}
+                "kb_name": label["kb_name"], "kb_path": label["kb_path"],
+                "score": round(float(e["similarity"]), 4),
+                "fused_score": round(float(e["fused_score"]), 4),
+                "rrf": round(float(e["rrf"]), 6), "sources": e["sources"],
+                "route_prior": round(float(e.get("route_prior") or 0.0), 3),
+                "lexical_overlap": e.get("lexical_overlap"),
+                "answerability": e.get("answerability"),
+                "answer_type_match": e.get("answer_type_match")}
         if e.get("stage1_score") is not None:
             item["stage1_score"] = e["stage1_score"]
+        if e.get("rerank_score") is not None:
+            item["rerank_score"] = round(float(e["rerank_score"]), 4)
         results.append(item)
+    fusion_label = ("ghr-v2.4-governed-content-gate" if gated
+                    else "ghr-v2.4-governed-ungated")
+    if gated and gmode == "adaptive":
+        fusion_label += "-adaptive"
+    if discovery is not None:
+        fusion_label += f"-discovery-{discovery_mode}"
+    if rerank_info and rerank_info.get("applied"):
+        fusion_label += "-rerank"
+    citation_contract = (
+        "Answer ONLY from the returned chunks; cite doc_path (+ chunk_index, doc_name) "
+        "and quote the text verbatim; if no chunk answers the question, say the "
+        "knowledge base does not contain the answer.")
+    if abstain_recommended:
+        citation_contract += (
+            " Retrieval confidence is low or empty: state that the active scope does "
+            "not provide sufficient evidence; do not answer from weak or out-of-scope chunks.")
+    if scope_unresolved:
+        errors.append({"lane": "scope",
+                       "error": f"scope not found; no evidence returned: {kb_scope}"[:160]})
+    timing["total_ms"] = round((time.perf_counter() - t_start) * 1000.0, 1)
+    scope_block = {"requested": kb_scope or None,
+                   "resolved_id": scope_id or None,
+                   "resolved_name": (scope_row or {}).get("name") if scope_row else None,
+                   "descendant_ids": sorted(scope_ids) if scope_ids else None,
+                   "descendant_count": len(scope_ids),
+                   "policy": effective_scope_policy,
+                   "escalation_allowed": bool(escalation_allowed),
+                   "strict": not escalation_allowed,
+                   "unresolved": bool(scope_unresolved),
+                   "acl": acl_info,
+                   "discovery": discovery}
+    gate_block = {"relative_cutoff": gate_ratio,
+                  "min_score": gate_min,
+                  "absolute_floor": round(abs_floor, 4),
+                  "floor": round(gate_floor, 4),
+                  "candidates": selected_before_gate,
+                  "kept": len(results),
+                  "dropped": gate_dropped,
+                  "top_similarity": round(top_selected, 4),
+                  "low_confidence": bool(low_confidence),
+                  "low_confidence_reasons": low_reasons,
+                  "answerability_top": round(top_answerability, 4),
+                  "answerability_floor": _GHR_ANSWERABILITY_FLOOR,
+                  "abstain_recommended": bool(abstain_recommended),
+                  "mode": gmode if gated else "ungated",
+                  "pool": pool,
+                  "adaptive": adaptive_info,
+                  "dropped_items": dropped_items}
+    confidence_block = {"level": confidence_level,
+                        "top_similarity": round(top_selected, 4),
+                        "threshold": round(confidence_limit, 4),
+                        "answerability_top": round(top_answerability, 4),
+                        "low_confidence_reasons": low_reasons}
+    trace = {"version": "ghr-v2.4", "fusion": fusion_label, "query": query,
+             "scope": scope_block,
+             "searched": {"platform_wide": not scope_ids,
+                          "kb_ids": sorted(scope_ids),
+                          "kb_names": [str((kb_by_id.get(k) or {}).get("name") or "")
+                                       for k in sorted(scope_ids)]},
+             "steps": steps, "timing": timing, "lanes": lanes_n,
+             "content_gate": gate_block, "confidence": confidence_block,
+             "count": len(results), "abstain_recommended": bool(abstain_recommended),
+             "errors": errors}
     return _j({
         "success": True,
         "policy": "ghr-v2",
+        "fusion": fusion_label,
         "query": query,
-        "scope": {"requested": kb_scope or None,
-                  "resolved_id": scope_id or None,
-                  "resolved_name": (scope_row or {}).get("name") if scope_row else None,
-                  "descendant_ids": sorted(scope_ids) if scope_ids else None,
-                  "descendant_count": len(scope_ids)},
+        "scope": scope_block,
         "route": {
             "candidate_docs": [{"kb_id": r["kb_id"], "doc_path": r["doc_path"],
                                 "name": r["name"], "score": r["overlap"],
                                 "lexical_overlap": r["lexical_overlap"],
                                 "metadata_score": r["metadata_score"],
-                                "matched_terms": r["matched_terms"]}
-                               for r in route_sorted[:max(int(route_top_docs), 0)]],
+                                "matched_terms": r["matched_terms"],
+                                "doc_paths": r["doc_paths"]}
+                               for r in route_sorted[:route_top]],
             "selected_docs": route_paths,
             "confidence": route_confidence,
             "metadata_hits": len(meta_hits),
             "metadata_error": meta_error,
-            "note": "catalogue route is a soft focus set; retrieval is never restricted to it",
+            "prior_groups": len(route_prior),
+            "note": ("catalogue route is a weak metadata prior on content-retrieved "
+                     "source-document groups; it is never a retrieval restriction"),
         },
         "retrieval": {"lanes": lanes_n, "scope_fallback": scope_fallback,
                       "fallback_steps": fallback_steps,
+                      "scope_policy": effective_scope_policy,
+                      "escalation_enabled": bool(escalation_allowed),
+                      "secondary_doc_chunk_cap": secondary_cap,
                       "degraded": bool(errors), "errors": errors,
-                      "best_score": round(best, 4)},
+                      "best_score": round(best, 4),
+                      "two_stage_fallback_dropped": two_stage_fallback_dropped,
+                      "fusion": "content-first (cosine + small route/lexical prior)",
+                      "timing": timing,
+                      "content_gate": gate_block,
+                      "answerability": {
+                          "weight": ans_w, "question_type": question_type,
+                          "mean_selected": round(
+                              sum(float(r.get("answerability") or 0.0) for r in results)
+                              / len(results), 4) if results else 0.0},
+                      "rerank": rerank_info,
+                      "diversity": {"primary_source": _group_label(primary_group),
+                                    "secondary_sources": secondary_sources,
+                                    "secondary_chunk_cap": secondary_cap,
+                                    "returned_groups": len(selected_group_counts),
+                                    "note": ("best secondary source-doc reserve (85% cutoff, "
+                                             "2 chunks) + hard per-secondary-doc chunk cap")}},
+        "confidence": confidence_block,
+        "abstain_recommended": bool(abstain_recommended),
         "results": results,
         "count": len(results),
-        "citation_contract": (
-            "Answer ONLY from the returned chunks; cite doc_path (+ chunk_index, doc_name) "
-            "and quote the text verbatim; if no chunk answers the question, say the "
-            "knowledge base does not contain the answer."),
+        "citation_contract": citation_contract,
+        "trace": trace,
     })
+
+
+async def _kb_hier_search_tool(query: str, kb_scope: str = "", top_k: int = 12,
+                               candidate_cap: int = 12, stage1_top_k: int = 20,
+                               stage2_top_k: int = 5, score_threshold: float = 0.35,
+                               enable_graph_expansion: bool = True,
+                               route_top_docs: int = 5,
+                               escalate_below: float = 0.45,
+                               enable_escalation: bool = False,
+                               max_chunk_chars: int = 2000,
+                               result_relative_cutoff: float = 0.60,
+                               result_min_score: float = 0.48,
+                               scope_policy: str = "strict",
+                               secondary_doc_chunk_cap: int = 2,
+                               confidence_threshold: float = 0.50,
+                               scope_discovery: str = "meta",
+                               discovery_top_k: int = 8,
+                               gate_mode: str = "fixed",
+                               adaptive_k: float = 3.0,
+                               adaptive_z_min: float = 3.0,
+                               answerability_weight: float = 0.0,
+                               rerank: bool = False,
+                               rerank_min_score: float = 0.0) -> str:
+    # MCP entry point: the caller is the service account behind the MCP token
+    # (never a tool argument, so a caller cannot forge an identity).
+    return await _ghr_search_impl(
+        query=query, kb_scope=kb_scope, top_k=top_k, candidate_cap=candidate_cap,
+        stage1_top_k=stage1_top_k, stage2_top_k=stage2_top_k,
+        score_threshold=score_threshold,
+        enable_graph_expansion=enable_graph_expansion, route_top_docs=route_top_docs,
+        escalate_below=escalate_below, enable_escalation=enable_escalation,
+        max_chunk_chars=max_chunk_chars,
+        result_relative_cutoff=result_relative_cutoff, result_min_score=result_min_score,
+        scope_policy=scope_policy, secondary_doc_chunk_cap=secondary_doc_chunk_cap,
+        confidence_threshold=confidence_threshold, scope_discovery=scope_discovery,
+        discovery_top_k=discovery_top_k, gate_mode=gate_mode, adaptive_k=adaptive_k,
+        adaptive_z_min=adaptive_z_min, answerability_weight=answerability_weight,
+        rerank=rerank, rerank_min_score=rerank_min_score,
+        principal=await _mcp_principal())
+
+
+_kb_hier_search_tool.__doc__ = _ghr_search_impl.__doc__
+kb_hier_search = mcp.tool(name="kb_hier_search")(_kb_hier_search_tool)
+
+
+def _acl_admin(principal: dict) -> bool:
+    return principal.get("role") in ("admin", "service")
+
+
+@mcp.tool()
+async def kb_acl_list() -> str:
+    """List the tenant/ACL registry used by kb_hier_search.
+
+    Returns `acl` ({enabled, tenants: {key: {label, roots}}, bindings: {principal:
+    tenants}}) plus `resolved` tenant roots (KB id / name / covered KB count).
+    With the registry enabled, kb_hier_search refuses a scope outside the
+    caller's tenants (403 scope_forbidden) and confines unscoped queries to the
+    allowed tenants; with it disabled or absent retrieval is platform-wide.
+    Use kb_acl_update to change it."""
+    reg = _acl_read() or {"enabled": False, "tenants": {}, "bindings": {}}
+    snap = await _acl_snapshot(reg)
+    snap["service_principal"] = await _mcp_principal()
+    return _j(snap)
+
+
+@mcp.tool()
+async def kb_acl_update(enabled: bool | None = None, tenants: dict | None = None,
+                        bindings: dict | None = None) -> str:
+    """Create or replace the tenant/ACL registry (admin operation).
+
+    Only the provided sections change; omitted sections keep their current value.
+    - tenants: {key: {"label": str, "roots": [kb_id | path | name, ...]}}
+    - bindings: {"id:<user-id>" | "username:<name>" | "role:<role>" | "default":
+      [tenant key, ...] or ["*"]}; a principal gets the union of its matching
+      entries; with no match and no "default" entry access is DENIED (fail closed).
+    - enabled: false = retrieval is platform-wide again (registry is kept).
+    Requires the MCP service identity or an admin; callers cannot pass an identity."""
+    if enabled is None and tenants is None and bindings is None:
+        return _j({"success": False, "status": 400,
+                   "error": "provide at least one of: enabled, tenants, bindings"})
+    if not _acl_admin(await _mcp_principal()):
+        return _j({"success": False, "status": 403, "error": "acl_admin_required",
+                   "detail": "tenant ACL management requires an admin or the MCP service identity"})
+    return _j(await _acl_update(enabled, tenants, bindings))
+
+
+@mcp.custom_route("/internal/ghr", methods=["POST"])
+async def internal_ghr(request: Request) -> JSONResponse:
+    """Internal HTTP surface for the Web knowledge-search page.
+
+    The public MCP surface exposes only kb_hier_search for retrieval. The Web
+    app calls this loopback-only route (127.0.0.1:8000) so the UI executes the
+    exact same GHR v2 implementation as MCP callers instead of duplicating the
+    algorithm or exposing retired vector/two-stage/hybrid choices.
+    """
+    try:
+        body = await request.json()
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"success": False, "error": f"invalid JSON: {exc}"[:200]},
+                            status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"success": False, "error": "JSON object expected"},
+                            status_code=400)
+    query = str(body.get("query") or "").strip()
+    if not query:
+        return JSONResponse({"success": False, "error": "query must not be empty"},
+                            status_code=400)
+    allowed = {
+        "kb_scope", "top_k", "candidate_cap", "stage1_top_k", "stage2_top_k",
+        "score_threshold", "enable_graph_expansion", "route_top_docs",
+        "escalate_below", "enable_escalation", "max_chunk_chars",
+        "result_relative_cutoff", "result_min_score", "scope_policy",
+        "secondary_doc_chunk_cap", "confidence_threshold",
+        "scope_discovery", "discovery_top_k", "gate_mode", "adaptive_k",
+        "adaptive_z_min", "answerability_weight", "rerank", "rerank_min_score",
+    }
+    kwargs = {"query": query}
+    for key in allowed:
+        if key in body and body[key] is not None:
+            kwargs[key] = body[key]
+    # The caller's identity travels in x-kb-auth / x-kb-token (the Web layer
+    # forwards the user's Authorization header) and is verified against the
+    # backend auth service — never trusted as a plain argument.
+    token = (request.headers.get("x-kb-auth") or request.headers.get("x-kb-token") or "").strip()
+    try:
+        principal = await _resolve_principal(token)
+        payload = json.loads(await _ghr_search_impl(principal=principal, **kwargs))
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"success": False, "error": f"{type(exc).__name__}: {exc}"[:300]},
+                            status_code=500)
+    # Validation errors keep the legacy HTTP 200 + success=false contract; only
+    # an access decision is surfaced as a real HTTP status.
+    status = 403 if isinstance(payload, dict) and payload.get("status") == 403 else 200
+    return JSONResponse(payload, status_code=status)
+
+
+def _request_principal(request: Request) -> str:
+    return (request.headers.get("x-kb-auth") or request.headers.get("x-kb-token") or "").strip()
+
+
+@mcp.custom_route("/internal/acl", methods=["GET"])
+async def internal_acl_get(request: Request) -> JSONResponse:
+    """Tenant registry for the Web admin panel (loopback-only, admin/service identity)."""
+    principal = await _resolve_principal(_request_principal(request))
+    if not _acl_admin(principal):
+        return JSONResponse({"success": False, "status": 403, "error": "acl_admin_required",
+                             "detail": "tenant ACL management requires an admin identity"},
+                            status_code=403)
+    reg = _acl_read() or {"enabled": False, "tenants": {}, "bindings": {}}
+    snap = await _acl_snapshot(reg)
+    snap["principal"] = principal
+    return JSONResponse(snap)
+
+
+@mcp.custom_route("/internal/acl", methods=["PUT"])
+async def internal_acl_put(request: Request) -> JSONResponse:
+    """Replace the provided tenant-registry sections (loopback-only, admin/service)."""
+    principal = await _resolve_principal(_request_principal(request))
+    if not _acl_admin(principal):
+        return JSONResponse({"success": False, "status": 403, "error": "acl_admin_required",
+                             "detail": "tenant ACL management requires an admin identity"},
+                            status_code=403)
+    try:
+        body = await request.json()
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"success": False, "error": f"invalid JSON: {exc}"[:200]},
+                            status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"success": False, "error": "JSON object expected"},
+                            status_code=400)
+    result = await _acl_update(enabled=body.get("enabled"), tenants=body.get("tenants"),
+                               bindings=body.get("bindings"))
+    status = 400 if isinstance(result, dict) and result.get("status") == 400 else 200
+    return JSONResponse(result, status_code=status)
 
 
 @mcp.tool()
@@ -4530,6 +6016,19 @@ async def soul_rollback(soul_kb_id: str, checkpoint_id: str) -> str:
 async def soul_export(soul_kb_id: str, min_score: float = 4.0, limit: int = 1000) -> str:
     """导出训练数据 JSONL(供 LoRA/DPO): question/evidence_paths/answer/scores/persona。"""
     return _j(await _client().soul_export(soul_kb_id, min_score, limit))
+
+
+# GHR-only public retrieval surface (2026-12-16): GHR v2 (`kb_hier_search`) is the
+# single exposed retrieval policy. The vector/two-stage/catalogue lanes and the
+# metadata scan remain internal implementation details of GHR (KbClient /
+# backend services); they are not registered MCP tools, UI modes, or skill
+# affordances. Remove the legacy registrations from FastMCP's tool manager.
+for _retired_tool in ("kb_search", "kb_search_vector", "kb_search_two_stage",
+                      "kb_hybrid_search"):
+    try:
+        mcp.remove_tool(_retired_tool)
+    except Exception:  # noqa: BLE001 — already absent / manager API drift
+        pass
 
 
 if __name__ == "__main__":
