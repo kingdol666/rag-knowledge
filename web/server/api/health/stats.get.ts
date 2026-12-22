@@ -6,6 +6,7 @@
  */
 import { getDynamicBackendUrl } from '~/server/utils/dynamic-config'
 import { getTreeStorageAbsolutePath } from '~/server/utils/runtime-paths'
+import { KB_MCP_BASE_URL } from '~/server/utils/kb-mcp-config'
 import { readFileSync, existsSync } from 'fs'
 import { join } from 'path'
 
@@ -13,6 +14,7 @@ interface HealthStats {
   status: 'healthy' | 'degraded' | 'down'
   backend: { status: string; port?: string }
   neo4j: { available: boolean }
+  ghr: { ok: boolean }
   storage: { kb_count: number; doc_count: number; total_size_mb: number }
   vector: { indexed_docs: number; total_docs: number; coverage_pct: number }
   graph: { node_count: number; edge_count: number }
@@ -23,6 +25,7 @@ export default defineEventHandler(async (): Promise<HealthStats> => {
     status: 'down',
     backend: { status: 'unknown' },
     neo4j: { available: false },
+    ghr: { ok: false },
     storage: { kb_count: 0, doc_count: 0, total_size_mb: 0 },
     vector: { indexed_docs: 0, total_docs: 0, coverage_pct: 0 },
     graph: { node_count: 0, edge_count: 0 },
@@ -55,14 +58,17 @@ export default defineEventHandler(async (): Promise<HealthStats> => {
   // reported degraded/0-coverage because the later probes timed out.
   const settle = <T,>(p: Promise<T>) =>
     p.then((value) => ({ ok: true as const, value })).catch(() => ({ ok: false as const, value: null }))
-  const [healthR, gStatsR, gHealthR, sStatsR] = await Promise.all([
+  const [healthR, gStatsR, gHealthR, sStatsR, ghrR] = await Promise.all([
     settle($fetch<{ status: string }>(`${backendUrl}/api/v1/health`, { timeout: 5000 })),
     settle($fetch<{ success?: boolean; stats?: { node_count?: number; edge_count?: number } }>(`${backendUrl}/api/v1/graph/stats`, { timeout: 5000 })),
     settle($fetch<{ success?: boolean; health?: { available?: boolean } }>(`${backendUrl}/api/v1/graph/health`, { timeout: 5000 })),
     settle($fetch<{ success?: boolean; stats?: { collections?: Array<{ collection: string; chunk_count: number }> } }>(`${backendUrl}/api/v1/search/stats`, { timeout: 5000 })),
+    // RAG-06: kb-mcp GHR HTTP lane liveness (independent of backend/graph probes).
+    settle($fetch<{ success?: boolean; alive?: boolean }>(`${KB_MCP_BASE_URL}/internal/ghr/health`, { timeout: 3000 })),
   ])
 
   result.backend = { status: healthR.ok && healthR.value ? 'healthy' : 'unreachable', port: backendPort }
+  result.ghr = { ok: Boolean(ghrR.ok && ghrR.value && (ghrR.value.alive || ghrR.value.success)) }
   const gStats = gStatsR.value
   if (gStats?.success && gStats.stats) {
     result.graph.node_count = gStats.stats.node_count || 0
@@ -82,9 +88,9 @@ export default defineEventHandler(async (): Promise<HealthStats> => {
       : 0
   }
 
-  // 4. Aggregate status
+  // 4. Aggregate status — GHR HTTP lane must be up for a clean healthy state.
   if (result.backend.status === 'healthy' && result.vector.coverage_pct >= 50) {
-    result.status = result.neo4j.available ? 'healthy' : 'degraded'
+    result.status = (result.neo4j.available && result.ghr.ok) ? 'healthy' : 'degraded'
   } else if (result.backend.status === 'healthy') {
     result.status = 'degraded'
   }

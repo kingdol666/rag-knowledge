@@ -10,8 +10,8 @@
  *    (ToolSearch +14-21s, Skill +23-40s, Agent/Task delegation +170s,
  *    PowerShell +34s, SendMessage +10s, TaskStop/ReadMcpResource +~10s,
  *    TaskCreate/Workflow/EndConversation turn noise).
- *  - KB turns mount MCP via the PERSISTENT HTTP instance (127.0.0.1:8000/sse)
- *    under strictMcpConfig — stdio cold start (~5s, worse under load)
+ *  - KB turns mount MCP via the PERSISTENT HTTP instance (loopback /sse,
+ *    port from kb-mcp-config) under strictMcpConfig — stdio cold start (~5s, worse under load)
  *    intermittently missed the mount window and left the model with zero kb
  *    tools (measured hallucination session f8fbe814).
  *  - Loopback must bypass ambient proxies (HTTPS_PROXY=127.0.0.1:7890 was
@@ -19,19 +19,17 @@
  *    in claude-engine env, not here.
  */
 
+import { KB_MCP_BASE_URL } from './kb-mcp-config'
+
 /** Only kb-mcp loads; user-scope MCP (fetch/memory/context7/…) excluded. */
 export const KB_MCP_SERVERS = {
-  'kb-mcp': { type: 'sse' as const, url: 'http://127.0.0.1:8000/sse' },
+  'kb-mcp': { type: 'sse' as const, url: `${KB_MCP_BASE_URL}/sse` },
 }
 
-/** MCP read tools sufficient for both kb lanes (no repo tools, no Skill). */
+/** MCP read tools for GHR-only retrieval + catalogue/document reads. */
 export const KB_MCP_TOOLS = [
   'mcp__kb-mcp__kb_list',
-  'mcp__kb-mcp__kb_search',
-  'mcp__kb-mcp__kb_search_vector',
-  'mcp__kb-mcp__kb_search_two_stage',
   'mcp__kb-mcp__kb_search_stats',
-  'mcp__kb-mcp__kb_hybrid_search',
   'mcp__kb-mcp__kb_hier_search',
   'mcp__kb-mcp__kb_get_documents',
   'mcp__kb-mcp__kb_doc_read',

@@ -4919,6 +4919,17 @@ async def internal_ghr(request: Request) -> JSONResponse:
     return JSONResponse(payload, status_code=status)
 
 
+@mcp.custom_route("/internal/ghr/health", methods=["GET"])
+async def internal_ghr_health(request: Request) -> JSONResponse:
+    """Lightweight GHR liveness probe for the stack watchdog / health checks.
+
+    Returns a plain 200 JSON payload when the kb-mcp process is alive and the
+    HTTP surface accepts connections. This is a liveness check only — it does
+    not run a retrieval — so it must not 404 or return an HTML page.
+    """
+    return JSONResponse({"success": True, "component": "ghr", "alive": True})
+
+
 def _request_principal(request: Request) -> str:
     return (request.headers.get("x-kb-auth") or request.headers.get("x-kb-token") or "").strip()
 

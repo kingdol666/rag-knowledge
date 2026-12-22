@@ -76,6 +76,24 @@ export class KbSearchService {
     const meta = await this.readTreeFs()
     const norm = (p: string) => p.replace(/\\/g, '/').toLowerCase()
 
+    // Legacy .tree-fs.json snapshots can contain duplicate entries for the
+    // same KB id/path (one rich, one with a null name). Keep one entry per id
+    // so direct /api/kb/catalog callers never see duplicate/nameless rows.
+    const dedupFolders = new Map<string, TreeFsFolder>()
+    for (const folder of meta.folders) {
+      if (!folder.isKnowledgeBase) continue
+      const key = folder.id || norm(folder.path)
+      const prev = dedupFolders.get(key)
+      if (!prev) {
+        dedupFolders.set(key, folder)
+        continue
+      }
+      const prevScore = (prev.name ? 2 : 0) + (prev.description ? 1 : 0)
+      const nextScore = (folder.name ? 2 : 0) + (folder.description ? 1 : 0)
+      if (nextScore > prevScore) dedupFolders.set(key, folder)
+    }
+    const kbFolders = [...dedupFolders.values()]
+
     // Build a set of all descendant folder IDs for each KB folder.
     // This recursively includes sub-KBs and regular sub-folders so that
     // documentCount reflects ALL documents in the KB tree, not just direct
@@ -83,8 +101,7 @@ export class KbSearchService {
     // under-counted KBs with sub-KB or nested folder structures.
     const descendantIds = new Map<string, Set<string>>()
     const descendantPaths = new Map<string, Set<string>>()
-    for (const folder of meta.folders) {
-      if (!folder.isKnowledgeBase) continue
+    for (const folder of kbFolders) {
       const ids = new Set<string>([folder.id])
       const paths = new Set<string>([norm(folder.path), norm(folder.id)])
       // Iterative expansion: walk all folders to find descendants
@@ -103,8 +120,7 @@ export class KbSearchService {
       descendantPaths.set(folder.id, paths)
     }
 
-    return meta.folders
-      .filter((f) => f.isKnowledgeBase)
+    return kbFolders
       .map((f) => {
         const allIds = descendantIds.get(f.id) || new Set([f.id])
         const allPaths = descendantPaths.get(f.id) || new Set([norm(f.path), norm(f.id)])
@@ -115,7 +131,9 @@ export class KbSearchService {
         }).length
         return {
           kbId: f.id,
-          name: f.name,
+          // Legacy .tree-fs.json rows can omit the folder name; fall back to
+          // the path leaf so the UI selector never shows a raw UUID.
+          name: f.name || f.path.split(/[\\/]/).filter(Boolean).pop() || f.id,
           description: f.description || '',
           documentCount: liveCount,
           path: f.path,
@@ -134,6 +152,22 @@ export class KbSearchService {
   async getSubCatalog(parentKbId: string): Promise<KbCatalogEntry[]> {
     const all = await this.getCatalog()
     return all.filter((kb) => kb.parentId === parentKbId)
+  }
+
+  /**
+   * Resolve a requested kb_id against the catalog (RAG-03 scope receipt).
+   * Matches by kbId or by normalized path (the same rule searchAll applies to
+   * restrict the scan). Returns `resolved: false` when the scope does not exist.
+   */
+  async resolveKbScope(kbId: string): Promise<{ kb_id: string; resolved: boolean; kb: KbCatalogEntry | null }> {
+    const want = (kbId || '').trim()
+    if (!want) return { kb_id: '', resolved: true, kb: null }
+    const norm = (p: string) => p.replace(/\\/g, '/').toLowerCase()
+    const wantNorm = norm(want)
+    const kb = (await this.getCatalog()).find((entry) =>
+      entry.kbId === want || norm(entry.path) === wantNorm ||
+      norm(entry.path).startsWith(`${wantNorm}/`)) || null
+    return { kb_id: want, resolved: Boolean(kb), kb }
   }
 
   /**
@@ -259,7 +293,8 @@ export class KbSearchService {
    *  - CJK (no word boundaries): emit 2-char bigrams so multi-char queries match
    *    documents whose name/description contain those characters as substrings.
    *  Keeps this metadata-only search useful for multi-term and CJK queries while
-   *  still never touching document bodies (full-text search is kb_search_two_stage). */
+   *  still never touching document bodies (content retrieval is GHR v2
+   *  kb_hier_search; this scan is one internal metadata signal for its route). */
   private tokenizeQuery(q: string): string[] {
     const tokens: string[] = []
     // Latin runs ≥2 chars

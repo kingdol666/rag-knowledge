@@ -371,6 +371,7 @@ const LOG_PATHS = {
   backend: path.join(BACKEND_DIR, 'logs', 'desktop-stdout.log'),
   web:     path.join(WEB_DIR, 'logs', 'desktop-stdout.log'),
   mineru:  path.join(BACKEND_DIR, 'logs', 'mineru-api.log'),
+  kbmcp:   path.join(MCP_DIR, 'logs', 'desktop-stdout.log'),
 };
 function getLogPath(service) { return LOG_PATHS[service]; }
 
@@ -964,6 +965,7 @@ async function cmdCheck() {
     [6789, 'Web UI (dev)', '/api/kb/catalog'],
     [8001, 'Backend API (prod)', '/api/v1/health'],
     [3000, 'Web UI (prod)', '/api/kb/catalog'],
+    [getKbMcpPort(), 'kb-mcp HTTP (GHR)', '/internal/ghr/health'],
   ];
   // Neo4j ports are config-driven (graph.bolt_port / http_port) — honor
   // custom ports instead of hard-coded 7687/7474.
@@ -1446,6 +1448,19 @@ function getServicePorts(modeOverride) {
   };
 }
 
+/**
+ * kb-mcp HTTP/SSE port (RAG-01). Resolution order:
+ * RAG_KB_MCP_PORT > KB_MCP_HTTP_PORT > .env > default 8000. Matches the
+ * kb-mcp server.py --http flag and the web-side kb-mcp-config module.
+ */
+function getKbMcpPort() {
+  const env = readEnv(ENV_FILE);
+  const raw = process.env.RAG_KB_MCP_PORT || process.env.KB_MCP_HTTP_PORT
+    || env.RAG_KB_MCP_PORT || env.KB_MCP_HTTP_PORT || '';
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) && n > 0 && n < 65536 ? n : 8000;
+}
+
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 function findPythonProcesses(keyword) {
@@ -1831,6 +1846,79 @@ async function stopWeb(port, mode = null) {
   return stopped;
 }
 
+// ── kb-mcp --http (GHR retrieval lane) ──────────────────────────────────
+async function startKbMcpHttp(mode, opts = {}) {
+  const port = getKbMcpPort();
+  const timeoutSec = opts.timeoutSec || 45;
+
+  if (await portInUse(port)) {
+    // Verify it's our healthy kb-mcp via the GHR liveness probe, not a zombie
+    // or an unrelated process that happened to bind the same port.
+    const health = await httpGet(`http://127.0.0.1:${port}/internal/ghr/health`, 2500);
+    if (health.code === 200) {
+      warn(`kb-mcp HTTP 已在端口 ${port} 运行 (mode=${mode}, healthy)`);
+      return { ok: true, already: true, port };
+    }
+    err(`端口 ${port} 已被占用，但 GHR 健康检查 (/internal/ghr/health) 未通过`);
+    info(`可能是无关进程占用端口，或 kb-mcp 启动失败。排查: ragctl logs kbmcp`);
+    return { ok: false, port, reason: 'port-occupied-unhealthy' };
+  }
+
+  info(`启动 kb-mcp --http (端口 ${port}, mode=${mode}, 静默)...`);
+  let spawned;
+  try {
+    spawned = spawnService({
+      title: `RAG-kb-mcp (${mode})`,
+      cwd: MCP_DIR,
+      command: 'uv',
+      args: ['run', '--no-sync', 'python', 'server.py', '--http'],
+      env: { KB_MCP_HTTP_PORT: String(port), RAG_KB_MCP_PORT: String(port) },
+      serviceName: 'kbmcp',
+    });
+  } catch (e) {
+    err(`kb-mcp 启动失败: ${e.message}`);
+    return { ok: false, port, reason: 'spawn-failed' };
+  }
+  info(`kb-mcp pid=${spawned.pid} · 日志: ${getLogPath('kbmcp')}`);
+  writePid('kbmcp', mode, spawned.pid, port);
+
+  // Wait for the REAL GHR liveness probe, not just the bind.
+  const probe = await waitForHttpOk(
+    `http://127.0.0.1:${port}/internal/ghr/health`,
+    { timeoutSec, intervalMs: 1000 },
+  );
+  if (probe.ok) {
+    ok(`kb-mcp HTTP 已就绪 (端口 ${port}) · ragctl logs kbmcp 查看日志`);
+    return { ok: true, port, pid: spawned.pid };
+  }
+  warn(`kb-mcp 启动超时 (端口 ${port}, ${timeoutSec}s) — 排查: ragctl logs kbmcp`);
+  return { ok: false, port, pid: spawned.pid, reason: 'timeout' };
+}
+
+async function stopKbMcpHttp(mode = null) {
+  const port = getKbMcpPort();
+  let stopped = false;
+  if (mode) {
+    const rec = readPid('kbmcp', mode);
+    if (rec && rec.pid && isPidAlive(rec.pid)) {
+      killPid(rec.pid, false);
+      await sleep(1500);
+      if (isPidAlive(rec.pid)) killPid(rec.pid, true);
+      stopped = true;
+    }
+    clearPid('kbmcp', mode);
+  }
+  const pid = findPidOnPort(port);
+  if (pid) {
+    killPid(pid, false);
+    await sleep(1500);
+    if (isPidAlive(pid)) killPid(pid, true);
+    stopped = true;
+  }
+  if (stopped) ok('kb-mcp HTTP 已停止'); else warn(`未找到 kb-mcp HTTP 进程 (端口 ${port})`);
+  return stopped;
+}
+
 // ── Neo4j: local (Docker-free, backend/.neo4j) or docker (legacy) ────────
 function readGraphMode() {
   try {
@@ -1965,6 +2053,7 @@ function parseFlags(args) {
     noNeo4j: false,      // --no-neo4j
     noBackend: false,    // --no-backend
     noWeb: false,        // --no-web
+    noKbmcp: false,      // --no-kbmcp
     only: null,          // --only SERVICE
     force: false,        // --force
     timeout: null,       // --timeout N
@@ -1986,6 +2075,7 @@ function parseFlags(args) {
     '--no-neo4j':    'noNeo4j',
     '--no-backend':  'noBackend',
     '--no-web':      'noWeb',
+    '--no-kbmcp':    'noKbmcp',
     '--only':        'only',
     '--force':       'force',
     '-f':            'force',       // -f shortcut
@@ -2005,7 +2095,7 @@ function parseFlags(args) {
       continue;
     }
     // Boolean flags (no value argument)
-    if (['noNeo4j', 'noBackend', 'noWeb', 'force', 'skipCheck', 'tail'].includes(key)) {
+    if (['noNeo4j', 'noBackend', 'noWeb', 'noKbmcp', 'force', 'skipCheck', 'tail'].includes(key)) {
       flags[key] = true;
       continue;
     }
@@ -2097,6 +2187,17 @@ async function cmdStart(args) {
     }
     return true; // Neo4j is optional — never fail the whole start for it
   }
+  async function doStartKbmcp() {
+    if (flags.noKbmcp) { warn('kb-mcp HTTP 已跳过 (--no-kbmcp)'); return true; }
+    if (flags.force && await portInUse(getKbMcpPort())) {
+      info(`强制重启: 先停止端口 ${getKbMcpPort()} 上的 kb-mcp...`);
+      await stopKbMcpHttp(mode);
+      await sleep(1000);
+    }
+    const r = await startKbMcpHttp(mode, { timeoutSec: timeoutSec || 45 });
+    if (!r.ok) failed = true;
+    return r.ok;
+  }
 
   switch (svc) {
     case 'backend':
@@ -2105,6 +2206,10 @@ async function cmdStart(args) {
     case 'web':
       await doStartWeb();
       break;
+    case 'kbmcp':
+    case 'kb-mcp':
+      await doStartKbmcp();
+      break;
     case 'neo4j':
       await doStartNeo4j();
       break;
@@ -2112,9 +2217,10 @@ async function cmdStart(args) {
       await doStartNeo4j();
       await doStartBackend();
       await doStartWeb();
+      await doStartKbmcp();
       break;
     default:
-      err(`未知服务: ${svc}（可选: backend / web / neo4j / all）`);
+      err(`未知服务: ${svc}（可选: backend / web / kbmcp / neo4j / all）`);
       return 1;
   }
   return failed ? 1 : 0;
@@ -2133,16 +2239,19 @@ async function cmdStop(args) {
   switch (svc) {
     case 'backend': await stopBackend(ports.backend, mode); break;
     case 'web': await stopWeb(ports.web, mode); break;
+    case 'kbmcp':
+    case 'kb-mcp': await stopKbMcpHttp(mode); break;
     case 'neo4j': await stopNeo4j(); break;
     case 'all':
       await stopWeb(ports.web, mode);
       await stopBackend(ports.backend, mode);
+      await stopKbMcpHttp(mode);
       if (!flags.noNeo4j && (flags.force || flags.positional.includes('all') || args.includes('--all'))) {
         await stopNeo4j();
       }
       break;
     default:
-      err(`未知服务: ${svc}（可选: backend / web / neo4j / all）`);
+      err(`未知服务: ${svc}（可选: backend / web / kbmcp / neo4j / all）`);
       return 1;
   }
   return 0;
@@ -2160,6 +2269,7 @@ async function cmdRestart(args) {
   const stopFlags = [];
   if (flags.appmode) stopFlags.push('--appmode', flags.appmode);
   if (flags.noNeo4j) stopFlags.push('--no-neo4j');
+  if (flags.noKbmcp) stopFlags.push('--no-kbmcp');
   const stopCode = await cmdStop([...stopArgs, ...stopFlags]);
   if (stopCode !== 0) return stopCode;
   await sleep(1500);
@@ -2171,6 +2281,7 @@ async function cmdRestart(args) {
   if (flags.noNeo4j) startFlags.push('--no-neo4j');
   if (flags.noBackend) startFlags.push('--no-backend');
   if (flags.noWeb) startFlags.push('--no-web');
+  if (flags.noKbmcp) startFlags.push('--no-kbmcp');
   if (flags.portBackend) startFlags.push('--port-backend', String(flags.portBackend));
   if (flags.portWeb) startFlags.push('--port-web', String(flags.portWeb));
   const startCode = await cmdStart([...startArgs, ...startFlags]);
@@ -2309,6 +2420,20 @@ async function cmdUp(args) {
     webOk = !!r.ok;
   }
 
+  // kb-mcp --http (GHR retrieval lane) — always brought up with the stack.
+  let mcpOk = true;
+  if (flags.noKbmcp) {
+    warn('kb-mcp HTTP 已跳过 (--no-kbmcp)');
+  } else {
+    if (flags.force && await portInUse(getKbMcpPort())) {
+      info(`强制重启: 先停止端口 ${getKbMcpPort()} 上的 kb-mcp...`);
+      await stopKbMcpHttp(mode);
+      await sleep(1000);
+    }
+    const r = await startKbMcpHttp(mode, { timeoutSec: timeoutSec || 45 });
+    mcpOk = !!r.ok;
+  }
+
   // Summary — use health, not bare port
   const bHealth = backendOk
     ? await httpGet(`http://127.0.0.1:${ports.backend}/api/v1/health`, 2500)
@@ -2316,22 +2441,28 @@ async function cmdUp(args) {
   const wHealth = webOk
     ? await httpGet(`http://127.0.0.1:${ports.web}/api/kb/catalog`, 2500)
     : { code: 0 };
+  const mHealth = mcpOk
+    ? await httpGet(`http://127.0.0.1:${getKbMcpPort()}/internal/ghr/health`, 2500)
+    : { code: 0 };
   const bUp = bHealth.code === 200;
   const wUp = wHealth.code === 200;
+  const mUp = mHealth.code === 200;
 
   console.log();
-  if (bUp && wUp) {
+  if (bUp && wUp && mUp) {
     console.log(`  ${_c(C.GREEN, _c(C.BOLD, '✓ 所有服务已静默启动并就绪（无终端窗口）'))}`);
   } else {
     console.log(`  ${_c(C.YELLOW, '⚠ 部分服务未就绪')}`);
     if (!bUp) err(`Backend 未就绪 — 看日志: ragctl logs backend`);
     if (!wUp) err(`Web 未就绪 — 看日志: ragctl logs web`);
+    if (!mUp) err(`kb-mcp HTTP 未就绪 — 看日志: ragctl logs kbmcp`);
   }
   if (bUp) console.log(`  Backend (${mode}): ${_c(C.CYAN, `http://localhost:${ports.backend}`)}`);
   if (wUp) console.log(`  Web UI  (${mode}): ${_c(C.CYAN, `http://localhost:${ports.web}`)}`);
-  console.log(`  ${_c(C.GRAY, '查看日志: ragctl logs [backend|web|mineru] --tail')}`);
+  if (mUp) console.log(`  kb-mcp  (${mode}): ${_c(C.CYAN, `http://localhost:${getKbMcpPort()}`)} (GHR)`);
+  console.log(`  ${_c(C.GRAY, '查看日志: ragctl logs [backend|web|kbmcp|mineru] --tail')}`);
   console.log(`  ${_c(C.GRAY, '查看状态: ragctl status')}`);
-  return (bUp && wUp) ? 0 : 1;
+  return (bUp && wUp && mUp) ? 0 : 1;
 }
 
 async function cmdDown(args) {
@@ -2346,6 +2477,7 @@ async function cmdDown(args) {
 
   await stopWeb(ports.web, mode);
   await stopBackend(ports.backend, mode);
+  await stopKbMcpHttp(mode);
 
   // Neo4j is shared infra — only stop if explicitly requested via --all / --force-neo4j
   // (prevents `down --appmode prod` from killing Neo4j needed by dev)
@@ -2390,6 +2522,8 @@ async function _showModeStatus(mode) {
 
   const b = await probe(ports.backend, '/api/v1/health');
   const w = await probe(ports.web, '/api/kb/catalog');
+  const mcpPort = getKbMcpPort();
+  const m = await probe(mcpPort, '/internal/ghr/health');
   // Neo4j ports are config-driven (graph.bolt_port/http_port)
   const neo4jBolt = readGraphBoltPort();
   const neo4jHttp = readGraphHttpPort();
@@ -2407,15 +2541,15 @@ async function _showModeStatus(mode) {
   const hcol = (h) => h === 'healthy' ? _c(C.GREEN, h)
     : (h ? _c(C.YELLOW, h) : _c(C.GRAY, 'stopped'));
 
-  const ready = b.health === 'healthy' && w.health === 'healthy';
+  const ready = b.health === 'healthy' && w.health === 'healthy' && m.health === 'healthy';
 
   console.log(`${_c(C.BOLD, _c(C.CYAN, `  ══ ${mode.toUpperCase()} MODE ══`))}${ready ? '  ' + _c(C.GREEN, '✓ READY') : '  ' + _c(C.YELLOW, '✗ NOT READY')}`);
   console.log(`  ${dot(b.listening)} Backend  :${String(ports.backend).padEnd(5)} ${hcol(b.health)}${b.pid ? '  pid=' + _c(C.GRAY, b.pid) : ''}`);
   console.log(`  ${dot(w.listening)} Web      :${String(ports.web).padEnd(5)} ${hcol(w.health)}${w.pid ? '  pid=' + _c(C.GRAY, w.pid) : ''}`);
+  console.log(`  ${dot(m.listening)} kb-mcp   :${String(mcpPort).padEnd(5)} ${hcol(m.health)}${m.pid ? '  pid=' + _c(C.GRAY, m.pid) : ''}${mcpProcs.length > 0 ? '  ' + _c(C.GRAY, `(stdio ×${mcpProcs.length})`) : ''}`);
   if (mode === 'dev') {
     console.log(`  ${dot(neo4jUp)} Neo4j    :${String(neo4jBolt).padEnd(5)} ${neo4jUp ? _c(C.GREEN, 'listening') + (neo4jHttpUp ? ' ' + _c(C.GRAY,`(+http :${neo4jHttp})`) : '') : _c(C.GRAY, 'stopped')}`);
     console.log(`  ${mineru.startsWith('up') ? _c(C.GREEN, '●') : _c(C.GRAY, '○')} MinerU          ${_c(mineru.startsWith('up') ? C.GREEN : C.GRAY, mineru)}`);
-    console.log(`  ${mcpProcs.length > 0 ? _c(C.GREEN, '●') : _c(C.GRAY, '○')} kb-mcp  (stdio) ${mcpProcs.length > 0 ? _c(C.GREEN, mcpProcs.length + ' proc') : _c(C.GRAY, 'managed by Claude Code via .mcp.json')}`);
   }
 }
 

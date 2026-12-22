@@ -3,7 +3,7 @@
 
 用法：
   python scripts/mcp_call.py kb_list '{"lightweight": true}'
-  python scripts/mcp_call.py kb_search_vector '{"query": "BERT 分词器", "top_k": 5}'
+  python scripts/mcp_call.py kb_hier_search '{"query": "BERT 分词器", "top_k": 5}'
   python scripts/mcp_call.py --tools            # 列出全部工具名
 
 协议：GET /sse 拿 endpoint → POST JSON-RPC → 从 SSE 流读同 id 响应。
@@ -11,8 +11,10 @@
 （20k 文档正文 / 30 条向量命中）灌爆 agent 上下文——这正是检索"看起来慢"的
 根因：检索本身秒级，慢的是 subagent 反复消化巨量工具输出的 LLM 轮次。
 `--raw` 取完整输出；`--max-chars N` 自定义预算。
-安全边界：HTTP 连接在构造时绑定字面量回环主机 127.0.0.1:8000，路径仅用于
-本机 MCP 服务，无任何可配置主机入口（SSRF 防护）。
+安全边界：HTTP 连接在构造时绑定字面量回环主机 127.0.0.1，路径仅用于
+本机 MCP 服务，无任何可配置主机入口（SSRF 防护）。端口统一由
+KB_MCP_HTTP_PORT / RAG_KB_MCP_PORT 环境变量解析（默认 8000），不再散落
+硬编码。
 本 helper 只是传输层；业务语义（先检索→再读→判卷→早退）由调用方 agent 按
 skill 契约自行编排。
 """
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import queue
 import sys
 import threading
@@ -27,8 +30,12 @@ import time
 
 PROTOCOL_VERSION = "2024-11-05"
 DEFAULT_TIMEOUT = 660.0  # 长检索 / 冷索引构建可能耗时
-# 主机/端口在连接构造处字面量固定——URL 路径无法改变目标（SSRF 防护）
-HOST, PORT = "127.0.0.1", 8000
+# 主机在连接构造处字面量固定——URL 路径无法改变目标（SSRF 防护）。
+# 端口统一配置：KB_MCP_HTTP_PORT（与 kb-mcp server.py --http 对齐）>
+# RAG_KB_MCP_PORT > 默认 8000。
+HOST = "127.0.0.1"
+_PORT_RAW = os.environ.get("KB_MCP_HTTP_PORT") or os.environ.get("RAG_KB_MCP_PORT") or ""
+PORT = int(_PORT_RAW) if _PORT_RAW.isdigit() and 0 < int(_PORT_RAW) < 65536 else 8000
 
 
 def sse_reader(q: queue.Queue) -> None:

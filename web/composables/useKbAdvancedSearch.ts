@@ -1,49 +1,73 @@
 import { ref } from 'vue'
 
 /**
- * Vector search result entry (mapped frontend format)
+ * GHR v2 search result entry (mapped frontend format).
+ *
+ * The Web UI exposes ONE retrieval policy: GHR v2 (`kb_hier_search`). The
+ * vector / two-stage / catalogue lanes are internal implementation details of
+ * GHR and are not offered as independent UI modes.
  */
-export interface VectorSearchHit {
+export interface HierSearchHit {
   doc_id: string
   doc_name: string
   kb_id: string
   kb_name: string
   path: string
   score: number
+  rrf: number
+  sources: string[]
   content_preview?: string
   description?: string
   tags?: string[]
   chunk_index?: number
-  source?: string
+  /** GHR v2.4 additive fields — all optional for older servers. */
+  kb_path?: string
+  answerability?: number
+  answer_type_match?: boolean | null
+  rerank_score?: number | null
+  route_prior?: number | null
 }
 
-/**
- * Two-stage search result entry (mapped frontend format)
- */
-export interface TwoStageHit {
-  doc_id: string
-  doc_name: string
-  kb_id: string
-  kb_name: string
-  path: string
-  bm25_score: number
-  vector_score: number
-  combined_score: number
-  content_preview?: string
-  description?: string
-  tags?: string[]
-  source?: string
-  stage1_sources?: string[]
+export interface HierSearchMeta {
+  route: any | null
+  retrieval: any | null
+  scope: any | null
+  policy: string
+  fusion?: string
+  confidence?: { level?: string; top_similarity?: number; threshold?: number } | null
+  abstain_recommended?: boolean
 }
 
-export interface SearchStats {
-  total_documents: number
-  indexed_documents: number
-  total_kbs: number
-  vector_index_coverage: number
+/** GHR v2.4 retrieval diagnostics / tenant-ACL knobs (all optional). */
+export interface HierSearchKnobs {
+  rerank?: boolean
+  gateMode?: 'fixed' | 'adaptive'
+  scopeDiscovery?: 'auto' | 'off'
+  discoveryTopK?: number
+  adaptiveK?: number
+  adaptiveZMin?: number
+  answerabilityWeight?: number
+  rerankMinScore?: number
 }
 
-export type SearchMode = 'keyword' | 'vector' | 'two-stage'
+export interface HierSearchResult extends HierSearchMeta {
+  hits: HierSearchHit[]
+  error?: string
+  /** True when the upstream GHR lane was unreachable / timed out / 5xx. */
+  degraded?: boolean
+  /** True when the failure may be retried (upstream timeout/unavailable). */
+  retryable?: boolean
+  /** Full exportable GHR trace (v2.4); null when the server did not send one. */
+  trace?: any | null
+  /** HTTP status when the request failed (e.g. 403 scope_forbidden). */
+  status?: number
+  /** Structured error code from the server payload (e.g. 'scope_forbidden'). */
+  errorCode?: string
+  /** Human-readable detail from the server payload. */
+  errorDetail?: string
+  /** Scope object echoed by an ACL denial. */
+  errorScope?: any | null
+}
 
 /**
  * KB info cache: kb_id / kb_path → { name, kb_id, path }
@@ -81,7 +105,6 @@ async function _getDocLookup(kbId?: string): Promise<Map<string, { name: string;
     const kbs = kbId
       ? [lookup.get(kbId)].filter(Boolean)
       : Array.from(lookup.values())
-    // Deduplicate by kb_id
     const seen = new Set<string>()
     for (const kb of kbs) {
       if (!kb || seen.has(kb.kb_id)) continue
@@ -111,155 +134,122 @@ async function _getDocLookup(kbId?: string): Promise<Map<string, { name: string;
 }
 
 /**
- * Advanced KB search composable
- * Supports keyword search, vector search, two-stage search (BM25 + vector)
+ * GHR v2 knowledge-base search composable.
+ *
+ * One retrieval policy only: kb_hier_search (scope + catalogue route + three
+ * chunk lanes + guarded escalation + verbatim citation contract).
  */
 export const useKbAdvancedSearch = () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  /**
-   * Vector semantic search
-   */
-  const vectorSearch = async (
+  const hierSearch = async (
     query: string,
-    opts: { topK?: number; kbId?: string; balanceKbs?: boolean } = {}
-  ): Promise<VectorSearchHit[]> => {
+    opts: { topK?: number; kbId?: string } & HierSearchKnobs = {}
+  ): Promise<HierSearchResult> => {
     loading.value = true
     error.value = null
+    const empty: HierSearchResult = {
+      hits: [], route: null, retrieval: null, scope: null, policy: 'ghr-v2',
+      fusion: undefined, confidence: null, abstain_recommended: false,
+      trace: null, errorScope: null,
+    }
+    // GHR v2.4 knobs — only sent when explicitly set, so server defaults apply.
+    const knobs: Record<string, any> = {}
+    if (opts.rerank !== undefined) knobs.rerank = opts.rerank
+    if (opts.gateMode) knobs.gate_mode = opts.gateMode
+    if (opts.scopeDiscovery) knobs.scope_discovery = opts.scopeDiscovery
+    if (opts.discoveryTopK !== undefined && opts.discoveryTopK !== null) knobs.discovery_top_k = opts.discoveryTopK
+    if (opts.adaptiveK !== undefined && opts.adaptiveK !== null) knobs.adaptive_k = opts.adaptiveK
+    if (opts.adaptiveZMin !== undefined && opts.adaptiveZMin !== null) knobs.adaptive_z_min = opts.adaptiveZMin
+    if (opts.answerabilityWeight !== undefined && opts.answerabilityWeight !== null) knobs.answerability_weight = opts.answerabilityWeight
+    if (opts.rerankMinScore !== undefined && opts.rerankMinScore !== null) knobs.rerank_min_score = opts.rerankMinScore
     try {
-      const res = await $fetch<{ results?: any[]; hits?: any[] }>('/api/search/vector', {
+      const res = await $fetch<any>('/api/search/hier', {
         method: 'POST',
         body: {
           query,
-          top_k: opts.topK ?? 10,
-          kb_id: opts.kbId || '',
-          balance_kbs: opts.balanceKbs ?? false,
+          kb_scope: opts.kbId || '',
+          top_k: opts.topK ?? 12,
+          candidate_cap: opts.topK ?? 12,
+          stage1_top_k: 20,
+          stage2_top_k: 5,
+          ...knobs,
         },
       })
-      const raw = res.results || res.hits || []
-      // Enrich with KB name + doc metadata
+      if (res?.success === false) {
+        throw Object.assign(new Error(String(res?.error || 'GHR search failed')), {
+          statusCode: Number(res?.status || 0),
+          data: res,
+        })
+      }
       const kbLookup = await _getKbLookup()
       const docLookup = await _getDocLookup(opts.kbId || undefined)
-      return raw.map((r: any): VectorSearchHit => {
-        const dp = r.doc_path || r.path || ''
+      const raw = Array.isArray(res?.results) ? res.results : []
+      const hits = raw.map((r: any): HierSearchHit => {
+        const dp = String(r.doc_path || r.path || '').replace(/\\/g, '/')
         const kid = r.kb_id || ''
         const kbInfo = kbLookup.get(kid) || (dp ? kbLookup.get(dp.split('/')[0]) : null)
         const docInfo = docLookup.get(dp)
         return {
           doc_id: r.doc_id || '',
-          doc_name: docInfo?.name || r.doc_name || (dp ? dp.split(/[\\/]/).pop() || dp : ''),
+          doc_name: docInfo?.name || r.doc_name || (dp ? dp.split('/').pop() || dp : ''),
           kb_id: kid,
           kb_name: kbInfo?.name || r.kb_name || kid,
           path: dp,
-          score: r.score || 0,
-          content_preview: r.content_preview || (r.content ? r.content.slice(0, 300) : ''),
+          score: Number(r.score || 0),
+          rrf: Number(r.rrf || 0),
+          sources: Array.isArray(r.sources) ? r.sources : [],
+          content_preview: String(r.content || r.content_preview || '').slice(0, 600),
           description: docInfo?.description || r.description || '',
           tags: docInfo?.tags || r.tags || [],
           chunk_index: r.chunk_index,
-          source: r.source,
+          // GHR v2.4 additive per-hit evidence (absent on older servers)
+          kb_path: r.kb_path ? String(r.kb_path).replace(/\\/g, '/') : undefined,
+          answerability: typeof r.answerability === 'number' ? r.answerability : undefined,
+          answer_type_match: typeof r.answer_type_match === 'boolean' ? r.answer_type_match
+            : (r.answer_type_match === null ? null : undefined),
+          rerank_score: r.rerank_score === undefined || r.rerank_score === null ? null : Number(r.rerank_score),
+          route_prior: r.route_prior === undefined || r.route_prior === null ? null : Number(r.route_prior),
         }
       })
+      return {
+        hits,
+        route: res?.route || null,
+        retrieval: res?.retrieval || null,
+        scope: res?.scope || null,
+        policy: res?.policy || 'ghr-v2',
+        fusion: res?.fusion || res?.retrieval?.fusion || '',
+        confidence: res?.confidence || null,
+        abstain_recommended: Boolean(res?.abstain_recommended),
+        trace: res?.trace || null,
+      }
     } catch (err: any) {
-      error.value = err.message || 'Vector search failed'
-      return []
+      const status = Number(err?.statusCode || err?.response?.status || err?.data?.status || 0)
+      const data = err?.data && typeof err.data === 'object' ? err.data : null
+      const code = String(
+        data?.code || data?.error || (status === 403 ? 'scope_forbidden' : ''),
+      )
+      const degraded = Boolean(data?.degraded)
+      // 403 scope denial is not retryable; upstream unavailable/timeout/5xx are.
+      const retryable = data?.retryable === undefined ? status !== 403 : Boolean(data.retryable)
+      error.value = String(data?.detail || data?.message || err?.message || 'GHR search failed')
+      return {
+        ...empty,
+        error: error.value || undefined,
+        degraded,
+        retryable,
+        status: status || undefined,
+        errorCode: code || undefined,
+        errorDetail: data?.detail ? String(data.detail) : undefined,
+        errorScope: data?.scope || null,
+      }
     } finally {
       loading.value = false
     }
   }
 
-  /**
-   * Two-stage search (BM25 keyword recall -> vector re-ranking)
-   */
-  const twoStageSearch = async (
-    query: string,
-    opts: { topK?: number; kbId?: string; bm25TopK?: number; balanceKbs?: boolean } = {}
-  ): Promise<TwoStageHit[]> => {
-    loading.value = true
-    error.value = null
-    try {
-      const res = await $fetch<{
-        results?: any[]
-        hits?: any[]
-        stage2?: { results?: any[] }
-        stage1?: { candidates?: any[] }
-      }>('/api/search/two-stage', {
-        method: 'POST',
-        body: {
-          query,
-          stage1_top_k: opts.bm25TopK ?? 20,
-          stage2_top_k: opts.topK ?? 10,
-          kb_id: opts.kbId || '',
-          balance_kbs: opts.balanceKbs ?? false,
-        },
-      })
-      // Backend returns { stage2: { results: [...] } }
-      const raw = res.results || res.hits || res.stage2?.results || []
-      // Enrich with KB name + doc metadata
-      const kbLookup = await _getKbLookup()
-      const docLookup = await _getDocLookup(opts.kbId || undefined)
-      return raw.map((r: any): TwoStageHit => {
-        const dp = r.doc_path || r.path || ''
-        const kid = r.kb_id || ''
-        const kbInfo = kbLookup.get(kid) || (dp ? kbLookup.get(dp.split('/')[0]) : null)
-        const docInfo = docLookup.get(dp)
-        const score = r.score || 0
-        const stage1Score = r.stage1_score || 0
-        return {
-          doc_id: r.doc_id || '',
-          doc_name: docInfo?.name || r.doc_name || (dp ? dp.split(/[\\/]/).pop() || dp : ''),
-          kb_id: kid,
-          kb_name: kbInfo?.name || r.kb_name || kid,
-          path: dp,
-          bm25_score: stage1Score,
-          vector_score: score,
-          combined_score: score,
-          content_preview: r.content_preview || (r.content ? r.content.slice(0, 300) : ''),
-          description: docInfo?.description || r.description || '',
-          tags: docInfo?.tags || r.tags || [],
-          source: r.source,
-          stage1_sources: r.stage1_sources,
-        }
-      })
-    } catch (err: any) {
-      error.value = err.message || 'Two-stage search failed'
-      return []
-    } finally {
-      loading.value = false
-    }
-  }
-
-  /**
-   * Batch similar document query (find similar docs by doc path)
-   */
-  const batchVectorSearch = async (
-    docPaths: string[],
-    opts: { topK?: number; kbId?: string; scoreThreshold?: number } = {}
-  ): Promise<Record<string, any[]>> => {
-    loading.value = true
-    error.value = null
-    try {
-      const res = await $fetch<{ results: Record<string, any[]>; success?: boolean }>('/api/search/batch-vector', {
-        method: 'POST',
-        body: {
-          query_doc_paths: docPaths,
-          top_k: opts.topK ?? 5,
-          kb_id: opts.kbId || undefined,
-          score_threshold: opts.scoreThreshold ?? 0.3,
-        },
-      })
-      return res.results || {}
-    } catch (err: any) {
-      error.value = err.message || 'Batch search failed'
-      return {}
-    } finally {
-      loading.value = false
-    }
-  }
-
-  /**
-   * Rebuild vector index
-   */
+  /** Rebuild vector index + graph. */
   const reindex = async (opts: { kbId?: string; force?: boolean } = {}): Promise<any> => {
     loading.value = true
     error.value = null
@@ -271,7 +261,6 @@ export const useKbAdvancedSearch = () => {
           force: opts.force ?? false,
         },
       })
-      // Invalidate caches after reindex
       _docCache = null
       return res
     } catch (err: any) {
@@ -282,9 +271,7 @@ export const useKbAdvancedSearch = () => {
     }
   }
 
-  /**
-   * Search documents by tag
-   */
+  /** Search documents by tag (management/metadata lookup, not content retrieval). */
   const searchByTag = async (tag: string, kbId?: string): Promise<any[]> => {
     loading.value = true
     error.value = null
@@ -301,15 +288,13 @@ export const useKbAdvancedSearch = () => {
     }
   }
 
-  /**
-   * Fetch all tags
-   */
+  /** Fetch all tags. */
   const fetchAllTags = async (): Promise<string[]> => {
     try {
       const res = await $fetch<{ tags?: string[] }>('/api/kb/tags')
       return res.tags || []
-    } catch (err: any) {
-      error.value = err.message || 'Failed to fetch tags'
+    } catch {
+      error.value = 'Failed to fetch tags'
       return []
     }
   }
@@ -317,9 +302,7 @@ export const useKbAdvancedSearch = () => {
   return {
     loading,
     error,
-    vectorSearch,
-    twoStageSearch,
-    batchVectorSearch,
+    hierSearch,
     reindex,
     searchByTag,
     fetchAllTags,

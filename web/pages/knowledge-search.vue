@@ -24,14 +24,11 @@
     <main class="main-content">
       <!-- Search area -->
       <div class="search-card">
-        <!-- Search mode selection -->
+        <!-- Retrieval policy: GHR v2 only -->
         <div class="mode-bar">
           <div class="mode-label">{{ $t('search.strategy') }}:</div>
-          <a-radio-group v-model:value="searchMode" button-style="solid" size="small">
-            <a-radio-button value="two-stage">{{ $t('search.twoStage') }}</a-radio-button>
-            <a-radio-button value="vector">{{ $t('search.vector') }}</a-radio-button>
-            <a-radio-button value="keyword">{{ $t('search.keyword') }}</a-radio-button>
-          </a-radio-group>
+          <a-tag color="blue">{{ $t('search.ghr') }}</a-tag>
+          <span class="muted">{{ $t('search.ghrHint') }}</span>
         </div>
 
         <!-- Search box -->
@@ -46,7 +43,7 @@
           />
         </div>
 
-        <!-- Advanced options -->
+        <!-- Quick options -->
         <div class="options-bar">
           <div class="option-group">
             <span class="option-label">{{ $t('search.kbScope') }}:</span>
@@ -60,25 +57,60 @@
             />
           </div>
           <div class="option-group">
-            <span class="option-label">{{ $t('search.topK') }}:</span>
-            <a-input-number v-model:value="topK" :min="1" :max="50" size="small" style="width: 80px;" />
-          </div>
-          <div class="option-group" v-if="searchMode === 'two-stage'">
-            <span class="option-label">{{ $t('search.bm25Recall') }}:</span>
-            <a-input-number v-model:value="bm25TopK" :min="5" :max="100" size="small" style="width: 80px;" />
-          </div>
-          <div class="option-group" v-if="!selectedKbId && searchMode !== 'keyword'">
-            <a-tooltip :title="$t('search.crossKbBalance')">
-              <span class="option-label">{{ $t('search.crossKbBalance') }}:</span>
+            <a-tooltip :title="$t('search.ghrHint')">
+              <span class="option-label">{{ $t('search.routePolicy') }}:</span>
             </a-tooltip>
-            <a-switch
-              v-model:checked="balanceKbs"
-              :checked-children="$t('search.on')"
-              :un-checked-children="$t('search.off')"
-              size="small"
-            />
+            <span class="muted">GHR v2.4 · strict scope · content-first fusion · source-document budget · content gate</span>
           </div>
         </div>
+
+        <!-- Advanced options (collapsible; empty values = server defaults) -->
+        <a-collapse :bordered="false" class="advanced-collapse">
+          <a-collapse-panel key="advanced" :header="$t('search.advancedOptions')">
+            <div class="options-bar advanced-bar">
+              <div class="option-group">
+                <span class="option-label">{{ $t('search.topK') }}:</span>
+                <a-input-number v-model:value="topK" :min="1" :max="50" size="small" style="width: 80px;" />
+              </div>
+              <div class="option-group">
+                <span class="option-label">{{ $t('search.rerank') }}:</span>
+                <a-switch v-model:checked="optRerank" size="small" @change="optRerankTouched = true" />
+              </div>
+              <div class="option-group">
+                <span class="option-label">{{ $t('search.gateMode') }}:</span>
+                <a-select
+                  v-model:value="optGateMode"
+                  size="small"
+                  style="width: 130px;"
+                  :placeholder="$t('search.followServer')"
+                  allow-clear
+                  :options="[
+                    { value: 'fixed', label: $t('search.gateFixed') },
+                    { value: 'adaptive', label: $t('search.gateAdaptive') },
+                  ]"
+                />
+              </div>
+              <div class="option-group">
+                <span class="option-label">{{ $t('search.scopeDiscovery') }}:</span>
+                <a-select
+                  v-model:value="optScopeDiscovery"
+                  size="small"
+                  style="width: 130px;"
+                  :placeholder="$t('search.followServer')"
+                  allow-clear
+                  :options="[
+                    { value: 'auto', label: $t('search.discoveryAuto') },
+                    { value: 'off', label: $t('search.discoveryOff') },
+                  ]"
+                />
+              </div>
+              <div class="option-group">
+                <span class="option-label">{{ $t('search.discoveryTopK') }}:</span>
+                <a-input-number v-model:value="optDiscoveryTopK" :min="1" :max="50" size="small" style="width: 90px;" :placeholder="$t('search.followServer')" />
+              </div>
+            </div>
+          </a-collapse-panel>
+        </a-collapse>
 
         <!-- Quick tag filter -->
         <div class="tag-bar" v-if="allTags.length > 0">
@@ -216,8 +248,11 @@
           <div class="results-summary" v-if="searchResults.length > 0">
             <div class="summary-left">
               <span class="summary-count">{{ $t('search.results') }}: {{ searchResults.length }}</span>
-              <a-tag :color="modeColors[searchMode]">{{ modeLabels[searchMode] }}</a-tag>
+              <a-tag color="blue">{{ $t('search.ghr') }}</a-tag>
               <span class="summary-time" v-if="searchDuration > 0">{{ $t('search.duration', { n: searchDuration }) }}</span>
+              <span class="summary-time" v-if="ghrMeta?.route">
+                scope={{ ghrMeta.scope?.policy || ghrMeta.retrieval?.scope_policy || 'strict' }} · route={{ ghrMeta.route.confidence || 'low' }} · lanes={{ formatLanes(ghrMeta.retrieval?.lanes) }} · gate={{ ghrMeta.retrieval?.content_gate?.kept ?? '—' }}/{{ ghrMeta.retrieval?.content_gate?.candidates ?? '—' }} · fallback={{ ghrMeta.retrieval?.scope_fallback || 'none' }} · confidence={{ ghrMeta.confidence?.level || '—' }}
+              </span>
             </div>
             <div class="summary-right">
               <div class="results-tab-switcher">
@@ -232,8 +267,236 @@
             </div>
           </div>
 
+          <!-- Tenant ACL denial (403 scope_forbidden) -->
+          <a-alert
+            v-if="scopeForbidden"
+            type="error"
+            show-icon
+            :message="$t('search.scopeForbidden')"
+            :description="scopeForbidden.detail || $t('search.scopeForbiddenHint')"
+            style="margin-bottom: 12px;"
+          />
+
+          <!-- GHR upstream failure: unreachable / timeout / 5xx (RAG-02) -->
+          <a-alert
+            v-if="searchError"
+            type="error"
+            show-icon
+            :message="$t('search.ghrUnavailable')"
+            :description="searchError.message || $t('search.ghrUnavailableHint')"
+            style="margin-bottom: 12px;"
+          >
+            <a-button
+              v-if="searchError.retryable"
+              size="small"
+              type="primary"
+              @click="handleSearch"
+            >
+              {{ $t('search.retry') }}
+            </a-button>
+          </a-alert>
+
+          <a-alert
+            v-if="ghrMeta?.abstain_recommended || ghrMeta?.retrieval?.content_gate?.low_confidence"
+            type="warning"
+            show-icon
+            banner
+            :message="$t('search.lowConfidence')"
+            style="margin-bottom: 12px;"
+          />
+
+          <!-- Retrieval diagnostics (GHR v2.4 additive metadata) -->
+          <a-collapse v-if="ghrMeta" :bordered="false" class="diag-collapse">
+            <a-collapse-panel key="diag">
+              <template #header>
+                <span class="diag-panel-title">
+                  <FieldTimeOutlined />
+                  <span>{{ $t('search.diagnostics') }}</span>
+                </span>
+              </template>
+              <template #extra>
+                <a-button size="small" type="link" class="diag-export-btn" @click.stop="exportTrace">
+                  <ExportOutlined />
+                  <span>{{ $t('search.diagExportTrace') }}</span>
+                </a-button>
+              </template>
+
+              <!-- (i) Scope & identity -->
+              <div class="diag-section">
+                <div class="diag-section-title"><SafetyOutlined /> {{ $t('search.diagScopeTitle') }}</div>
+                <div class="diag-grid">
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagRequestedScope') }}</span>
+                    <span class="diag-v">{{ diagRequestedScope }}</span>
+                  </div>
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagResolvedScope') }}</span>
+                    <span class="diag-v diag-mono">{{ diagResolvedScope }}</span>
+                  </div>
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagScopePolicy') }}</span>
+                    <span class="diag-v">{{ diagScopePolicy }}</span>
+                  </div>
+                  <div class="diag-item" v-if="diagAcl">
+                    <span class="diag-k">{{ $t('search.diagAclEnforced') }}</span>
+                    <span class="diag-v">
+                      <a-tag :color="diagAcl.enforced ? 'green' : 'default'" size="small">{{ diagAcl.enforced ? $t('search.yes') : $t('search.no') }}</a-tag>
+                    </span>
+                  </div>
+                  <div class="diag-item" v-if="diagAcl?.principal">
+                    <span class="diag-k">{{ $t('search.diagPrincipal') }}</span>
+                    <span class="diag-v">
+                      {{ diagAcl.principal.username || diagAcl.principal.id || '—' }}
+                      <a-tag v-if="diagAcl.principal.role" color="blue" size="small" style="margin-left: 6px;">{{ diagAcl.principal.role }}</a-tag>
+                    </span>
+                  </div>
+                  <div class="diag-item" v-if="diagAcl">
+                    <span class="diag-k">{{ $t('search.diagAllowedTenants') }}</span>
+                    <span class="diag-v">{{ diagAllowedTenants }}</span>
+                  </div>
+                  <div class="diag-item" v-if="diagAcl?.scope_tenants?.length">
+                    <span class="diag-k">{{ $t('search.diagScopeTenants') }}</span>
+                    <span class="diag-v">{{ diagAcl.scope_tenants.join(', ') }}</span>
+                  </div>
+                  <div class="diag-item" v-if="diagAcl && diagAcl.allowed_kb_count !== undefined && diagAcl.allowed_kb_count !== null">
+                    <span class="diag-k">{{ $t('search.diagAllowedKbCount') }}</span>
+                    <span class="diag-v diag-mono">{{ diagAcl.allowed_kb_count }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- (ii) Scope discovery candidates -->
+              <div class="diag-section">
+                <div class="diag-section-title"><CompassOutlined /> {{ $t('search.diagDiscoveryTitle') }}</div>
+                <div v-if="!diagDiscovery || discoveryRows.length === 0" class="diag-muted">{{ $t('search.diagDiscoveryNone') }}</div>
+                <template v-else>
+                  <div class="diag-line">
+                    <span class="diag-k">{{ $t('search.diagDiscoveryMode') }}</span>
+                    <span class="diag-v">{{ diagDiscovery.mode || '—' }}</span>
+                    <span class="diag-k" style="margin-left: 16px;">{{ $t('search.diagSearchedKb') }}</span>
+                    <span class="diag-v diag-mono">{{ diagDiscovery.searched_kb_count ?? '—' }}</span>
+                    <span class="diag-k" style="margin-left: 16px;">{{ $t('search.diagDiscoveryFallback') }}</span>
+                    <span class="diag-v">{{ diagDiscovery.fallback || '—' }}</span>
+                  </div>
+                  <a-table
+                    :data-source="discoveryRows"
+                    :columns="discoveryColumns"
+                    :row-key="discoveryRowKey"
+                    size="small"
+                    :pagination="false"
+                    class="diag-table"
+                  >
+                    <template #bodyCell="{ column, record }">
+                      <template v-if="column.key === 'name'">
+                        <span class="diag-strong">{{ record.name || record.kb_id || '—' }}</span>
+                      </template>
+                      <template v-else-if="column.key === 'path'">
+                        <span class="diag-mono">{{ record.path || '—' }}</span>
+                      </template>
+                      <template v-else-if="column.key === 'leaf'">
+                        <a-tag :color="record.leaf ? 'green' : 'default'" size="small">{{ record.leaf ? $t('search.yes') : $t('search.no') }}</a-tag>
+                      </template>
+                      <template v-else-if="column.key === 'selected'">
+                        <a-tag :color="record.selected ? 'blue' : 'default'" size="small">{{ record.selected ? $t('search.yes') : $t('search.no') }}</a-tag>
+                      </template>
+                      <template v-else-if="column.key === 'score'">
+                        <span class="diag-mono">{{ fmtNum(record.score, 4) }}</span>
+                      </template>
+                      <template v-else-if="column.key === 'lexical'">
+                        <span class="diag-mono">{{ fmtNum(record.lexical, 3) }}</span>
+                      </template>
+                      <template v-else-if="column.key === 'metadata'">
+                        <span class="diag-mono">{{ fmtNum(record.metadata, 3) }}</span>
+                      </template>
+                      <template v-else-if="column.key === 'dense'">
+                        <span class="diag-mono">{{ fmtNum(record.dense, 3) }}</span>
+                      </template>
+                    </template>
+                  </a-table>
+                </template>
+              </div>
+
+              <!-- (iii) Content gate -->
+              <div class="diag-section">
+                <div class="diag-section-title"><LockOutlined /> {{ $t('search.diagGateTitle') }}</div>
+                <div class="diag-grid">
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagGateMode') }}</span>
+                    <span class="diag-v">{{ diagGate?.mode || '—' }}</span>
+                  </div>
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagGateFloor') }}</span>
+                    <span class="diag-v diag-mono">{{ fmtNum(diagGateFloor, 4) }}</span>
+                  </div>
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagGateTopSim') }}</span>
+                    <span class="diag-v diag-mono">{{ fmtNum(diagTopSimilarity, 4) }}</span>
+                  </div>
+                  <div class="diag-item">
+                    <span class="diag-k">{{ $t('search.diagGateKept') }}</span>
+                    <span class="diag-v diag-mono">{{ diagGate?.kept ?? '—' }} / {{ diagGate?.candidates ?? '—' }}</span>
+                  </div>
+                </div>
+                <div class="diag-line" v-if="diagPool" style="margin-top: 6px;">
+                  <span class="diag-k">{{ $t('search.diagPool') }}</span>
+                  <span class="diag-v diag-mono">{{ diagPoolText }}</span>
+                </div>
+                <div class="diag-line" v-if="diagGateAdaptive">
+                  <span class="diag-k">{{ $t('search.diagAdaptive') }}</span>
+                  <span class="diag-v diag-mono">{{ diagAdaptiveText }}</span>
+                </div>
+                <div class="diag-dropped" v-if="droppedItems.length > 0">
+                  <div class="diag-dropped-title">{{ $t('search.diagDropped') }} ({{ droppedItems.length }})</div>
+                  <div class="diag-dropped-row" v-for="(d, di) in droppedItems" :key="`drop-${di}`">
+                    <span class="diag-strong">{{ d.doc_name || d.doc_path || '—' }}</span>
+                    <span class="diag-muted">{{ $t('search.chunk') }} {{ d.chunk_index ?? '—' }}</span>
+                    <span class="diag-mono">{{ fmtNum(d.score, 4) }}</span>
+                  </div>
+                </div>
+                <div class="diag-muted" v-else>{{ $t('search.diagDroppedNone') }}</div>
+              </div>
+
+              <!-- (iv) Timing breakdown -->
+              <div class="diag-section">
+                <div class="diag-section-title"><FieldTimeOutlined /> {{ $t('search.diagTimingTitle') }}</div>
+                <div v-if="timingBars.length === 0" class="diag-muted">—</div>
+                <template v-else>
+                  <div class="diag-timing-row" v-for="bar in timingBars" :key="bar.key">
+                    <span class="diag-timing-label">{{ bar.label }}</span>
+                    <div class="diag-timing-track">
+                      <div class="diag-timing-fill" :style="{ width: bar.pct + '%' }"></div>
+                    </div>
+                    <span class="diag-timing-ms diag-mono">{{ bar.ms }}ms</span>
+                  </div>
+                  <div class="diag-line" style="margin-top: 8px;">
+                    <span class="diag-k">{{ $t('search.diagTimingTotal') }}</span>
+                    <span class="diag-v diag-mono">{{ diagTiming?.total_ms ?? '—' }}ms</span>
+                    <span class="diag-k" style="margin-left: 16px;">{{ $t('search.diagCatalogCacheHit') }}</span>
+                    <span class="diag-v">{{ diagTiming?.catalog_cache_hit ? $t('search.yes') : $t('search.no') }}</span>
+                    <span class="diag-k" style="margin-left: 16px;">{{ $t('search.diagDocCacheHits') }}</span>
+                    <span class="diag-v diag-mono">{{ diagTiming?.doc_cache_hits ?? '—' }}</span>
+                    <span class="diag-k" style="margin-left: 16px;">{{ $t('search.diagDocFetches') }}</span>
+                    <span class="diag-v diag-mono">{{ diagTiming?.doc_fetches ?? '—' }}</span>
+                  </div>
+                </template>
+              </div>
+
+              <!-- (v) Rerank / answerability summary -->
+              <div class="diag-section" v-if="diagRerank || diagAnswerability">
+                <div class="diag-line" v-if="diagRerank">
+                  <span class="diag-k">{{ $t('search.diagRerankTitle') }}</span>
+                  <span class="diag-v">{{ diagRerankText }}</span>
+                </div>
+                <div class="diag-line" v-if="diagAnswerability">
+                  <span class="diag-k">{{ $t('search.diagAnswerabilityTitle') }}</span>
+                  <span class="diag-v">{{ diagAnswerabilityText }}</span>
+                </div>
+              </div>
+            </a-collapse-panel>
+          </a-collapse>
+
           <EmptyState
-            v-if="searchResults.length === 0 && !loading"
+            v-if="searchResults.length === 0 && !loading && !scopeForbidden && !searchError"
             :icon="SearchOutlined"
             :title="$t('search.noResults')"
           />
@@ -260,32 +523,50 @@
                   {{ hit.content_preview }}
                 </div>
 
-                <!-- Score info -->
+                <!-- GHR v2 evidence scores -->
                 <div class="result-scores">
-                  <div class="score-group" v-if="hit.combined_score !== undefined">
-                    <span class="score-label">{{ $t('search.combinedScore') }}</span>
-                    <a-progress :percent="Math.round(hit.combined_score * 100)" :stroke-color="getScoreColor(hit.combined_score)" size="small" style="width: 120px;" />
-                    <span class="score-value">{{ hit.combined_score.toFixed(4) }}</span>
-                  </div>
-                  <div class="score-group" v-if="hit.vector_score !== undefined && searchMode !== 'keyword'">
-                    <span class="score-label">{{ $t('search.vectorScore') }}</span>
-                    <a-progress :percent="Math.round(hit.vector_score * 100)" :stroke-color="getScoreColor(hit.vector_score)" size="small" style="width: 100px;" />
-                    <span class="score-value">{{ hit.vector_score.toFixed(4) }}</span>
-                  </div>
-                  <div class="score-group" v-if="hit.bm25_score !== undefined && searchMode === 'two-stage'">
-                    <span class="score-label">BM25</span>
-                    <span class="score-value">{{ hit.bm25_score.toFixed(2) }}</span>
-                  </div>
-                  <div class="score-group" v-if="hit.score !== undefined && searchMode !== 'two-stage'">
-                    <span class="score-label">{{ $t('search.rawScore') }}</span>
-                    <a-progress :percent="Math.round(hit.score * 100)" :stroke-color="getScoreColor(hit.score)" size="small" style="width: 100px;" />
+                  <div class="score-group" v-if="hit.score !== undefined">
+                    <span class="score-label">{{ $t('search.ghrScore') }}</span>
+                    <a-progress :percent="Math.round(Math.min(hit.score, 1) * 100)" :stroke-color="getScoreColor(hit.score)" size="small" style="width: 100px;" />
                     <span class="score-value">{{ hit.score.toFixed(4) }}</span>
+                  </div>
+                  <div class="score-group" v-if="hit.rrf !== undefined">
+                    <span class="score-label">RRF</span>
+                    <span class="score-value">{{ hit.rrf.toFixed(6) }}</span>
+                  </div>
+                  <div class="score-group" v-if="hit.sources?.length">
+                    <span class="score-label">{{ $t('search.lanes') }}</span>
+                    <a-tag v-for="s in hit.sources" :key="s" color="cyan" size="small">{{ s }}</a-tag>
+                  </div>
+                  <div class="score-group" v-if="hit.chunk_index !== undefined">
+                    <span class="score-label">{{ $t('search.chunk') }}</span>
+                    <span class="score-value">{{ hit.chunk_index }}</span>
+                  </div>
+                  <div class="score-group" v-if="hit.route_prior !== undefined && hit.route_prior !== null">
+                    <span class="score-label">{{ $t('search.routePrior') }}</span>
+                    <span class="score-value">{{ Number(hit.route_prior).toFixed(4) }}</span>
+                  </div>
+                  <div class="score-group" v-if="hit.answerability !== undefined && hit.answerability !== null">
+                    <span class="score-label">{{ $t('search.answerability') }}</span>
+                    <span class="score-value">{{ (Number(hit.answerability) * 100).toFixed(0) }}%</span>
+                  </div>
+                  <div class="score-group" v-if="hit.answer_type_match === true">
+                    <a-tag color="green" size="small">{{ $t('search.answerTypeMatch') }}</a-tag>
+                  </div>
+                  <div class="score-group" v-else-if="hit.answer_type_match === false">
+                    <a-tag color="orange" size="small">{{ $t('search.answerTypeMismatch') }}</a-tag>
+                  </div>
+                  <div class="score-group" v-if="hit.rerank_score !== undefined && hit.rerank_score !== null">
+                    <span class="score-label">{{ $t('search.rerankScore') }}</span>
+                    <span class="score-value">{{ Number(hit.rerank_score).toFixed(4) }}</span>
                   </div>
                 </div>
 
                 <!-- Metadata -->
                 <div class="result-meta">
-                  <a-tag color="purple">{{ hit.kbName || hit.kb_name }}</a-tag>
+                  <a-tooltip :title="hit.kb_path || hit.kbName || hit.kb_name">
+                    <a-tag color="purple">{{ hit.kbName || hit.kb_name }}</a-tag>
+                  </a-tooltip>
                   <a-tag v-for="t in (hit.tags || []).slice(0, 4)" :key="t" color="green" size="small">{{ t }}</a-tag>
                   <span v-if="hit.path" class="result-path" :title="hit.path">{{ hit.path }}</span>
                 </div>
@@ -388,6 +669,84 @@
         </div>
       </a-spin>
 
+      <!-- Tenants & ACL (admin only) -->
+      <a-collapse v-if="isAdmin" :bordered="false" class="acl-collapse" @change="onAclExpand">
+        <a-collapse-panel key="acl">
+          <template #header>
+            <span class="diag-panel-title">
+              <TeamOutlined />
+              <span>{{ $t('acl.title') }}</span>
+            </span>
+          </template>
+          <template #extra>
+            <a-tag color="gold">{{ $t('acl.adminOnly') }}</a-tag>
+          </template>
+          <a-spin :spinning="aclLoading">
+            <p class="acl-desc">{{ $t('acl.description') }}</p>
+            <a-alert v-if="aclError" type="error" show-icon :message="aclError" style="margin-bottom: 12px;" />
+            <div class="acl-toolbar">
+              <div class="option-group">
+                <span class="option-label">{{ aclDraft.enabled ? $t('acl.enabled') : $t('acl.disabled') }}:</span>
+                <a-switch v-model:checked="aclDraft.enabled" size="small" />
+              </div>
+              <a-button size="small" @click="loadAcl">
+                <ReloadOutlined />
+                <span>{{ $t('acl.reload') }}</span>
+              </a-button>
+              <a-button size="small" type="primary" :loading="aclSaving" @click="saveAcl">
+                <SaveOutlined />
+                <span>{{ $t('acl.save') }}</span>
+              </a-button>
+            </div>
+
+            <!-- Tenants -->
+            <div class="acl-section-title">{{ $t('acl.tenants') }}</div>
+            <div v-if="aclDraft.tenants.length === 0" class="diag-muted">{{ $t('acl.noTenants') }}</div>
+            <div v-for="(tn, ti) in aclDraft.tenants" :key="`acl-tn-${ti}`" class="acl-tenant-row">
+              <a-input v-model:value="tn.key" :placeholder="$t('acl.tenantKey')" size="small" class="acl-input-key" />
+              <a-input v-model:value="tn.label" :placeholder="$t('acl.tenantLabel')" size="small" class="acl-input-label" />
+              <div class="acl-roots-wrap">
+                <a-textarea v-model:value="tn.rootsText" :placeholder="$t('acl.tenantRoots')" :rows="2" size="small" />
+                <div class="acl-resolved" v-if="aclResolvedText(tn.key)">
+                  <span class="diag-k">{{ $t('acl.resolvedKbs') }}:</span>
+                  <span class="diag-v">{{ aclResolvedText(tn.key) }}</span>
+                </div>
+              </div>
+              <a-button size="small" danger @click="removeTenant(ti)">{{ $t('acl.removeTenant') }}</a-button>
+            </div>
+            <a-button size="small" type="dashed" style="margin-top: 8px;" @click="addTenant">
+              <PlusOutlined />
+              <span>{{ $t('acl.addTenant') }}</span>
+            </a-button>
+
+            <!-- Bindings -->
+            <div class="acl-section-title" style="margin-top: 20px;">{{ $t('acl.bindings') }}</div>
+            <div v-if="aclDraft.bindings.length === 0" class="diag-muted">{{ $t('acl.noBindings') }}</div>
+            <div v-for="(b, bi) in aclDraft.bindings" :key="`acl-bd-${bi}`" class="acl-binding-row">
+              <a-select
+                v-model:value="b.kind"
+                size="small"
+                class="acl-input-kind"
+                :options="[
+                  { value: 'id', label: $t('acl.kindId') },
+                  { value: 'username', label: $t('acl.kindUsername') },
+                  { value: 'role', label: $t('acl.kindRole') },
+                  { value: 'default', label: $t('acl.kindDefault') },
+                ]"
+              />
+              <a-input v-model:value="b.value" :placeholder="$t('acl.bindingValue')" size="small" class="acl-input-key" :disabled="b.kind === 'default'" />
+              <a-input v-model:value="b.tenantsText" :placeholder="$t('acl.bindingTenants')" size="small" class="acl-input-tenants" />
+              <span class="acl-principal diag-mono">{{ bindingPrincipal(b) }}</span>
+              <a-button size="small" danger @click="removeBinding(bi)">{{ $t('acl.removeBinding') }}</a-button>
+            </div>
+            <a-button size="small" type="dashed" style="margin-top: 8px;" @click="addBinding">
+              <PlusOutlined />
+              <span>{{ $t('acl.addBinding') }}</span>
+            </a-button>
+          </a-spin>
+        </a-collapse-panel>
+      </a-collapse>
+
       <!-- Document preview drawer -->
       <a-drawer
         v-model:open="previewOpen"
@@ -427,12 +786,14 @@ import {
   ShareAltOutlined, UnorderedListOutlined, TagOutlined,
   ZoomInOutlined, ZoomOutOutlined, CompressOutlined,
   RightOutlined,
+  FieldTimeOutlined, SafetyOutlined, CompassOutlined, LockOutlined,
+  ExportOutlined, TeamOutlined, ReloadOutlined, SaveOutlined, PlusOutlined,
 } from '@ant-design/icons-vue'
 import { useKbDocuments } from '~/composables/useKbDocuments'
 import { useKbAdvancedSearch } from '~/composables/useKbAdvancedSearch'
 import { useKbGraph } from '~/composables/useKbGraph'
-import type { SearchMode } from '~/composables/useKbAdvancedSearch'
 import type { GraphData, GraphNode } from '~/composables/useKbGraph'
+import { useAuth } from '~/composables/useAuth'
 import { renderMarkdown } from '~/utils/markdown'
 import { useMarkdownRenderer } from '~/composables/useMarkdownRenderer'
 import 'katex/dist/katex.min.css'
@@ -470,14 +831,302 @@ let searchGraphAnimId: number | null = null
 
 const view = ref<View>('catalog')
 const searchQuery = ref('')
-const searchMode = ref<SearchMode>('two-stage')
 const selectedKbId = ref<string | undefined>(undefined)
-const balanceKbs = ref(true)  // Enable cross-KB balancing to prevent large KB dominance
-const bm25TopK = ref(20)
-const topK = ref(10)  // Number of results to display per search
+const topK = ref(12)  // GHR candidate_cap / top_k
 const autoVerifyContent = ref(false)
 const selectedTag = ref<string>('')
 const searchDuration = ref(0)
+const ghrMeta = ref<any>(null)
+
+// ── GHR v2.4 advanced options (empty/unset values = server defaults) ──
+const optRerank = ref(false)
+const optRerankTouched = ref(false)
+const optGateMode = ref<'fixed' | 'adaptive' | undefined>(undefined)
+const optScopeDiscovery = ref<'auto' | 'off' | undefined>(undefined)
+const optDiscoveryTopK = ref<number | undefined>(undefined)
+const lastQuery = ref('')
+
+// ── Tenant ACL denial (403 scope_forbidden) ──
+const scopeForbidden = ref<{ detail: string; scope: any } | null>(null)
+
+// ── GHR upstream failure (RAG-02): unreachable / timeout / 5xx ──
+const searchError = ref<{ code: string; retryable: boolean; message: string } | null>(null)
+
+// ── Retrieval diagnostics (derived from ghrMeta, all defensive) ──
+const diagScope = computed<any>(() => ghrMeta.value?.scope || null)
+const diagAcl = computed<any>(() => diagScope.value?.acl || null)
+const diagDiscovery = computed<any>(() => diagScope.value?.discovery || null)
+const diagGate = computed<any>(() => ghrMeta.value?.retrieval?.content_gate || null)
+const diagTiming = computed<any>(() => ghrMeta.value?.retrieval?.timing || null)
+const diagRerank = computed<any>(() => ghrMeta.value?.retrieval?.rerank || null)
+const diagAnswerability = computed<any>(() => ghrMeta.value?.retrieval?.answerability || null)
+
+const fmtNum = (v: any, digits = 4): string =>
+  v === undefined || v === null || v === '' ? '—' : Number(v).toFixed(digits)
+
+const diagRequestedScope = computed(() => {
+  const s = diagScope.value
+  const requested = s?.requested ?? s?.kb_scope ?? s?.kb_id ?? ghrMeta.value?.requested_scope
+  return String(requested ?? '').trim() || t('search.allKbs')
+})
+const diagResolvedScope = computed(() => {
+  const s = diagScope.value
+  if (typeof s?.resolved === 'string' && s.resolved) return s.resolved
+  const ids = Array.isArray(s?.kb_ids) ? s.kb_ids : (Array.isArray(s?.resolved_ids) ? s.resolved_ids : [])
+  if (ids.length > 0) return ids.join(', ')
+  const searched = ghrMeta.value?.trace?.searched?.kb_ids
+  if (Array.isArray(searched) && searched.length > 0) return searched.join(', ')
+  return '—'
+})
+const diagScopePolicy = computed(() =>
+  diagScope.value?.policy || ghrMeta.value?.retrieval?.scope_policy || ghrMeta.value?.policy || '—')
+const diagAllowedTenants = computed(() => {
+  const list = diagAcl.value?.allowed_tenants
+  if (!Array.isArray(list)) return '—'
+  return list.length > 0 ? list.join(', ') : '—'
+})
+
+const discoveryRows = computed<any[]>(() =>
+  Array.isArray(diagDiscovery.value?.kb_candidates) ? diagDiscovery.value.kb_candidates : [])
+const discoveryColumns = computed(() => [
+  { key: 'name', title: t('search.diagColName') },
+  { key: 'path', title: t('search.path') },
+  { key: 'doc_count', title: t('search.diagColDocs'), width: 80 },
+  { key: 'leaf', title: t('search.diagColLeaf'), width: 70 },
+  { key: 'score', title: t('search.score'), width: 90 },
+  { key: 'lexical', title: t('search.diagColLexical'), width: 90 },
+  { key: 'metadata', title: t('search.diagColMetadata'), width: 100 },
+  { key: 'dense', title: t('search.diagColDense'), width: 90 },
+  { key: 'selected', title: t('search.diagColSelected'), width: 90 },
+])
+const discoveryRowKey = (r: any): string => String(r?.kb_id || r?.name || r?.path || '')
+
+const diagGateFloor = computed<number | null>(() => {
+  const g = diagGate.value
+  if (g?.floor !== undefined && g?.floor !== null) return Number(g.floor)
+  if (g?.absolute_floor !== undefined && g?.absolute_floor !== null) return Number(g.absolute_floor)
+  const c = ghrMeta.value?.confidence
+  if (c?.threshold !== undefined && c?.threshold !== null) return Number(c.threshold)
+  return null
+})
+const diagTopSimilarity = computed<number | null>(() => {
+  const g = diagGate.value
+  if (g?.top_similarity !== undefined && g?.top_similarity !== null) return Number(g.top_similarity)
+  const c = ghrMeta.value?.confidence
+  if (c?.top_similarity !== undefined && c?.top_similarity !== null) return Number(c.top_similarity)
+  return null
+})
+const diagPool = computed<any>(() => diagGate.value?.pool || null)
+const diagPoolText = computed(() => {
+  const p = diagPool.value
+  if (!p) return ''
+  return `n=${p.n ?? '—'} · median=${fmtNum(p.median, 4)} · MAD=${fmtNum(p.mad, 4)} · Q25=${fmtNum(p.q25, 4)} · Q75=${fmtNum(p.q75, 4)} · min=${fmtNum(p.min, 4)} · max=${fmtNum(p.max, 4)}`
+})
+const diagGateAdaptive = computed<any>(() => diagGate.value?.adaptive || null)
+const diagAdaptiveText = computed(() => {
+  const a = diagGateAdaptive.value
+  if (!a) return ''
+  return `k=${a.k ?? '—'} · z_min=${a.z_min ?? '—'} · z_top=${fmtNum(a.z_top, 3)} · floor=${fmtNum(a.abs_floor, 4)} · clamp=[${fmtNum(a.clamp_low, 3)}, ${fmtNum(a.clamp_high, 3)}]`
+})
+const droppedItems = computed<any[]>(() =>
+  Array.isArray(diagGate.value?.dropped_items) ? diagGate.value.dropped_items : [])
+
+const timingBars = computed(() => {
+  const timing = diagTiming.value
+  if (!timing || typeof timing !== 'object') return []
+  const entries: Array<{ key: string; label: string }> = [
+    { key: 'catalog_ms', label: t('search.diagTimingCatalog') },
+    { key: 'discovery_ms', label: t('search.diagTimingDiscovery') },
+    { key: 'content_ms', label: t('search.diagTimingContent') },
+    { key: 'docs_ms', label: t('search.diagTimingDocs') },
+    { key: 'rerank_ms', label: t('search.diagTimingRerank') },
+  ]
+  const total = Number(timing.total_ms || 0)
+  return entries
+    .filter(e => timing[e.key] !== undefined && timing[e.key] !== null)
+    .map(e => {
+      const ms = Number(timing[e.key] || 0)
+      return { key: e.key, label: e.label, ms, pct: total > 0 ? Math.min(100, Math.round((ms / total) * 100)) : 0 }
+    })
+})
+
+const diagRerankText = computed(() => {
+  const r = diagRerank.value
+  if (!r) return ''
+  const parts = [
+    `${t('search.diagModel')}: ${r.model || '—'}`,
+    `${t('search.diagApplied')}: ${r.applied ? t('search.yes') : t('search.no')}`,
+    `${t('search.diagDroppedCount')}: ${r.dropped ?? 0}`,
+    `ms: ${r.ms ?? '—'}`,
+  ]
+  if (r.error) parts.push(`${t('search.diagRerankError')}: ${r.error}`)
+  return parts.join(' · ')
+})
+const diagAnswerabilityText = computed(() => {
+  const a = diagAnswerability.value
+  if (!a) return ''
+  return `${t('search.diagWeight')}: ${fmtNum(a.weight, 2)} · ${t('search.diagQuestionType')}: ${a.question_type || '—'} · ${t('search.diagMeanSelected')}: ${fmtNum(a.mean_selected, 4)}`
+})
+
+/** Export the trace object as a downloadable pretty JSON file. */
+const buildFallbackTrace = () => {
+  const m: any = ghrMeta.value || {}
+  return {
+    version: 'ghr-v2.4-web-fallback',
+    note: 'server trace field absent — assembled by the web UI from response metadata',
+    fusion: m.fusion || m.retrieval?.fusion || '',
+    query: m.query || lastQuery.value,
+    scope: m.scope || null,
+    discovery: m.scope?.discovery || null,
+    searched: {
+      kb_ids: m.trace?.searched?.kb_ids || m.scope?.kb_ids || [],
+      kb_names: m.trace?.searched?.kb_names || m.scope?.kb_names || [],
+    },
+    steps: Array.isArray(m.trace?.steps) ? m.trace.steps : [],
+    gate: m.retrieval?.content_gate || null,
+    lanes: m.retrieval?.lanes || null,
+    timing: m.retrieval?.timing || null,
+    rerank: m.retrieval?.rerank || null,
+    answerability: m.retrieval?.answerability || null,
+    errors: Array.isArray(m.trace?.errors) ? m.trace.errors : [],
+    route: m.route || null,
+    confidence: m.confidence || null,
+  }
+}
+const exportTrace = () => {
+  const hasServerTrace = !!ghrMeta.value?.trace
+  const trace = hasServerTrace ? ghrMeta.value.trace : buildFallbackTrace()
+  try {
+    const ts = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)
+    const blob = new Blob([JSON.stringify(trace, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `ghr-trace-${ts}.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    message.success(hasServerTrace
+      ? t('search.diagTraceExported')
+      : `${t('search.diagTraceExported')} ${t('search.diagTraceFallback')}`)
+  } catch (err: any) {
+    message.error(err?.message || 'trace export failed')
+  }
+}
+
+// ── Tenants & ACL (admin-only section) ──
+const { user: authUser } = useAuth()
+const isAdmin = computed(() => (authUser()?.role || '') === 'admin')
+
+interface AclTenantDraft { key: string; label: string; rootsText: string }
+interface AclBindingDraft { kind: 'id' | 'username' | 'role' | 'default'; value: string; tenantsText: string }
+const aclLoading = ref(false)
+const aclSaving = ref(false)
+const aclError = ref('')
+const aclResolved = ref<Record<string, any>>({})
+const aclLoadedOnce = ref(false)
+const aclDraft = ref<{ enabled: boolean; tenants: AclTenantDraft[]; bindings: AclBindingDraft[] }>({
+  enabled: false,
+  tenants: [],
+  bindings: [],
+})
+
+const aclResolvedText = (key: string): string => {
+  const r = aclResolved.value[String(key || '').trim()]
+  if (!r) return ''
+  const names = Array.isArray(r.roots)
+    ? r.roots.map((x: any) => x?.name || x?.kb_id || '').filter(Boolean)
+    : []
+  return names.length > 0 ? `${names.join(', ')} (${r.kb_count ?? names.length})` : ''
+}
+const bindingPrincipal = (b: AclBindingDraft): string =>
+  b.kind === 'default' ? 'default' : `${b.kind}:${(b.value || '').trim()}`
+const addTenant = () => aclDraft.value.tenants.push({ key: '', label: '', rootsText: '' })
+const removeTenant = (i: number) => aclDraft.value.tenants.splice(i, 1)
+const addBinding = () => aclDraft.value.bindings.push({ kind: 'username', value: '', tenantsText: '*' })
+const removeBinding = (i: number) => aclDraft.value.bindings.splice(i, 1)
+
+/** Lazy-load the ACL config the first time an admin expands the panel. */
+const onAclExpand = (keys: string | string[]) => {
+  const list = Array.isArray(keys) ? keys : [keys]
+  if (!aclLoadedOnce.value && list.includes('acl')) loadAcl()
+}
+
+const loadAcl = async () => {
+  aclLoading.value = true
+  aclError.value = ''
+  try {
+    const res: any = await $fetch('/api/kb/acl')
+    const acl = res?.acl || {}
+    const tenantsObj = acl.tenants && typeof acl.tenants === 'object' ? acl.tenants : {}
+    const bindingsObj = acl.bindings && typeof acl.bindings === 'object' ? acl.bindings : {}
+    aclDraft.value = {
+      enabled: Boolean(acl.enabled),
+      tenants: Object.entries(tenantsObj).map(([key, v]: [string, any]) => ({
+        key,
+        label: String(v?.label || ''),
+        rootsText: Array.isArray(v?.roots) ? v.roots.join('\n') : '',
+      })),
+      bindings: Object.entries(bindingsObj).map(([principal, v]: [string, any]) => {
+        const list: string[] = Array.isArray(v) ? v : []
+        if (principal === 'default') {
+          return { kind: 'default' as const, value: '', tenantsText: list.join(',') }
+        }
+        const idx = principal.indexOf(':')
+        const rawKind = idx > 0 ? principal.slice(0, idx) : 'id'
+        const kind: AclBindingDraft['kind'] = rawKind === 'username' || rawKind === 'role' ? rawKind : 'id'
+        return { kind, value: idx > 0 ? principal.slice(idx + 1) : principal, tenantsText: list.join(',') }
+      }),
+    }
+    aclResolved.value = res?.resolved && typeof res.resolved === 'object' ? res.resolved : {}
+    aclLoadedOnce.value = true
+  } catch (err: any) {
+    const data = err?.data
+    aclError.value = String(data?.message || data?.detail || err?.message || t('acl.loadFailed'))
+  } finally {
+    aclLoading.value = false
+  }
+}
+
+const saveAcl = async () => {
+  aclSaving.value = true
+  aclError.value = ''
+  try {
+    const tenants: Record<string, { label: string; roots: string[] }> = {}
+    for (const tn of aclDraft.value.tenants) {
+      const key = tn.key.trim()
+      if (!key) continue
+      tenants[key] = {
+        label: tn.label.trim(),
+        roots: tn.rootsText.split('\n').map(s => s.trim()).filter(Boolean),
+      }
+    }
+    const bindings: Record<string, string[]> = {}
+    for (const b of aclDraft.value.bindings) {
+      const tenantList = b.tenantsText.split(/[,;\n]/).map(s => s.trim()).filter(Boolean)
+      if (b.kind === 'default') {
+        bindings.default = tenantList
+        continue
+      }
+      if (!b.value.trim()) continue
+      bindings[bindingPrincipal(b)] = tenantList
+    }
+    await $fetch('/api/kb/acl', {
+      method: 'PUT',
+      body: { enabled: aclDraft.value.enabled, tenants, bindings },
+    })
+    message.success(t('acl.saved'))
+    await loadAcl() // re-sync from canonical server state
+  } catch (err: any) {
+    const data = err?.data
+    const msg = String(data?.message || data?.detail || err?.message || t('acl.saveFailed'))
+    aclError.value = msg
+    message.error(msg)
+  } finally {
+    aclSaving.value = false
+  }
+}
 
 const catalog = ref<any[]>([])
 const allTags = ref<string[]>([])
@@ -536,15 +1185,9 @@ watch([renderedPreview, previewOpen], () => {
   }
 })
 
-const modeLabels: Record<SearchMode, string> = {
-  'two-stage': 'BM25 + Vector',
-  'vector': 'Vector Semantic',
-  'keyword': 'BM25 Keyword',
-}
-const modeColors: Record<SearchMode, string> = {
-  'two-stage': 'geekblue',
-  'vector': 'purple',
-  'keyword': 'orange',
+const formatLanes = (lanes: Record<string, number> | undefined | null): string => {
+  if (!lanes) return '—'
+  return Object.entries(lanes).map(([k, v]) => `${k}:${v}`).join(', ')
 }
 
 const kbOptions = computed(() => catalog.value.map(kb => ({ value: kb.kbId, label: kb.name })))
@@ -586,35 +1229,46 @@ const handleSearch = async () => {
   resultsTab.value = 'list'
   loading.value = true
   verificationMap.value = {}
+  ghrMeta.value = null
+  scopeForbidden.value = null
+  searchError.value = null
+  lastQuery.value = q
   const startTime = Date.now()
   try {
-    if (searchMode.value === 'vector') {
-      searchResults.value = await advancedSearch.vectorSearch(q, {
-        topK: topK.value,
-        kbId: selectedKbId.value || '',
-        balanceKbs: balanceKbs.value,
-      })
-    } else if (searchMode.value === 'two-stage') {
-      searchResults.value = await advancedSearch.twoStageSearch(q, {
-        topK: topK.value,
-        kbId: selectedKbId.value || '',
-        bm25TopK: bm25TopK.value,
-        balanceKbs: balanceKbs.value,
-      })
-    } else {
-      // keyword: use BM25 keyword search first
-      try {
-        const res = await $fetch<{ hits: any[] }>('/api/kb/search', {
-          params: { query: q, top_k: topK.value },
-        })
-        searchResults.value = res.hits || []
-      } catch {
-        searchResults.value = []
+    // GHR v2 is the single retrieval policy for the Web UI.
+    const res = await advancedSearch.hierSearch(q, {
+      topK: topK.value,
+      kbId: selectedKbId.value || '',
+      rerank: optRerankTouched.value ? optRerank.value : undefined,
+      gateMode: optGateMode.value,
+      scopeDiscovery: optScopeDiscovery.value,
+      discoveryTopK: optDiscoveryTopK.value ?? undefined,
+    })
+    searchResults.value = res.hits
+    ghrMeta.value = {
+      route: res.route,
+      retrieval: res.retrieval,
+      scope: res.scope,
+      policy: res.policy,
+      fusion: res.fusion,
+      confidence: res.confidence,
+      abstain_recommended: res.abstain_recommended,
+      trace: res.trace,
+      requested_scope: selectedKbId.value || '',
+      query: q,
+    }
+    if (res.errorCode === 'scope_forbidden' || res.status === 403) {
+      scopeForbidden.value = { detail: res.errorDetail || res.error || '', scope: res.errorScope || null }
+      message.error(t('search.scopeForbidden'))
+    } else if (res.error || res.degraded) {
+      // Upstream GHR lane failure: surface an explicit error state with a
+      // retry action instead of falling through to the "no results" empty state.
+      searchError.value = {
+        code: res.errorCode || 'GHR_UNAVAILABLE',
+        retryable: res.retryable !== false,
+        message: res.error || '',
       }
-      // Fall back to tag matching if keyword search returns nothing
-      if (searchResults.value.length === 0) {
-        searchResults.value = await docManager.searchByTag(q, selectedKbId.value)
-      }
+      message.error(res.error || t('search.ghrUnavailable'))
     }
     searchDuration.value = Date.now() - startTime
 
@@ -1036,6 +1690,56 @@ onUnmounted(() => {
 .tab-btn.active { background: var(--kb-bg-elevated); color: var(--kb-primary); box-shadow: var(--kb-shadow-xs); }
 .tab-btn :deep(.anticon) { font-size: 14px; }
 
+/* ============ Advanced options collapse ============ */
+.advanced-collapse { margin-top: 2px; background: transparent; }
+.advanced-collapse :deep(.ant-collapse-header) { padding: 4px 0; color: var(--kb-fg-3); font-size: 12.5px; font-weight: 600; }
+.advanced-collapse :deep(.ant-collapse-content) { background: transparent; border: none; }
+.advanced-collapse :deep(.ant-collapse-content-box) { padding: 4px 0 8px; }
+.advanced-bar { margin-bottom: 0; }
+
+/* ============ Retrieval diagnostics panel ============ */
+.diag-collapse, .acl-collapse { background: var(--kb-bg-elevated); border: 1px solid var(--kb-border); border-radius: var(--kb-radius-lg); box-shadow: var(--kb-shadow-sm); margin-bottom: 16px; overflow: hidden; }
+.diag-collapse :deep(.ant-collapse-header), .acl-collapse :deep(.ant-collapse-header) { align-items: center; }
+.diag-panel-title { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--kb-fg); }
+.diag-panel-title :deep(.anticon) { color: var(--kb-primary); }
+.diag-export-btn { padding: 0 8px; }
+.diag-collapse :deep(.ant-collapse-content), .acl-collapse :deep(.ant-collapse-content) { border-top: 1px solid var(--kb-border); }
+.diag-section { padding: 12px 0; border-top: 1px dashed var(--kb-border); }
+.diag-section:first-of-type { border-top: none; padding-top: 4px; }
+.diag-section-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--kb-fg-2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px; }
+.diag-section-title :deep(.anticon) { color: var(--kb-primary); }
+.diag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 20px; }
+.diag-item { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.diag-k { font-size: 11.5px; color: var(--kb-fg-mute); font-weight: 600; flex-shrink: 0; }
+.diag-v { font-size: 12.5px; color: var(--kb-fg); word-break: break-all; }
+.diag-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.diag-mono { font-family: var(--kb-font-mono); font-size: 12px; }
+.diag-strong { font-weight: 600; color: var(--kb-fg); font-size: 12.5px; }
+.diag-muted { font-size: 12px; color: var(--kb-fg-mute); }
+.diag-table { margin-top: 8px; }
+.diag-dropped { margin-top: 8px; }
+.diag-dropped-title { font-size: 12px; font-weight: 700; color: var(--kb-amber); margin-bottom: 6px; }
+.diag-dropped-row { display: flex; align-items: center; gap: 12px; padding: 5px 10px; background: var(--kb-bg-subtle); border-radius: var(--kb-radius-sm); margin-bottom: 4px; }
+.diag-timing-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.diag-timing-label { width: 90px; flex-shrink: 0; font-size: 12px; color: var(--kb-fg-2); font-weight: 600; text-align: right; }
+.diag-timing-track { flex: 1; height: 10px; background: var(--kb-bg-subtle); border-radius: 999px; overflow: hidden; }
+.diag-timing-fill { height: 100%; background: linear-gradient(90deg, var(--kb-primary), var(--kb-gold)); border-radius: 999px; min-width: 2px; transition: width 0.4s var(--kb-ease); }
+.diag-timing-ms { width: 90px; flex-shrink: 0; text-align: right; color: var(--kb-fg-2); }
+
+/* ============ Tenants & ACL admin editor ============ */
+.acl-desc { font-size: 12.5px; color: var(--kb-fg-3); margin: 0 0 12px; }
+.acl-toolbar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.acl-section-title { font-size: 13px; font-weight: 700; color: var(--kb-fg); margin-bottom: 10px; }
+.acl-tenant-row, .acl-binding-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.acl-binding-row { align-items: center; }
+.acl-input-key { width: 160px; }
+.acl-input-label { width: 180px; }
+.acl-roots-wrap { flex: 1; min-width: 260px; }
+.acl-resolved { margin-top: 4px; font-size: 11.5px; color: var(--kb-fg-mute); word-break: break-all; }
+.acl-input-kind { width: 120px; }
+.acl-input-tenants { width: 260px; }
+.acl-principal { font-size: 11.5px; color: var(--kb-fg-mute); }
+
 /* ============ Search Results Relation Graph View ============ */
 .search-graph-view { animation: kb-fade-in 0.3s var(--kb-ease-out); }
 .search-graph-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
@@ -1110,6 +1814,8 @@ onUnmounted(() => {
   .search-graph-detail { max-height: 300px; }
   .results-summary { flex-direction: column; gap: 12px; align-items: flex-start; }
   .summary-right { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .diag-grid { grid-template-columns: 1fr; }
+  .acl-input-key, .acl-input-label, .acl-input-kind, .acl-input-tenants { width: 100%; }
 }
 
 /* ============ Dark Mode Overrides ============ */

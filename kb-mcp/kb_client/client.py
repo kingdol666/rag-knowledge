@@ -609,7 +609,7 @@ class KbClient:
                                 stage2_top_k=5, enable_graph_expansion=True,
                                 score_threshold=0.0, balance_kbs=False,
                                 graph_budget_ms=None, vector_budget_ms=None,
-                                timeout=None):
+                                timeout=None, allow_scope_fallback=True):
         """Two-stage search with optional stage wait budgets and HTTP timeout.
 
         Stage budgets are milliseconds and do not cancel backend synchronous
@@ -620,6 +620,7 @@ class KbClient:
             "stage1_top_k": stage1_top_k,
             "stage2_top_k": stage2_top_k,
             "enable_graph_expansion": enable_graph_expansion,
+            "allow_scope_fallback": bool(allow_scope_fallback),
         }
         if kb_id:
             body["kb_id"] = kb_id
@@ -632,6 +633,29 @@ class KbClient:
         if vector_budget_ms is not None:
             body["vector_budget_ms"] = vector_budget_ms
         return await self._post_backend_json("/api/v1/search/two-stage", body, timeout=timeout)
+
+    async def rerank(self, query, texts, top_n=None, timeout=None):
+        """Cross-encoder reranking. `scores[i]` corresponds to `texts[i]`."""
+        body = {"query": query, "candidates": [str(t) for t in (texts or [])]}
+        if top_n:
+            body["top_n"] = int(top_n)
+        return await self._post_backend_json("/api/v1/search/rerank", body, timeout=timeout)
+
+    async def embed_texts(self, texts, timeout=None):
+        """Embed arbitrary texts with the index embedding model (L2-normalized)."""
+        return await self._post_backend_json("/api/v1/search/embed",
+                                             {"texts": [str(t) for t in (texts or [])]},
+                                             timeout=timeout)
+
+    async def auth_verify(self, token: str):
+        """Resolve an access token to its user via the backend auth service.
+
+        The token travels in the JSON body of the public verify endpoint; it is
+        never logged and never placed in a URL.
+        """
+        if not token:
+            return {"valid": False}
+        return await self._post_backend_json("/api/v1/auth/verify", {"token": token})
 
     async def reindex(self, kb_id="", force=False):
         """Rebuild index."""

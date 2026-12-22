@@ -69,6 +69,83 @@ export function resolveOmpXdMcpToolName(name: unknown, args: unknown): string | 
   return normalizeKbMcpToolName(match[1])
 }
 
+/**
+ * OMP ≥19.8 namespaces MCP servers with more than `mcp.namespaceThreshold`
+ * tools (default 12) instead of mounting every tool directly. The model reaches
+ * kb-mcp through an eval global or a bash tool command, so the outer tool_use
+ * name is `eval`/`bash` while the real tool hides in the arguments (shapes
+ * observed verbatim in omp 19.8.4 rpc frames, 2026-12-19):
+ *   eval  { code:    "res = await kb_mcp.kb.hier_search(query=..., kb_scope=...)" }
+ *   bash  { command: "mcp-kb_mcp kb hier_search -j '{...}'" }
+ * The namespace is the sanitized server name; the dotted / blank-separated path
+ * after it is the real tool name with its first underscore unfolded
+ * (`kb_hier_search` → `kb.hier_search`; underscore-free tools such as
+ * `backend_status` stay direct members). Joining the path segments with `_`
+ * restores the tool name, which then goes through the same server-namespace
+ * check as a direct `mcp__...` name, so other servers can never match.
+ */
+// Tool-name families that own underscore members (`kb_*`, `soul_*`, ...).
+const OMP_NAMESPACE_FAMILIES = ['kb', 'soul', 'experience', 'fs', 'parse']
+// Server namespaces (managed plugin `kb_mcp_kb_mcp`, direct `kb_mcp`) are
+// spelled out in both patterns; the longer one is listed first.
+const OMP_NAMESPACE_CALL = /\b(kb_mcp_kb_mcp|kb_mcp)((?:\.[a-z][a-z0-9_]*)+)\s*\(/g
+const OMP_NAMESPACE_COMMAND = /(?:^|[\s;&|`"'(])mcp-(kb_mcp_kb_mcp|kb_mcp)((?:\s+[a-z][a-z0-9_]*)+)/g
+
+function pushUnique(out: string[], seen: Set<string>, canonical: string | null): void {
+  if (canonical && !seen.has(canonical)) {
+    seen.add(canonical)
+    out.push(canonical)
+  }
+}
+
+function extractOmpNamespacedKbTools(text: string, out: string[], seen: Set<string>): void {
+  for (const m of text.matchAll(OMP_NAMESPACE_CALL)) {
+    const path = m[2].split('.').filter(Boolean)
+    pushUnique(out, seen, path.length ? normalizeKbMcpToolName(`mcp__${m[1]}_${path.join('_')}`) : null)
+  }
+  for (const m of text.matchAll(OMP_NAMESPACE_COMMAND)) {
+    // `<server> <family> <rest> ...` carries the tool in its first two tokens;
+    // anything after the path is a positional argument, never part of the name.
+    const tokens = m[2].trim().split(/\s+/)
+    const path = tokens.length >= 2 && OMP_NAMESPACE_FAMILIES.includes(tokens[0])
+      ? tokens.slice(0, 2)
+      : tokens.slice(0, 1)
+    pushUnique(out, seen, normalizeKbMcpToolName(`mcp__${m[1]}_${path.join('_')}`))
+  }
+}
+
+/**
+ * OMP can also execute kb-mcp tools through its native bash/eval/read tools,
+ * passing the real MCP tool name inside the arguments — either spelled out
+ * (`mcp__kb_mcp_kb_hier_search`, 18.x) or folded into the server namespace
+ * (`kb_mcp.kb.hier_search(...)`, `mcp-kb_mcp kb hier_search`, 19.8+; see
+ * above). The outer tool_use name is then `bash`/`eval`/`read`, which hides
+ * the KB call from telemetry and the zero-tool guard. Scan argument strings
+ * for kb-mcp tool names and return their canonical forms; unrelated servers
+ * stay filtered by normalizeKbMcpToolName.
+ */
+export function extractKbMcpToolsFromValue(value: unknown, depth = 0): string[] {
+  if (value == null || depth > 4) return []
+  if (typeof value === 'string') {
+    const out: string[] = []
+    const seen = new Set<string>()
+    const matches = value.matchAll(/mcp__[A-Za-z0-9_-]+/g)
+    for (const m of matches) {
+      pushUnique(out, seen, normalizeKbMcpToolName(m[0]))
+    }
+    extractOmpNamespacedKbTools(value, out, seen)
+    return out
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap(v => extractKbMcpToolsFromValue(v, depth + 1))
+  }
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>)
+      .flatMap(v => extractKbMcpToolsFromValue(v, depth + 1))
+  }
+  return []
+}
+
 export function filterKbMcpTools(names: readonly string[]): string[] {
   return names.flatMap((name) => {
     const normalized = normalizeKbMcpToolName(name)

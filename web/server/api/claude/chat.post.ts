@@ -33,14 +33,14 @@
  */
 import { getEngine, normalizeEngine, getChatMeta, type PermissionMode } from '~/server/engines'
 import { getProjectRoot } from '~/server/utils/claude-config'
-import { buildKbInstruction } from '~/server/utils/kb-instruction'
+import { buildKbInstruction, buildOmpKbToolHint } from '~/server/utils/kb-instruction'
 import { addPending, denyAllPending, resolvePending } from '~/server/utils/claude-pending'
 import { upsertSession, saveMessage, getSessionMessages } from '~/server/utils/chat-db'
 import { resolve } from 'path'
 import { readFileSync, statSync, existsSync } from 'fs'
 import { resolveWithinAnyRoot } from '~/server/utils/safe-paths'
 import { getTreeStorageAbsolutePath } from '~/server/utils/runtime-paths'
-import { evaluateKbRetrieval, isKbMcpTool, requestsKbMcp } from '~/server/utils/kb-mcp-tools'
+import { evaluateKbRetrieval, extractKbMcpToolsFromValue, isKbMcpTool, requestsKbMcp } from '~/server/utils/kb-mcp-tools'
 
 interface Attachment {
   name: string
@@ -115,17 +115,15 @@ const SAFE_READS = ['Read', 'Glob', 'Grep']
 // ~/server/utils/kb-lane.ts — shared verbatim with the kb retrieval lanes so
 // the chat UI and the AgentWorkShop rag-bridge run the identical lane.
 import { KB_MCP_SERVERS, KB_MCP_TOOLS, KB_DISALLOWED_TOOLS, SOUL_READ_TOOLS } from '~/server/utils/kb-lane'
+import { KB_MCP_BASE_URL } from '~/server/utils/kb-mcp-config'
 
-/** Pinned-KB lane = GHR fast path: MCP read tools incl. kb_hier_search + vector search. */
+/** Pinned-KB lane = GHR fast path: MCP read tools incl. kb_hier_search only. */
 const KB_RETRIEVAL_TOOLS = KB_MCP_TOOLS
 /**
- * All-KB retrieval turns = catalogue-aware lane: direct vector/two-stage tools
- * are withheld so the agent must use kb_hier_search (server-side hierarchy +
- * chunk evidence) or navigate catalogue → descriptions → kb_doc_read.
+ * All-KB retrieval turns = catalogue-aware lane: kb_hier_search (server-side
+ * hierarchy + chunk evidence) plus catalogue → descriptions → kb_doc_read.
  */
-const KB_LIBRARIAN_TOOLS = KB_MCP_TOOLS.filter(t => !t.startsWith('mcp__kb-mcp__kb_search_vector')
-  && !t.startsWith('mcp__kb-mcp__kb_search_two_stage')
-  && !t.startsWith('mcp__kb-mcp__kb_search_stats'))
+const KB_LIBRARIAN_TOOLS = KB_MCP_TOOLS.filter(t => !t.startsWith('mcp__kb-mcp__kb_search_stats'))
 /** D4 fix: hard wall-clock budget for a chat turn (graceful error, not a reset). */
 const DEFAULT_TURN_TIMEOUT_MS = 600_000
 const MAX_TURN_TIMEOUT_MS = 900_000
@@ -142,14 +140,14 @@ const ALL_TOOLS = [
  * KB MCP reachability gate. When the persistent MCP (127.0.0.1:8000) is down,
  * the kb toolset silently vanishes and the model's retrieval calls mis-route
  * into harness tools (measured 2026-09-30: ScheduleWakeup ×4 instead of
- * kb_search_vector). kbEnhanced/soulEnhanced turns therefore probe first;
+ * kb_hier_search). kbEnhanced/soulEnhanced turns therefore probe first;
  * on failure they auto-start the server once (same launch command as the
  * watchdog automation), then fail fast with 503 instead of burning LLM turns.
  */
 async function ensureKbMcp(): Promise<boolean> {
   const probe = async (): Promise<boolean> => {
     try {
-      const r = await fetch('http://127.0.0.1:8000/sse', { signal: AbortSignal.timeout(3000) })
+      const r = await fetch(`${KB_MCP_BASE_URL}/sse`, { signal: AbortSignal.timeout(3000) })
       return r.ok
     } catch { return false }
   }
@@ -398,7 +396,7 @@ export default defineEventHandler(async (event) => {
         ? allowedTools
         : kbEnhanced
           ? (kbIds.length > 0
-              ? KB_RETRIEVAL_TOOLS.filter(t => t !== 'Task')   // pinned = vector fast lane
+              ? KB_RETRIEVAL_TOOLS.filter(t => t !== 'Task')   // pinned = GHR fast lane
               : KB_LIBRARIAN_TOOLS)                             // all-KB = librarian lane only
           : soulEnhanced
             ? [...SAFE_READS, ...KB_MCP_TOOLS, ...SOUL_READ_TOOLS]  // soul persona read-path (measured: all soul_* calls auto-denied without this)
@@ -410,8 +408,11 @@ export default defineEventHandler(async (event) => {
     ? attachmentsToBlocks(attachments!)
     : { blocks: [], pathNote: '' }
 
-  // KB-enhanced instruction (prepended when toggle is on)
-  const kbInstruction = kbEnhanced ? buildKbInstruction(kbIds) : ''
+  // KB-enhanced instruction (prepended when toggle is on). OMP additionally
+  // gets the kb_mcp namespace call form (OMP ≥19.8 mounts kb-mcp as a
+  // namespace; without it the model spends its first turns discovering it).
+  const kbInstruction = (kbEnhanced ? buildKbInstruction(kbIds) : '')
+    + (kbEnhanced && engineName === 'omp' ? buildOmpKbToolHint() : '')
 
   // SOUL persona-enhanced instruction (prepended when toggle is on)
   const soulInstruction = soulEnhanced ? buildSoulInstruction(soulKbId) : ''
@@ -424,8 +425,8 @@ export default defineEventHandler(async (event) => {
   // calling disabled vector tools and loading Skill docs (sessions 34c3d8cb
   // / fe0d33f2).
   const kbLaneNote = kbIds.length > 0
-    ? '[通道提示：本轮为指定库快速通道——优先用 kb_hier_search(kb_scope=指定库 id, candidate_cap=12) 获取 chunk 级证据与目录路由；需要补充时再用 kb_search_two_stage / kb_search_vector。每条结论必须来自返回的 chunk 原文并逐字引用（doc_path + chunk_index）。不要加载任何 Skill 文档，不要委派 subagent，禁止以相同参数重复调用任何工具。若未找到，只陈述检索事实（库名、已执行的检索、命中数），严禁编造或猜测库的内容。]'
-    : '[通道提示：本轮为全库检索通道——经验检索工具不可用（调用会被直接拒绝，不要尝试）。首选 kb_hier_search(query)（全库范围：目录路由 + chunk 级证据 + 弱结果升级）；需要穷尽召回时走 kb_list → kb_get_documents(lightweight=true) 描述层 → kb_doc_read 原文并逐字引用（doc_path + chunk_index）。效率优先：若目录描述与一次描述层扫描表明没有库覆盖该问题领域，立即如实回答「知识库中无对应内容」并停止——但描述含 random/杂项/通用/真实世界内容等泛化字样的库不算「已表明无关」，必须抽查其文档描述层后再判定（实测 2026-09-30：demo 杂项库里就有 Voyager 1 文档，目录层早退造成漏检）；禁止以相同参数重复调用任何工具；禁止加载任何 Skill 文档。若 kb 工具调用失败或不可用，必须如实回答「KB 工具不可用」——严禁没有任何检索就凭记忆作答。]'
+    ? '[通道提示：本轮为指定库快速通道——使用 kb_hier_search(kb_scope=指定库 id, candidate_cap=12) 获取 chunk 级证据与目录路由（GHR v2.4 默认 strict scope，不会越出指定库；需要核对原文时用 kb_doc_read）。每条结论必须来自返回的 chunk 原文并逐字引用（doc_path + chunk_index）；若 abstain_recommended=true 或未找到，只陈述检索事实（库名、已执行的检索、命中数），严禁编造或猜测库的内容。不要加载任何 Skill 文档，不要委派 subagent，禁止以相同参数重复调用任何工具。]'
+    : '[通道提示：本轮为全库检索通道——经验检索工具不可用（调用会被直接拒绝，不要尝试）。使用 kb_hier_search(query)（GHR v2.4：先按目录发现候选子树，再做目录弱先验 + chunk 级证据 + 源文档预算 + 内容门）；需要穷尽召回时走 kb_list → kb_get_documents(lightweight=true) 描述层 → kb_doc_read 原文并逐字引用（doc_path + chunk_index）。效率优先：若 abstain_recommended=true 或目录描述与一次描述层扫描表明没有库覆盖该问题领域，立即如实回答「知识库中无对应内容」并停止——但描述含 random/杂项/通用/真实世界内容等泛化字样的库不算「已表明无关」，必须抽查其文档描述层后再判定（实测 2026-09-30：demo 杂项库里就有 Voyager 1 文档，目录层早退造成漏检）；禁止以相同参数重复调用任何工具；禁止加载任何 Skill 文档。若 kb 工具调用失败或不可用，必须如实回答「KB 工具不可用」——严禁没有任何检索就凭记忆作答。]'
   // allowedTools-only callers that demand kb-mcp tools (benchmark chat
   // tracks / external harnesses). Must be computed BEFORE fullPromptText —
   // the tool-readiness protocol below is appended for these sessions only.
@@ -522,12 +523,13 @@ export default defineEventHandler(async (event) => {
         }
       : undefined
 
-    // Abort signal — triggered on client disconnect
-    const abortController = new AbortController()
+    // Abort signal — per attempt (a retry must not reuse an already-aborted
+    // controller) and triggered on client disconnect / turn timeout.
+    let attemptAbort: AbortController | null = null
     event.node.req.on('close', () => {
       queryClosed = true
       denyAllPending(sessionId || '_pre_init', 'Client disconnected')
-      abortController.abort()
+      attemptAbort?.abort()
     })
 
     // D4 fix: hard wall-clock budget for the whole turn. Previously a hung
@@ -541,7 +543,7 @@ export default defineEventHandler(async (event) => {
     turnTimedOut = false
     turnTimer = setTimeout(() => {
       turnTimedOut = true
-      abortController.abort(new Error('turn-timeout'))
+      attemptAbort?.abort(new Error('turn-timeout'))
     }, turnTimeoutMs)
 
     // D4 fix (2/2): SSE keepalive. Silent stretches (long tool executions,
@@ -639,6 +641,8 @@ export default defineEventHandler(async (event) => {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       sawKbTool = false
       toolCalls.length = 0 // telemetry and final guard describe this attempt only
+      const abortController = new AbortController()
+      attemptAbort = abortController
       const q = engine.query({
         prompt,
         cwd: workCwd,
@@ -743,8 +747,17 @@ export default defineEventHandler(async (event) => {
           if (Array.isArray(content)) {
             for (const b of content) {
               if (b?.type === 'tool_use' && b?.name) {
-                toolCalls.push(String(b.name))
-                if (isKbMcpTool(b.name)) sawKbTool = true
+                const directKb = isKbMcpTool(b.name)
+                const embeddedKb = directKb ? [] : extractKbMcpToolsFromValue(b.input)
+                if (embeddedKb.length) {
+                  // OMP virtual-device invocation (bash/eval/read): surface the
+                  // real kb-mcp tool names instead of the shell wrapper.
+                  for (const kbName of embeddedKb) toolCalls.push(kbName)
+                  sawKbTool = true
+                } else {
+                  toolCalls.push(String(b.name))
+                  if (directKb) sawKbTool = true
+                }
               }
             }
           }
@@ -752,8 +765,9 @@ export default defineEventHandler(async (event) => {
         if (message.type === 'result') {
           if (!streamMode) {
             // stream=false: hold the result, respond with ONE JSON after cleanup.
+            // Do NOT set queryClosed here — the HTTP response has not been sent
+            // yet, and a retry/error path must still be able to return JSON.
             finalResult = message
-            queryClosed = true
             denyAllPending(sessionId || '_pre_init', 'Query ended')
             abortController.abort(new Error('result-received'))
             break
