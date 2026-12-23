@@ -27,6 +27,28 @@ from app.services.two_stage_search_service import two_stage_search_service
 
 logger = logging.getLogger(__name__)
 
+# R34-11: opt-in same-scope two-stage fallback after a GHR zero-hit.
+# Default OFF = abstain-only. The env var is re-read per call (hot reload);
+# config.yml defaults are intentionally untouched. The key must match the AWS
+# rag-bridge side (plan §5.3).
+_FALLBACK_SAME_SCOPE_ENV = "RAG_GHR_FALLBACK_SAME_SCOPE"
+_FALLBACK_TRUE_VALUES = {"1", "true", "yes", "on"}
+
+
+def _fallback_same_scope_enabled() -> bool:
+    return os.environ.get(_FALLBACK_SAME_SCOPE_ENV, "").strip().lower() in _FALLBACK_TRUE_VALUES
+
+
+class _GHRForbidden(Exception):
+    """Tenant-ACL denial (HTTP 403); must not fall back to the legacy lane."""
+
+    def __init__(self, status: int, error: str, detail: str, scope: dict[str, Any]):
+        super().__init__(detail)
+        self.status = status
+        self.error = error
+        self.detail = detail
+        self.scope = scope
+
 # Fixed loopback URL (same service as kb-lane.ts); never caller-controlled.
 # Port resolves from KB_MCP_HTTP_PORT / RAG_KB_MCP_PORT (default 8000), matching
 # the kb-mcp server.py --http flag and the web-side kb-mcp-config module.
@@ -81,6 +103,63 @@ def _normalize_ghr(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+async def _post_ghr(payload: dict[str, Any]) -> dict[str, Any] | None:
+    """POST the fixed loopback GHR endpoint.
+
+    Returns the parsed 2xx body, ``None`` when the lane is unavailable, and
+    raises :class:`_GHRForbidden` on a 403 structured denial.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            resp = await client.post(_GHR_URL, json=payload)
+    except Exception as exc:  # noqa: BLE001 — lane unreachable; degrade lane decides
+        logger.debug("GHR bridge request failed: %s", exc)
+        return None
+    if resp.status_code == 403:
+        try:
+            body = resp.json()
+        except Exception:  # noqa: BLE001 — non-JSON 403 body
+            body = {}
+        raise _GHRForbidden(
+            403,
+            "scope_forbidden",
+            str(body.get("detail") or body.get("message")
+                or "requested scope is not allowed for this account"),
+            body.get("scope") or {},
+        )
+    try:
+        resp.raise_for_status()
+        return resp.json()
+    except Exception as exc:  # noqa: BLE001 — non-2xx / malformed body
+        logger.debug("GHR bridge non-success: %s", exc)
+        return None
+
+
+async def _same_scope_fallback(
+    query: str, kb_id: str, stage2_top_k: int, normalized: dict[str, Any]
+) -> dict[str, Any]:
+    """Opt-in two-stage fallback strictly inside the resolved ``kb_id``.
+
+    Never widens to parent/child KBs (``allow_scope_fallback=False``), never
+    balances across KBs (``balance_kbs=False``), and preserves the GHR
+    abstain metadata; only a provenance tag is added.
+    """
+    legacy = await two_stage_search_service.search_async(
+        query=query, kb_id=kb_id, stage2_top_k=stage2_top_k,
+        enable_graph_expansion=True, balance_kbs=False,
+        allow_scope_fallback=False)
+    results = legacy.get("results") or (legacy.get("stage2") or {}).get("results") or []
+    return {
+        **normalized,
+        "results": results,
+        "stage2": {"results": results},
+        "count": len(results),
+        "fallback": "two_stage_same_scope",
+        "retrievalMode": "two_stage_same_scope",
+        "fallbackAvailable": True,
+    }
+
+
 async def search_stage2_like(query: str, kb_id: str | None = None,
                              stage2_top_k: int = 8,
                              balance_kbs: bool = False) -> dict[str, Any]:
@@ -100,33 +179,32 @@ async def search_stage2_like(query: str, kb_id: str | None = None,
         "scope_policy": "strict",
     }
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(_GHR_URL, json=payload)
+        data = await _post_ghr(payload)
+    except _GHRForbidden as exc:
         # Tenant-ACL denial must surface as a structured error, NOT fall back
         # to the legacy two-stage lane (that would bypass the ACL decision).
-        if resp.status_code == 403:
-            try:
-                body = resp.json()
-            except Exception:  # noqa: BLE001 — non-JSON 403 body
-                body = {}
-            return {
-                "success": False,
-                "status": 403,
-                "error": "scope_forbidden",
-                "detail": str(body.get("detail") or body.get("message")
-                              or "requested scope is not allowed for this account"),
-                "scope": body.get("scope") or {},
-                "stage2": {"results": []},
-                "results": [],
-                "count": 0,
-            }
-        resp.raise_for_status()
-        data = resp.json()
-        if isinstance(data, dict) and data.get("success") is True:
-            return _normalize_ghr(data)
-        logger.debug("GHR bridge returned non-success: %s", str(data)[:200])
-    except Exception as exc:  # noqa: BLE001 — degrade to bounded legacy lane
-        logger.debug("GHR bridge unavailable, falling back to two-stage: %s", exc)
+        return {
+            "success": False,
+            "status": exc.status,
+            "error": exc.error,
+            "detail": exc.detail,
+            "scope": exc.scope,
+            "stage2": {"results": []},
+            "results": [],
+            "count": 0,
+        }
+
+    if isinstance(data, dict) and data.get("success") is True:
+        normalized = _normalize_ghr(data)
+        if (normalized["count"] == 0 and kb_id and _fallback_same_scope_enabled()):
+            return await _same_scope_fallback(query, kb_id, stage2_top_k, normalized)
+        return normalized
+
+    # GHR lane unavailable / non-success: bounded legacy degrade.
+    # R34-11: never widen scope (allow_scope_fallback=False); a non-empty
+    # kb_id forces balance_kbs off so the degrade lane cannot cross KBs.
+    legacy_balance = False if kb_id else balance_kbs
     return await two_stage_search_service.search_async(
         query=query, kb_id=kb_id, stage2_top_k=stage2_top_k,
-        enable_graph_expansion=True, balance_kbs=balance_kbs)
+        enable_graph_expansion=True, balance_kbs=legacy_balance,
+        allow_scope_fallback=False)
